@@ -680,13 +680,17 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   const HC=ALT-38, VIG=[], alto=e=>(e&&e.t==='caja'&&e.lab==='Caja de reparto')?203.5:!e?HC:(e.h!=null&&['ench','int','tv'].includes(e.t))?e.h:({ench:30,int:110,tv:40,cuadro:150,caja:ALT-62,luz:ALT-48,subida:HC}[e.t]??HC);
   const cyl=new T.CylinderGeometry(1,1,1,6), matC={}; const up=new T.Vector3(0,1,0);
   const seg=(p,q,col,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col}))); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
-  const ROZ={}, PUESTOS=[];
+  const ROZ={}, PUESTOS=[], LAN={};
   P.cab.forEach(c=>{ const q=ptsVis(c); if(q.length<2) return; const A=P.els.find(e=>e.id===c.a), B=P.els.find(e=>e.id===c.b), col=circCol(c.c).getHex(), r=c.ret?1.6:2.4;
     const pts=[]; const ha=alto(A), hb=alto(B);
-    const fin=(E,p,h,rev)=>{ if(E&&PARED.includes(E.t)){ const a=anc(E), k=(ROZ[E.id]=(ROZ[E.id]||0)+1)-1, off=(k%2?1:-1)*Math.ceil(k/2)*3, tx=-Math.sin(a.rot), tz=Math.cos(a.rot); const X=a.x+tx*off, Z=a.y+tz*off; return [new T.Vector3(X,h,Z),new T.Vector3(X,HC,Z)]; } if(E) p=[E.x,E.y]; return h===HC?[new T.Vector3(p[0],HC,p[1])]:[new T.Vector3(p[0],h,p[1]),new T.Vector3(p[0],HC,p[1])]; };
+    const fin=(E,p,h,rev)=>{ if(E&&PARED.includes(E.t)){ const a=anc(E), k=(ROZ[E.id]=(ROZ[E.id]||0)+1)-1, off=(k%2?1:-1)*Math.ceil(k/2)*4, tx=-Math.sin(a.rot), tz=Math.cos(a.rot); const X=a.x+tx*off, Z=a.y+tz*off; return [new T.Vector3(X,h,Z),new T.Vector3(X,HC,Z)]; } if(E) p=[E.x,E.y]; return h===HC?[new T.Vector3(p[0],HC,p[1])]:[new T.Vector3(p[0],h,p[1]),new T.Vector3(p[0],HC,p[1])]; };
     if(c.suelo){ const pA=A?anc(A):{x:q[0][0],y:q[0][1]}, pB=B?anc(B):{x:q[q.length-1][0],y:q[q.length-1][1]}, Y=-2; const P0=[new T.Vector3(pA.x,ha,pA.y),new T.Vector3(pA.x,Y,pA.y)]; for(let i=1;i<q.length-1;i++) P0.push(new T.Vector3(q[i][0],Y,q[i][1])); P0.push(new T.Vector3(pB.x,Y,pB.y),new T.Vector3(pB.x,hb,pB.y)); for(let i=0;i<P0.length-1;i++) seg(P0[i],P0[i+1],col,r); return; }
     const s0=fin(A,q[0],ha), s1=fin(B,q[q.length-1],hb);
     pts.push(...s0); for(let i=1;i<q.length-1;i++) pts.push(new T.Vector3(q[i][0],HC,q[i][1])); pts.push(...s1.reverse());
+    { const ia=pts.findIndex(v=>Math.abs(v.y-HC)<1), ib=pts.length-1-[...pts].reverse().findIndex(v=>Math.abs(v.y-HC)<1);
+      if(ia>=0&&ib>ia){ const a=pts[ia], b=pts[ib], dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz)||1, key=(A?A.id:'')+'>'+Math.round(Math.atan2(dz,dx)*8/Math.PI);
+        const k=(LAN[key]=(LAN[key]||0)+1)-1, o=(k%2?1:-1)*Math.ceil(k/2)*4.5, nx=-dz/L*o, nz=dx/L*o;
+        if(o){ for(let i=ia;i<=ib;i++){ pts[i]=pts[i].clone(); pts[i].x+=nx; pts[i].z+=nz; } pts.splice(ib+1,0,new T.Vector3(b.x,HC,b.z)); pts.splice(ia,0,new T.Vector3(a.x,HC,a.z)); } } }
     const out=[pts[0]]; for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1];
       if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
         PUESTOS.forEach(([a,b])=>{ const near=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])<6; if(near(a,[p.x,p.z])||near(a,[q.x,q.z])||near(b,[p.x,p.z])||near(b,[q.x,q.z])) return; if(!cruzaSeg([p.x,p.z],[q.x,q.z],a,b)) return; const dx=q.x-p.x, dz=q.z-p.z, ex=b[0]-a[0], ez=b[1]-a[1], den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((a[0]-p.x)*ez-(a[1]-p.z)*ex)/den; xs.push([t,7/L,HC-7]); });
@@ -883,7 +887,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.28', ROOT='../';
+  var BUILD='V3.29', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

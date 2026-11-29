@@ -19,8 +19,8 @@ button{background:var(--s2);border:1px solid var(--bd);border-radius:10px;min-he
 button.pri{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
 button.on{border-color:var(--ac);color:var(--ac);background:rgba(255,184,28,.12)}
 input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:40px;width:100%;-webkit-user-select:text;user-select:text}
-.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:20px 10px 8px;background:var(--s1);border-bottom:1px solid var(--bd)}
-.top .tit{flex:1;min-width:0;text-align:left;background:transparent;border:0;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}.top a{color:var(--ac);text-decoration:none;font-weight:600;white-space:nowrap}
+.top{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:20px 10px 8px;background:var(--s1);border-bottom:1px solid var(--bd)}
+.top .tit{flex:1;min-width:96px;text-align:left;background:transparent;border:0;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}.top a{color:var(--ac);text-decoration:none;font-weight:600;white-space:nowrap}
 #nombre{flex:1;min-width:60px;background:transparent;border:0;font-weight:600;font-size:1.02rem;padding:4px}
 .top button{min-height:36px;padding:0 10px}
 .circs{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:var(--s1);border-bottom:1px solid var(--bd);scrollbar-width:none}
@@ -56,7 +56,7 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
 <body>
 <div class="top">
   <button id="bPlanos" class="tit"><span id="nombre"></span> <span style="color:var(--ac)">▾</span></button>
-  <button id="bNube" aria-label="Estado de la nube" style="width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;margin-left:auto"></button><button id="bMuro" style="width:auto;padding:0 12px;font-weight:600">Muro</button><button id="bCuadro" style="margin-right:8px;width:auto;padding:0 12px;font-weight:600">Cuadro</button><button id="bMas" aria-label="Más opciones">⋯</button>
+  <button id="bNube" aria-label="Estado de la nube" style="width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;margin-left:auto"></button><button id="b3D" style="width:auto;padding:0 9px;font-weight:700">3D</button><button id="bMuro" style="width:auto;padding:0 9px;font-weight:600">Muro</button><button id="bCuadro" style="margin-right:4px;width:auto;padding:0 9px;font-weight:600">Cuadro</button><button id="bMas" aria-label="Más opciones">⋯</button>
 </div>
 <div class="circs" id="circs"></div>
 <div class="lienzo" id="lienzo">
@@ -69,6 +69,15 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
 <div class="velo" id="velo" hidden></div>
 <div class="hoja" id="hoja" hidden></div>
 
+<div id="v3d" hidden style="position:fixed;inset:0;z-index:50;background:#1b1e24">
+  <div id="v3dC" style="position:absolute;inset:0"></div>
+  <div style="position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none">
+    <button id="v3dX" style="pointer-events:auto;font-weight:700">2D</button>
+    <span id="v3dT" style="color:#cbd5e1;font:600 14px system-ui;text-shadow:0 1px 3px #000"></span>
+    <button id="v3dP" style="pointer-events:auto;margin-left:auto">Paredes: corte</button>
+  </div>
+  <div id="v3dM" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font:600 16px system-ui">Cargando 3D…</div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -537,6 +546,71 @@ $('bNube').onclick=async()=>{ if(NUBE==='ok'){ aviso('Todo guardado en la nube')
   const H=await cab(); if(H){ setNube('pend'); await api('ui_estado?on_conflict=clave',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{clave:'planos_electricos',valor:PL,actualizado:new Date().toISOString()}}); if(NUBE==='ok') aviso('Guardado en la nube'); return; }
   hoja('<h3>Entrar para guardar en la nube</h3><p class="meta">Tus planos están en este dispositivo pero no se están guardando en la nube.</p><input id="lgE" type="email" autocomplete="username" placeholder="Correo" style="width:100%;margin:6px 0"><input id="lgP" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%;margin:6px 0"><p id="lgM" style="color:#ef4444"></p><button id="lgOk" style="width:100%">Entrar</button>');
   $('lgOk').onclick=async()=>{ const {error}=await sbc.auth.signInWithPassword({email:$('lgE').value,password:$('lgP').value}); if(error){ $('lgM').textContent=error.message; return; } cierra(); await cargaSrv(); guarda(); }; };
+function cargaJS(u){ return new Promise((ok,ko)=>{ const t=document.createElement('script'); t.src=u; t.onload=ok; t.onerror=ko; document.head.appendChild(t); }); }
+let V3=null;
+async function abre3D(){ $('v3d').hidden=false; $('v3dM').hidden=false; $('v3dT').textContent=P.nombre||'';
+  try{ if(!window.THREE) await cargaJS('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'); if(!THREE.OrbitControls) await cargaJS('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'); }
+  catch(e){ $('v3dM').textContent='No se pudo cargar el 3D. Revisa la conexión.'; return; }
+  let tries=0; while(!MURO&&tries++<40) await new Promise(r=>setTimeout(r,100));
+  monta3D(); $('v3dM').hidden=true; }
+function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHTML=''; }
+  const W=P.w||1600, H=P.h||2911, cx=W/2, cz=H/2, ALT=260, CORTE=30;
+  const ren=new T.WebGLRenderer({antialias:true}); ren.setPixelRatio(Math.min(2,devicePixelRatio)); ren.setSize(box.clientWidth,box.clientHeight); box.appendChild(ren.domElement);
+  const sc=new T.Scene(); sc.background=new T.Color(0x1b1e24);
+  const cam=new T.PerspectiveCamera(45,box.clientWidth/box.clientHeight,5,20000); cam.position.set(cx+W*0.15,H*0.9,cz+H*0.75);
+  const ctl=new T.OrbitControls(cam,ren.domElement); ctl.target.set(cx,0,cz); ctl.maxPolarAngle=Math.PI*0.47; ctl.minDistance=150; ctl.maxDistance=H*2.2; ctl.enableDamping=true; ctl.screenSpacePanning=false;
+  sc.add(new T.HemisphereLight(0xffffff,0x707070,0.85)); const dl=new T.DirectionalLight(0xffffff,0.55); dl.position.set(cx-W,1500,cz-H*0.5); sc.add(dl);
+  // suelo con el plano
+  const fg=new T.PlaneGeometry(W,H), fm=new T.MeshLambertMaterial({color:0xffffff}); const fl=new T.Mesh(fg,fm); fl.rotation.x=-Math.PI/2; fl.position.set(cx,0,cz); sc.add(fl);
+  if(P.fondo&&P.fondo.src){ new T.TextureLoader().load(P.fondo.src,t=>{ fm.map=t; fm.needsUpdate=true; }); }
+  // muros desde la máscara del fondo
+  const cajas=[]; const CEL=6;
+  if(MURO){ const I=MURO.I, Wm=MURO.W, Hm=MURO.H, sum=(x0,y0,x1,y1)=>I[y1*(Wm+1)+x1]-I[y0*(Wm+1)+x1]-I[y1*(Wm+1)+x0]+I[y0*(Wm+1)+x0];
+    const nx=Math.floor(Wm/CEL), ny=Math.floor(Hm/CEL), G=new Uint8Array(nx*ny);
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) G[j*nx+i]=sum(i*CEL,j*CEL,i*CEL+CEL,j*CEL+CEL)>CEL*CEL*0.22?1:0;
+    const F=G.slice(), GAP=4;
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ if(G[j*nx+i]) continue;
+      let l=0,r=0,u=0,d=0; for(let k=1;k<=GAP;k++){ if(!l&&i-k>=0&&G[j*nx+i-k]) l=k; if(!r&&i+k<nx&&G[j*nx+i+k]) r=k; if(!u&&j-k>=0&&G[(j-k)*nx+i]) u=k; if(!d&&j+k<ny&&G[(j+k)*nx+i]) d=k; }
+      if((l&&r&&l+r<=GAP+1)||(u&&d&&u+d<=GAP+1)) F[j*nx+i]=1; }
+    // quita manchas sueltas
+    const seen=new Uint8Array(nx*ny);
+    for(let s0=0;s0<nx*ny;s0++){ if(!F[s0]||seen[s0]) continue; const st=[s0], comp=[]; seen[s0]=1; while(st.length){ const v=st.pop(); comp.push(v); const x=v%nx, y=(v-x)/nx; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=nx||Y>=ny) return; const w=Y*nx+X; if(F[w]&&!seen[w]){ seen[w]=1; st.push(w); } }); } if(comp.length<6) comp.forEach(v=>F[v]=0); }
+    for(let j=0;j<ny;j++){ let i=0; while(i<nx){ if(!F[j*nx+i]){ i++; continue; } let k=i; while(k<nx&&F[j*nx+k]) k++; cajas.push([i*CEL,j*CEL,(k-i)*CEL,CEL]); i=k; } } }
+  (P.muros||[]).forEach(m=>{ const a=m.a||m[0], b=m.b||m[1]; if(!a||!b) return; const x0=Math.min(a[0],b[0]), y0=Math.min(a[1],b[1]); cajas.push([x0-6,y0-6,Math.abs(b[0]-a[0])+12,Math.abs(b[1]-a[1])+12]); });
+  const geo=new T.BoxGeometry(1,1,1), mat=new T.MeshLambertMaterial({color:0xe8e4dc}), ms=new T.InstancedMesh(geo,mat,Math.max(1,cajas.length)); sc.add(ms);
+  const tapa=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0x6b7280}),Math.max(1,cajas.length)); sc.add(tapa);
+  const M=new T.Matrix4(), Q=new T.Quaternion(), S=new T.Vector3(), Pp=new T.Vector3(); let corte=true;
+  function muros(){ const d=new T.Vector3(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize();
+    cajas.forEach((c,i)=>{ const mx=c[0]+c[2]/2, mz=c[1]+c[3]/2, s=(mx-ctl.target.x)*d.x+(mz-ctl.target.z)*d.z; const h=corte&&s>60?CORTE:ALT;
+      Pp.set(mx,h/2,mz); S.set(c[2],h,c[3]); M.compose(Pp,Q,S); ms.setMatrixAt(i,M); Pp.set(mx,h+0.6,mz); S.set(c[2],1.2,c[3]); M.compose(Pp,Q,S); tapa.setMatrixAt(i,M); });
+    ms.instanceMatrix.needsUpdate=true; tapa.instanceMatrix.needsUpdate=true; }
+  // muebles
+  const ALTM={cama2:55,cama1:55,sofa:80,sofaL:80,sillon:85,mesa:75,comedor:75,escritorio:75,silla:90,mesita:50,armario:210,tvm:50,encimera:90,placa:92,fregadero:92,lavavajillas:85,lavadora:85,secadora:85,frigo:185,inodoro:45,lavabo:85,ducha:6,radiador:60,otro:60};
+  const COLM={cama2:0xd9cbb4,cama1:0xd9cbb4,sofa:0x7d8aa3,sofaL:0x7d8aa3,sillon:0x7d8aa3,armario:0xb08d66,tvm:0x5b5b5b,encimera:0xcfcfcf,frigo:0xf2f2f2,lavadora:0xf2f2f2,secadora:0xf2f2f2,lavavajillas:0xf2f2f2,inodoro:0xffffff,lavabo:0xffffff,ducha:0xbfe3f2,radiador:0xdedede};
+  P.els.filter(e=>e.t==='mueble').forEach(e=>{ const [w,d]=mueDim(e), k=e.sc||1, h=ALTM[e.m]||60, g=new T.Group(); const mm=new T.MeshLambertMaterial({color:COLM[e.m]||0xc8b49a});
+    const bx=(x,z,ww,dd,hh)=>{ const o=new T.Mesh(geo,mm); o.scale.set(ww,hh,dd); o.position.set(x,hh/2,z); g.add(o); };
+    if(e.m==='sofaL'){ const t=Math.min(w,d)*0.32; bx(w/2-t/2,0,t,d,h); bx(0,d/2-t/2,w,t,h); } else bx(0,0,w,d,h);
+    g.scale.set(k,1,k); g.rotation.y=-(e.r||0)*Math.PI/180; g.position.set(e.x,0,e.y); sc.add(g); });
+  // aparatos eléctricos
+  const circCol=id=>new T.Color((P.circ.find(c=>c.id===id)||{}).col||'#888');
+  P.els.forEach(e=>{ let o=null;
+    if(e.t==='luz'){ o=new T.Mesh(new T.SphereGeometry(14,16,12),new T.MeshBasicMaterial({color:0xffe066})); o.position.set(e.x,ALT-20,e.y); }
+    else if(e.t==='ench'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xffffff})); o.scale.set(14*(e.n||1),14,14); o.position.set(e.x,30,e.y); }
+    else if(e.t==='int'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xffffff})); o.scale.set(12,16,12); o.position.set(e.x,110,e.y); }
+    else if(e.t==='caja'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x374151})); o.scale.set(20,20,20); o.position.set(e.x,ALT-30,e.y); }
+    else if(e.t==='cuadro'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xf5f5f5})); o.scale.set(40,55,14); o.position.set(e.x,165,e.y); }
+    else if(e.t==='subida'){ o=new T.Mesh(new T.CylinderGeometry(10,10,ALT,12),new T.MeshLambertMaterial({color:0x111111})); o.position.set(e.x,ALT/2,e.y); }
+    else if(e.t==='tv'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x60a5fa})); o.scale.set(14,14,14); o.position.set(e.x,40,e.y); }
+    if(o) sc.add(o); });
+  // cables por el suelo, con su color
+  P.cab.forEach(c=>{ const q=ptsVis(c); if(q.length<2) return; const pts=q.map(p=>new T.Vector3(p[0],2,p[1])); const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:circCol(c.c)})); sc.add(l); });
+  muros(); let run=true, last='';
+  function rs(){ ren.setSize(box.clientWidth,box.clientHeight); cam.aspect=box.clientWidth/box.clientHeight; cam.updateProjectionMatrix(); } addEventListener('resize',rs);
+  (function loop(){ if(!run) return; requestAnimationFrame(loop); ctl.update(); const key=cam.position.x.toFixed(0)+','+cam.position.z.toFixed(0)+','+ctl.target.x.toFixed(0)+','+ctl.target.z.toFixed(0)+corte; if(key!==last){ last=key; muros(); } ren.render(sc,cam); })();
+  $('v3dP').onclick=()=>{ corte=!corte; $('v3dP').textContent='Paredes: '+(corte?'corte':'enteras'); last=''; };
+  V3={stop(){ run=false; removeEventListener('resize',rs); ren.dispose(); }}; }
+$('b3D').onclick=abre3D;
+$('v3dX').onclick=()=>{ $('v3d').hidden=true; if(V3){ V3.stop(); V3=null; $('v3dC').innerHTML=''; } };
 $('bMuro').onclick=()=>{ CON=null; SEL=null; MODO=MODO==='muro'?'mover':'muro'; pinta(); };
 $('bCuadro').onclick=()=>(hoja(cuadroSVG()+'<button id="cCerrar" style="margin-top:12px;width:100%">Cerrar</button>'), $('cCerrar').onclick=cierra, cuadroTap());
 $('bMas').onclick=()=>{ hoja('<h3>Plano</h3>'+
@@ -665,7 +739,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.08', ROOT='../';
+  var BUILD='V3.09', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

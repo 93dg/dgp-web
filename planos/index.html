@@ -678,18 +678,20 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   const HC=ALT-15, VIG=(P.muros||[]).filter(m=>m.tipo==='viga'), alto=e=>!e?HC:(e.h!=null&&['ench','int','tv'].includes(e.t))?e.h:({ench:30,int:110,tv:40,cuadro:165,caja:ALT-45,luz:ALT-30,subida:HC}[e.t]??HC);
   const cyl=new T.CylinderGeometry(1,1,1,6), matC={}; const up=new T.Vector3(0,1,0);
   const seg=(p,q,col,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col}))); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
-  const ROZ={};
+  const ROZ={}, PUESTOS=[];
   P.cab.forEach(c=>{ const q=ptsVis(c); if(q.length<2) return; const A=P.els.find(e=>e.id===c.a), B=P.els.find(e=>e.id===c.b), col=circCol(c.c).getHex(), r=c.ret?1.6:2.4;
     const pts=[]; const ha=alto(A), hb=alto(B);
     const fin=(E,p,h,rev)=>{ if(E&&PARED.includes(E.t)){ const a=anc(E), k=(ROZ[E.id]=(ROZ[E.id]||0)+1)-1, off=(k%2?1:-1)*Math.ceil(k/2)*3, tx=-Math.sin(a.rot), tz=Math.cos(a.rot); const X=a.x+tx*off, Z=a.y+tz*off; return [new T.Vector3(X,h,Z),new T.Vector3(X,HC,Z)]; } return h===HC?[new T.Vector3(p[0],HC,p[1])]:[new T.Vector3(p[0],h,p[1]),new T.Vector3(p[0],HC,p[1])]; };
     const s0=fin(A,q[0],ha), s1=fin(B,q[q.length-1],hb);
     pts.push(...s0); for(let i=1;i<q.length-1;i++) pts.push(new T.Vector3(q[i][0],HC,q[i][1])); pts.push(...s1.reverse());
     const out=[pts[0]]; for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1];
-      if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1&&VIG.length){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
-        VIG.forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+5)/ang/L]); });
-        xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d)), b=at(Math.min(1,t+d)), yb=ALT-30-3;
+      if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
+        PUESTOS.forEach(([a,b])=>{ const near=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])<6; if(near(a,[p.x,p.z])||near(a,[q.x,q.z])||near(b,[p.x,p.z])||near(b,[q.x,q.z])) return; if(!cruzaSeg([p.x,p.z],[q.x,q.z],a,b)) return; const dx=q.x-p.x, dz=q.z-p.z, ex=b[0]-a[0], ez=b[1]-a[1], den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((a[0]-p.x)*ez-(a[1]-p.z)*ex)/den; xs.push([t,7/L,HC-7]); });
+        VIG.forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const VB=1; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+5)/ang/L,ALT-30-3]); });
+        xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d)), b=at(Math.min(1,t+d));
           out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(a.x,yb,a.z),new T.Vector3(b.x,yb,b.z),new T.Vector3(b.x,HC,b.z)); }); }
       out.push(q); }
+    for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z]]); }
     for(let i=0;i<out.length-1;i++) seg(out[i],out[i+1],col,r); });
   muros(); let run=true, last='';
   function rs(){ ren.setSize(box.clientWidth,box.clientHeight); cam.aspect=box.clientWidth/box.clientHeight; cam.updateProjectionMatrix(); } addEventListener('resize',rs);
@@ -854,7 +856,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.20', ROOT='../';
+  var BUILD='V3.21', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -661,10 +661,10 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   // aparatos eléctricos
   const circCol=id=>new T.Color((P.circ.find(c=>c.id===id)||{}).col||'#888');
   P.els.forEach(e=>{ let o=null; const a0=anc(e);
-    if(e.t==='luz'){ o=new T.Mesh(new T.SphereGeometry(12,16,12),new T.MeshBasicMaterial({color:0xffe066})); o.position.set(e.x,ALT-30-28,e.y); const cl=new T.Mesh(new T.CylinderGeometry(0.8,0.8,16,6),new T.MeshLambertMaterial({color:0x222222})); cl.position.set(e.x,ALT-30-8,e.y); sc.add(cl); const rf=new T.Mesh(new T.CylinderGeometry(6,6,2,12),new T.MeshLambertMaterial({color:0xffffff})); rf.position.set(e.x,ALT-30,e.y); sc.add(rf); }
+    if(e.t==='luz'){ o=new T.Mesh(new T.SphereGeometry(12,16,12),new T.MeshBasicMaterial({color:0xffe066})); o.position.set(e.x,ALT-48-28,e.y); const cl=new T.Mesh(new T.CylinderGeometry(0.8,0.8,16,6),new T.MeshLambertMaterial({color:0x222222})); cl.position.set(e.x,ALT-48-8,e.y); sc.add(cl); const rf=new T.Mesh(new T.CylinderGeometry(6,6,2,12),new T.MeshLambertMaterial({color:0xffffff})); rf.position.set(e.x,ALT-48,e.y); sc.add(rf); }
     else if(e.t==='ench'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xffffff})); o.scale.set(14*(e.n||1),14,14); o.position.set(a0.x,(e.h!=null?e.h:30),a0.y); o.rotation.y=-a0.rot+Math.PI/2; }
     else if(e.t==='int'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xffffff})); o.scale.set(12,16,12); o.position.set(a0.x,(e.h!=null?e.h:110),a0.y); o.rotation.y=-a0.rot+Math.PI/2; }
-    else if(e.t==='caja'){ const G=new T.Group(), Y=ALT-45;
+    else if(e.t==='caja'){ const G=new T.Group(), Y=ALT-62;
       const sh=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x9ca3af,transparent:true,opacity:0.35,depthWrite:false})); sh.scale.set(32,32,12); G.add(sh);
       const ed=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:0x111827})); ed.scale.set(32,32,12); G.add(ed);
       const cs=[...new Set(P.cab.filter(k=>!k.paso&&(k.a===e.id||k.b===e.id)).map(k=>k.c))]; cs.forEach((cid,i)=>{ const w=new T.Mesh(geo,new T.MeshLambertMaterial({color:circCol(cid)})); w.scale.set(6,5,4); w.position.set(-10+(i%4)*7,6-Math.floor(i/4)*8,0); G.add(w); });
@@ -675,7 +675,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     else if(e.t==='tv'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x60a5fa})); o.scale.set(14,14,14); o.position.set(a0.x,(e.h!=null?e.h:40),a0.y); o.rotation.y=-a0.rot+Math.PI/2; }
     if(o) sc.add(o); });
   // cables por el techo y bajando por la pared hasta cada aparato
-  const HC=ALT-15, VIG=(P.muros||[]).filter(m=>m.tipo==='viga'), alto=e=>!e?HC:(e.h!=null&&['ench','int','tv'].includes(e.t))?e.h:({ench:30,int:110,tv:40,cuadro:165,caja:ALT-45,luz:ALT-30,subida:HC}[e.t]??HC);
+  const HC=ALT-38, VIG=[], alto=e=>!e?HC:(e.h!=null&&['ench','int','tv'].includes(e.t))?e.h:({ench:30,int:110,tv:40,cuadro:165,caja:ALT-62,luz:ALT-48,subida:HC}[e.t]??HC);
   const cyl=new T.CylinderGeometry(1,1,1,6), matC={}; const up=new T.Vector3(0,1,0);
   const seg=(p,q,col,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col}))); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
   const ROZ={}, PUESTOS=[];
@@ -835,6 +835,15 @@ function estrBaja(){ let f=false; try{ f=localStorage.getItem('dgp-planos-estb1'
     [[305,1060,995,1060],[305,1516,995,1516],[305,1796,995,1796]].forEach((v,i)=>Q.muros.push({id:'vg'+i,tipo:'viga',x1:v[0],y1:v[1],x2:v[2],y2:v[3],g:22}));
     [[310,1755,310,2133],[310,2138,584,2138],[990,1755,990,2133],[736,2138,990,2138]].forEach((v,i)=>Q.muros.push({id:'pd'+i,tipo:'pladur',x1:v[0],y1:v[1],x2:v[2],y2:v[3],g:10})); });
   try{ localStorage.setItem('dgp-planos-estb1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function reparto1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rep1'); }catch(e){} if(f) return; let n=0;
+  PL.forEach(Q=>{ if(Q.id!=='pl-baja') return; const cu=Q.els.find(e=>e.t==='cuadro'); if(!cu) return;
+    const K=Q.els.filter(e=>e.t==='caja').sort((a,b)=>Math.hypot(a.x-cu.x,a.y-cu.y)-Math.hypot(b.x-cu.x,b.y-cu.y))[0]; if(!K) return;
+    K.x=cu.x; K.y=cu.y-55; K.lab=K.lab||'Caja de reparto'; n++;
+    const nuevos=[]; Q.cab=Q.cab.filter(c=>{ if(c.ret) return true; const o=c.a===cu.id?c.b:c.b===cu.id?c.a:null; if(!o||o===K.id) return true;
+      nuevos.push(Object.assign({},c,{id:uid(),a:cu.id,b:K.id,paso:true,pts:[[cu.x,cu.y],[K.x,K.y]]}),Object.assign({},c,{id:uid(),a:K.id,b:o,paso:true,pts:[[K.x,K.y],[0,0]]})); return false; });
+    nuevos.forEach(c=>{ const B=Q.els.find(e=>e.id===c.b); if(B) c.pts[1]=[B.x,B.y]; Q.cab.push(c); });
+    Q.cab.forEach(c=>{ if((c.a===cu.id||c.b===cu.id)&&c.pts.length===2){ const A=Q.els.find(e=>e.id===c.a), B=Q.els.find(e=>e.id===c.b); if(A&&B) c.pts=[[A.x,A.y],[B.x,B.y]]; } }); });
+  try{ localStorage.setItem('dgp-planos-rep1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function rpc1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rpc1'); }catch(e){} if(f) return; let n=0; PL.forEach(Q=>Q.cab.filter(c=>c.ret).forEach(c=>n+=retPorCaja(Q,c))); try{ localStorage.setItem('dgp-planos-rpc1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function cruces(){ const S=[]; P.cab.forEach((c,ci)=>{ const q=ptsVis(c); for(let i=0;i<q.length-1;i++) S.push([ci,q[i],q[i+1]]); });
   let n=0; for(let i=0;i<S.length;i++){ const [ci,a,b]=S[i], h1=Math.abs(a[1]-b[1])<.5; for(let j=i+1;j<S.length;j++){ const [cj,c,d]=S[j]; if(ci===cj) continue; const h2=Math.abs(c[1]-d[1])<.5;
@@ -851,12 +860,12 @@ function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3');
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.21', ROOT='../';
+  var BUILD='V3.22', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -849,6 +849,10 @@ function reparto1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rep1')
 function isla1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-isla1'); }catch(e){} if(f) return; let n=0;
   PL.forEach(Q=>{ if(Q.id!=='pl-baja') return; const e=Q.els.find(x=>x.id==='g0035'); if(!e) return; e.lab=e.lab||'Isla'; e.h=e.h==null?90:e.h; Q.cab.forEach(c=>{ if(!c.ret&&(c.a===e.id||c.b===e.id)){ c.suelo=true; n++; } }); });
   try{ localStorage.setItem('dgp-planos-isla1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function cuadro2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-cua2'); }catch(e){} if(f) return; let n=0;
+  PL.forEach(Q=>{ if(Q.id!=='pl-baja'||Q.esc!=='cm') return; const cu=Q.els.find(e=>e.t==='cuadro'); if(!cu) return; cu.x=700; cu.y=2085; n++;
+    const K=Q.els.find(e=>e.t==='caja'&&e.lab==='Caja de reparto'); if(K){ K.x=700; K.y=2030; } });
+  try{ localStorage.setItem('dgp-planos-cua2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function rpc1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rpc1'); }catch(e){} if(f) return; let n=0; PL.forEach(Q=>Q.cab.filter(c=>c.ret).forEach(c=>n+=retPorCaja(Q,c))); try{ localStorage.setItem('dgp-planos-rpc1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function cruces(){ const S=[]; P.cab.forEach((c,ci)=>{ const q=ptsVis(c); for(let i=0;i<q.length-1;i++) S.push([ci,q[i],q[i+1]]); });
   let n=0; for(let i=0;i<S.length;i++){ const [ci,a,b]=S[i], h1=Math.abs(a[1]-b[1])<.5; for(let j=i+1;j<S.length;j++){ const [cj,c,d]=S[j]; if(ci===cj) continue; const h2=Math.abs(c[1]-d[1])<.5;
@@ -865,12 +869,12 @@ function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3');
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.25', ROOT='../';
+  var BUILD='V3.26', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

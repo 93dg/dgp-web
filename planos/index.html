@@ -562,7 +562,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   sc.add(new T.HemisphereLight(0xffffff,0x707070,0.85)); const dl=new T.DirectionalLight(0xffffff,0.55); dl.position.set(cx-W,1500,cz-H*0.5); sc.add(dl);
   // suelo con el plano
   const fg=new T.PlaneGeometry(W,H), fm=new T.MeshLambertMaterial({color:0xffffff}); const fl=new T.Mesh(fg,fm); fl.rotation.x=-Math.PI/2; fl.position.set(cx,0,cz); sc.add(fl);
-  if(P.fondo&&P.fondo.src){ new T.TextureLoader().load(P.fondo.src,t=>{ fm.map=t; fm.needsUpdate=true; }); }
+  if(P.fondo&&P.fondo.src){ { const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ const cv=document.createElement('canvas'), k=Math.min(1,2048/Math.max(im.width,im.height)); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); const t=new T.CanvasTexture(cv); fm.map=t; fm.needsUpdate=true; window.__tex=1; }; im.onerror=()=>{ window.__tex=-1; }; im.src=P.fondo.src; } }
   // muros desde la máscara del fondo
   const cajas=[]; const CEL=6;
   if(MURO){ const I=MURO.I, Wm=MURO.W, Hm=MURO.H, sum=(x0,y0,x1,y1)=>I[y1*(Wm+1)+x1]-I[y0*(Wm+1)+x1]-I[y1*(Wm+1)+x0]+I[y0*(Wm+1)+x0];
@@ -602,8 +602,15 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     else if(e.t==='subida'){ o=new T.Mesh(new T.CylinderGeometry(10,10,ALT,12),new T.MeshLambertMaterial({color:0x111111})); o.position.set(e.x,ALT/2,e.y); }
     else if(e.t==='tv'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x60a5fa})); o.scale.set(14,14,14); o.position.set(e.x,40,e.y); }
     if(o) sc.add(o); });
-  // cables por el suelo, con su color
-  P.cab.forEach(c=>{ const q=ptsVis(c); if(q.length<2) return; const pts=q.map(p=>new T.Vector3(p[0],2,p[1])); const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:circCol(c.c)})); sc.add(l); });
+  // cables por el techo y bajando por la pared hasta cada aparato
+  const HC=ALT-10, alto=e=>!e?HC:({ench:30,int:110,tv:40,cuadro:165,caja:ALT-30,luz:ALT-12,subida:HC}[e.t]??HC);
+  const cyl=new T.CylinderGeometry(1,1,1,6), matC={}; const up=new T.Vector3(0,1,0);
+  const seg=(p,q,col,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col}))); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
+  P.cab.forEach(c=>{ const q=ptsVis(c); if(q.length<2) return; const A=P.els.find(e=>e.id===c.a), B=P.els.find(e=>e.id===c.b), col=circCol(c.c).getHex(), r=c.ret?1.6:2.4;
+    const pts=[]; const ha=alto(A), hb=alto(B); pts.push(new T.Vector3(q[0][0],ha,q[0][1])); if(ha!==HC) pts.push(new T.Vector3(q[0][0],HC,q[0][1]));
+    for(let i=1;i<q.length-1;i++) pts.push(new T.Vector3(q[i][0],HC,q[i][1]));
+    const z=q[q.length-1]; if(hb!==HC) pts.push(new T.Vector3(z[0],HC,z[1])); pts.push(new T.Vector3(z[0],hb,z[1]));
+    for(let i=0;i<pts.length-1;i++) seg(pts[i],pts[i+1],col,r); });
   muros(); let run=true, last='';
   function rs(){ ren.setSize(box.clientWidth,box.clientHeight); cam.aspect=box.clientWidth/box.clientHeight; cam.updateProjectionMatrix(); } addEventListener('resize',rs);
   (function loop(){ if(!run) return; requestAnimationFrame(loop); ctl.update(); const key=cam.position.x.toFixed(0)+','+cam.position.z.toFixed(0)+','+ctl.target.x.toFixed(0)+','+ctl.target.z.toFixed(0)+corte; if(key!==last){ last=key; muros(); } ren.render(sc,cam); })();
@@ -739,7 +746,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.09', ROOT='../';
+  var BUILD='V3.10', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

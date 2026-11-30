@@ -76,7 +76,7 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
   <div style="position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none">
     <button id="v3dX" style="pointer-events:auto;font-weight:700">2D</button>
     <span id="v3dT" style="color:#cbd5e1;font:600 14px system-ui;text-shadow:0 1px 3px #000"></span>
-    <button id="v3dV" style="pointer-events:auto;margin-left:auto">Ver: corrugado</button><button id="v3dP" style="pointer-events:auto">Paredes: corte</button>
+    <button id="v3dF" style="pointer-events:auto;margin-left:auto">Planta</button><button id="v3dJ" style="pointer-events:auto">Tejado</button><button id="v3dV" style="pointer-events:auto">Ver: corrugado</button><button id="v3dP" style="pointer-events:auto">Paredes: corte</button>
   </div>
   <div id="v3dM" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font:600 16px system-ui">Cargando 3D…</div>
 </div>
@@ -707,7 +707,7 @@ $('bNube').onclick=async()=>{ if(NUBE==='ok'){ aviso('Todo guardado en la nube')
   hoja('<h3>Entrar para guardar en la nube</h3><p class="meta">Tus planos están en este dispositivo pero no se están guardando en la nube.</p><input id="lgE" type="email" autocomplete="username" placeholder="Correo" style="width:100%;margin:6px 0"><input id="lgP" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%;margin:6px 0"><p id="lgM" style="color:#ef4444"></p><button id="lgOk" style="width:100%">Entrar</button>');
   $('lgOk').onclick=async()=>{ const {error}=await sbc.auth.signInWithPassword({email:$('lgE').value,password:$('lgP').value}); if(error){ $('lgM').textContent=error.message; return; } cierra(); await cargaSrv(); guarda(); }; };
 function cargaJS(u){ return new Promise((ok,ko)=>{ const t=document.createElement('script'); t.src=u; t.onload=ok; t.onerror=ko; document.head.appendChild(t); }); }
-let CXE=null; let V3=null, VIS3='corr', CAM3=null;
+let CXE=null; let V3=null, VIS3='corr', CAM3=null, VER3='actual', TEJ3=true;
 async function abre3D(){ $('v3d').hidden=false; $('v3dM').hidden=false; $('v3dT').textContent=P.nombre||'';
   try{ if(!window.THREE) await cargaJS('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'); if(!THREE.OrbitControls) await cargaJS('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'); }
   catch(e){ $('v3dM').textContent='No se pudo cargar el 3D. Revisa la conexión.'; return; }
@@ -720,6 +720,8 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   const cam=new T.PerspectiveCamera(45,box.clientWidth/box.clientHeight,5,20000); cam.position.set(cx+W*0.15,H*0.9,cz+H*0.75);
   const ctl=new T.OrbitControls(cam,ren.domElement); ctl.target.set(cx,0,cz); if(CAM3){ cam.position.copy(CAM3.p); ctl.target.copy(CAM3.t); CAM3=null; } ctl.maxPolarAngle=Math.PI*0.47; ctl.minDistance=150; ctl.maxDistance=H*2.2; ctl.enableDamping=true; ctl.screenSpacePanning=false;
   sc.add(new T.HemisphereLight(0xfff4e6,0x8a7d6b,0.95)); const dl=new T.DirectionalLight(0xffffff,0.55); dl.position.set(cx-W,1500,cz-H*0.5); sc.add(dl);
+  const ROOT=sc, MUR=[]; let corte=true; const PB=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'), PA=PL.find(x=>x.id==='pl-alta-v2')||PL.find(x=>x.id==='pl-alta'), PISOS=(VER3==='todo'&&PB&&PA)?[[PB,0,0],[PA,ALT,1]]:VER3==='baja'&&PB?[[PB,0,1]]:VER3==='alta'&&PA?[[PA,0,1]]:[[P,0,1]];
+  const P_ORIG=P; const build=(PP,DY,TOP)=>{ P=PP; const sc=new T.Group(); sc.position.y=DY; ROOT.add(sc);
   // suelo con el plano
   { const inPoly=(x,y,pl)=>{ let c=false; for(let a=0,b=pl.length-1;a<pl.length;b=a++){ const [xa,ya]=pl[a],[xb,yb]=pl[b]; if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa) c=!c; } return c; };
     const HO=[]; (P.muros||[]).forEach(m=>{ if(m.tipo==='hueco') HO.push([[m.x1,m.y1],[m.x2,m.y1],[m.x2,m.y2],[m.x1,m.y2]]); else if(m.tipo==='escalera'&&m.steps&&(m.dir==='llega'||m.dir==='baja')) m.steps.forEach(pl=>HO.push(pl)); });
@@ -746,7 +748,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     extra.push({t,L,g,ang,cx:(m.x1+m.x2)/2,cz:(m.y1+m.y2)/2}); });
   const geo=new T.BoxGeometry(1,1,1), mat=new T.MeshLambertMaterial({color:0xf6f4f0}), ms=new T.InstancedMesh(geo,mat,Math.max(1,cajas.length)); sc.add(ms);
   const tapa=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xd9d4cc}),Math.max(1,cajas.length)); sc.add(tapa);
-  const M=new T.Matrix4(), Q=new T.Quaternion(), S=new T.Vector3(), Pp=new T.Vector3(); let corte=true;
+  const M=new T.Matrix4(), Q=new T.Quaternion(), S=new T.Vector3(), Pp=new T.Vector3();
   function muros(){ const d=new T.Vector3(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize();
     cajas.forEach((c,i)=>{ const mx=c[0]+c[2]/2, mz=c[1]+c[3]/2, s=(mx-ctl.target.x)*d.x+(mz-ctl.target.z)*d.z; const h=corte&&s>60?CORTE:ALT;
       Pp.set(mx,h/2,mz); S.set(c[2],h,c[3]); M.compose(Pp,Q,S); ms.setMatrixAt(i,M); Pp.set(mx,h+0.6,mz); S.set(c[2],1.2,c[3]); M.compose(Pp,Q,S); tapa.setMatrixAt(i,M); });
@@ -761,6 +763,9 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     mesh.rotation.y=-o.ang; sc.add(mesh); });
   { const fm2=new T.MeshLambertMaterial({color:0xb87333}), lm=new T.MeshBasicMaterial({color:0xffe27a}), jm=new T.MeshLambertMaterial({color:0x64748b}), up=new T.Vector3(0,1,0), cyl=new T.CylinderGeometry(1,1,1,6);
     const sg=(p,q,m,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,m); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
+    if(TOP&&TEJ3){ const Y0=(/baja/.test(P.id)?2*ALT:ALT)+20, RISE=P.cumbrera||150, zm=H/2, pm=new T.MeshStandardMaterial({color:0xdfe3e6,transparent:true,opacity:0.18,side:T.DoubleSide,depthWrite:false}), rm=new T.MeshLambertMaterial({color:0x8a3b24});
+      [[0,zm],[zm,H]].forEach(([za,zb])=>{ const hA=za===0?Y0:Y0+RISE, hB=za===0?Y0+RISE:Y0, L=Math.hypot(zb-za,hB-hA), o=new T.Mesh(new T.PlaneGeometry(W,L),pm); o.position.set(W/2,(hA+hB)/2,(za+zb)/2); o.rotation.x=-Math.PI/2+Math.atan2(hB-hA,zb-za)*-1; sc.add(o);
+        for(let z=za+30;z<zb;z+=90){ const y=hA+(hB-hA)*(z-za)/(zb-za)-6, b=new T.Mesh(new T.BoxGeometry(W,12,6),rm); b.position.set(W/2,y,z); sc.add(b); } }); }
     (P.leds||[]).filter(l=>/^(foseado|flotante)$/.test(l.k)&&l.pts.length>=4).forEach(l=>{ const gg=new T.Group(); gg.position.y=l.doble?ALT:0; sc.add(gg); let po=l.pts.slice(0,-1).map(p=>[p[0],p[1]]); const ar=po.reduce((s,p,i)=>{ const q=po[(i+1)%po.length]; return s+p[0]*q[1]-q[0]*p[1]; },0); if(ar<0) po.reverse(); if(Math.abs(ar)<1600) return;
       const off=(P2,dd)=>P2.map((p,i)=>{ const a=P2[(i-1+P2.length)%P2.length], b=P2[(i+1)%P2.length], n1=(()=>{ const dx=p[0]-a[0], dz=p[1]-a[1], L=Math.hypot(dx,dz)||1; return [dz/L,-dx/L]; })(), n2=(()=>{ const dx=b[0]-p[0], dz=b[1]-p[1], L=Math.hypot(dx,dz)||1; return [dz/L,-dx/L]; })(), k=1+n1[0]*n2[0]+n1[1]*n2[1]; return [p[0]+(n1[0]+n2[0])/Math.max(k,0.3)*dd,p[1]+(n1[1]+n2[1])/Math.max(k,0.3)*dd]; });
       const area=P2=>P2.reduce((s,p,i)=>{ const q=P2[(i+1)%P2.length]; return s+p[0]*q[1]-q[0]*p[1]; },0); const OUT=Math.abs(area(off(po,10)))>Math.abs(area(po))?1:-1;
@@ -833,9 +838,14 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
       out.push(q); }
     for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z]]); }
     for(let i=0;i<out.length-1;i++) seg(out[i],out[i+1],col,r); });
+  MUR.push(muros); };
+  try{ PISOS.forEach(([q,dy,top])=>build(q,dy,top)); } finally { P=P_ORIG; }
+  const muros=()=>MUR.forEach(f=>f());
   muros(); let run=true, last='';
   function rs(){ ren.setSize(box.clientWidth,box.clientHeight); cam.aspect=box.clientWidth/box.clientHeight; cam.updateProjectionMatrix(); } addEventListener('resize',rs);
   (function loop(){ if(!run) return; requestAnimationFrame(loop); ctl.update(); const key=cam.position.x.toFixed(0)+','+cam.position.z.toFixed(0)+','+ctl.target.x.toFixed(0)+','+ctl.target.z.toFixed(0)+corte; if(key!==last){ last=key; muros(); } ren.render(sc,cam); })();
+  $('v3dF').textContent={actual:'Esta planta',baja:'Planta baja',alta:'Planta alta',todo:'Las dos'}[VER3]; $('v3dF').onclick=()=>{ const O=['baja','alta','todo'], cur=VER3==='actual'?(/alta/.test(P.id)?'alta':'baja'):VER3; VER3=O[(O.indexOf(cur)+1)%3]; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
+  $('v3dJ').textContent=TEJ3?'Tejado: sí':'Tejado: no'; $('v3dJ').onclick=()=>{ TEJ3=!TEJ3; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
   $('v3dP').onclick=()=>{ corte=!corte; $('v3dP').textContent='Paredes: '+(corte?'corte':'enteras'); last=''; };
   $('v3dV').textContent='Ver: '+(VIS3==='cable'?'cable':'corrugado'); $('v3dV').onclick=()=>{ VIS3=VIS3==='cable'?'corr':'cable'; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
   V3={stop(){ run=false; removeEventListener('resize',rs); ren.dispose(); }}; }
@@ -1125,7 +1135,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.69', ROOT='../';
+  var BUILD='V3.70', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

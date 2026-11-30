@@ -277,7 +277,7 @@ function puertos(c){ if(c.pts.length<2) return; const ea=c.a&&P.els.find(x=>x.id
   if(ea&&!c.pa) c.pa=ladoAuto(ea,c.pts[1]); if(eb&&!c.pb) c.pb=ladoAuto(eb,c.pts[c.pts.length-2]); }
 function sentido(c){ if(!c.ret){ const ea0=P.els.find(x=>x.id===c.a), eb0=P.els.find(x=>x.id===c.b); if(eb0&&esCaja(eb0)&&ea0&&!esCaja(ea0)){ c.pts.reverse(); [c.a,c.b]=[c.b,c.a]; [c.pa,c.pb]=[c.pb,c.pa]; } } puertos(c); return; const ea=P.els.find(x=>x.id===c.a), eb=P.els.find(x=>x.id===c.b);
   if(eb&&esCaja(eb)&&ea&&!esCaja(ea)){ c.pts.reverse(); [c.a,c.b]=[c.b,c.a]; [c.pa,c.pb]=[c.pb,c.pa]; } }
-window.__pl={cruces:()=>cruces(),optimiza:n=>optimiza(n),ptsVis:c=>ptsVis(c),get P(){return P},get PL(){return PL},TIPOS:()=>TIPOS,hueco:(a,b,c)=>hueco(a,b,c)};
+window.__pl={rodAuto:q=>rodAuto(q),cruces:()=>cruces(),optimiza:n=>optimiza(n),ptsVis:c=>ptsVis(c),get P(){return P},get PL(){return PL},TIPOS:()=>TIPOS,hueco:(a,b,c)=>hueco(a,b,c)};
 let MURO_SRC=null;
 function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO_SRC=fs; cargaMuro(); } } P.cab.forEach(sentido); marcadores(); $('nombre').textContent=P.nombre||'Plano';
   let h='<rect x="0" y="0" width="'+P.w+'" height="'+P.h+'" fill="#fff"/><rect x="0" y="0" width="'+P.w+'" height="'+P.h+'" fill="url(#cuad)"/>';
@@ -296,6 +296,7 @@ function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO
   h+=P.els.filter(el=>el.t==='mueble').map(el=>{ const s=SEL&&SEL.id===el.id, [w,hh]=mueDim(el); return '<g '+(MOB?'data-k="e" data-id="'+el.id+'"':'pointer-events="none"')+' transform="translate('+el.x+' '+el.y+') rotate('+(el.r||0)+') scale('+(el.sc||1)+')" opacity="'+(MOB?1:.75)+'">'+(MOB?mueSVG(el):mueSVG(el).replace(/fill="#ffffff" fill-opacity=".55"/g,'fill="none"').replace(/#374151/g,'#8e9094'))+(MOB?'<rect x="'+(-w/2-4)+'" y="'+(-hh/2-4)+'" width="'+(w+8)+'" height="'+(hh+8)+'" rx="6" fill="'+(s?'rgba(255,184,28,.18)':'rgba(255,255,255,.01)')+'" stroke="'+(s?'#ffb81c':'#22c55e')+'" stroke-width="'+(s?3:1.5)+'" stroke-dasharray="'+(s?'0':'6 5')+'"/>':'')+(s?'<rect data-k="rz" data-id="'+el.id+'" x="'+(w/2-6)+'" y="'+(hh/2-6)+'" width="20" height="20" rx="4" fill="#ffb81c" stroke="#fff" stroke-width="2"/>':'')+'</g>'; }).join('');
   { const LS=(P.leds||[]).slice(); if(LEDD&&LEDD.pts.length) LS.push(Object.assign({id:'tmp'},LEDD));
     { const G={}; (P.leds||[]).filter(l=>l.g).forEach(l=>{ (G[l.g]=G[l.g]||[]).push(l); }); Object.values(G).forEach(A=>{ for(let i=1;i<A.length;i++){ let best=null; A[i].pts.forEach(p=>A.slice(0,i).forEach(o=>o.pts.forEach(q=>{ const d=Math.hypot(p[0]-q[0],p[1]-q[1]); if(!best||d<best[0]) best=[d,p,q]; }))); if(best) h+='<line pointer-events="none" x1="'+best[1][0]+'" y1="'+best[1][1]+'" x2="'+best[2][0]+'" y2="'+best[2][1]+'" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 6"/>'; } }); }
+    (P.leds||[]).filter(l=>l.int).forEach(l=>{ const it=P.els.find(e=>e.id===l.int); if(!it) return; let b=null; l.pts.forEach(p=>{ const d=Math.hypot(p[0]-it.x,p[1]-it.y); if(!b||d<b[0]) b=[d,p]; }); if(b) h+='<line pointer-events="none" x1="'+it.x+'" y1="'+it.y+'" x2="'+b[1][0]+'" y2="'+b[1][1]+'" stroke="#facc15" stroke-width="2" stroke-dasharray="3 5"/>'; });
     LS.forEach(l=>{ const pts=l.pts; for(let i=0;i<pts.length-1;i++){ const jump=(l.pu||[]).includes(i+1); h+='<line '+(l.id!=='tmp'?'data-k="led" data-id="'+l.id+'" ':'pointer-events="none" ')+'x1="'+pts[i][0]+'" y1="'+pts[i][1]+'" x2="'+pts[i+1][0]+'" y2="'+pts[i+1][1]+'" stroke="'+(jump?'#64748b':l.k==='frigo'?'#b87333':'#facc15')+'" stroke-width="'+(jump?3:l.k==='frigo'?8:6)+'" stroke-dasharray="'+(jump?'6 5':'0')+'" stroke-linecap="round" opacity=".95"/>'; }
       if(LEDC&&SEL&&SEL.k==='led'&&SEL.id===l.id) P.els.filter(e=>e.t==='caja'||e.t==='cuadro').forEach(e=>{ const [w2,h2]=semi(e); h+='<rect pointer-events="none" x="'+(e.x-w2-10)+'" y="'+(e.y-h2-10)+'" width="'+(2*w2+20)+'" height="'+(2*h2+20)+'" rx="10" fill="rgba(56,189,248,.15)" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 6"/>'; });
       if(l.k==='foseado'&&!l.libre&&l.pts.length>=4){ const xs=l.pts.map(p=>p[0]), ys=l.pts.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), BW=Math.min(60,(x1-x0)*0.18,(y1-y0)*0.18); h+='<rect pointer-events="none" x="'+(x0+BW)+'" y="'+(y0+BW)+'" width="'+Math.max(0,x1-x0-2*BW)+'" height="'+Math.max(0,y1-y0-2*BW)+'" fill="none" stroke="#ffb81c" stroke-width="2" stroke-dasharray="6 5"/>'; }
@@ -1129,6 +1130,59 @@ function optimiza(pasadas,solo){ return 0; const op={r:'l',l:'r',t:'b',b:'t'}; l
     if(!mejora||!best) break; } return best; }
 function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3'); }catch(e){} if(f) return; PL.forEach(Q=>Q.cab.forEach(c=>{ if(c.a&&c.b) limpiaRuta(c,Q); })); try{ localStorage.setItem('dgp-planos-lim3','1'); }catch(e){} guarda(); pinta(); }
 function escFlot1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-flt2'); }catch(e){} if(f) return; let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(Q=>{ const m=(Q.muros||[]).find(x=>x.id==='es1'&&x.tipo==='escalera'); if(m){ m.flot=m.steps.map((_,i)=>i); n++; } }); try{ localStorage.setItem('dgp-planos-flt2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function rodAuto(Q){ const C=5, MW=(Q.muros||[]).filter(m=>m.x1!=null&&(m.tipo==='obra'||m.tipo==='pladur'||!m.tipo||m.tipo==='corredera')); if(!MW.length) return 0;
+  const X0=Math.min(...MW.flatMap(m=>[m.x1,m.x2]))-20, Y0=Math.min(...MW.flatMap(m=>[m.y1,m.y2]))-20, X1=Math.max(...MW.flatMap(m=>[m.x1,m.x2]))+20, Y1=Math.max(...MW.flatMap(m=>[m.y1,m.y2]))+20, nx=Math.ceil((X1-X0)/C), ny=Math.ceil((Y1-Y0)/C), N=nx*ny;
+  const WL=new Uint8Array(N); // 1 wall, 2 corredera, 3 blocked (stair/hueco)
+  const cx=i=>X0+(i+0.5)*C, cy=j=>Y0+(j+0.5)*C;
+  MW.forEach(m=>{ const g=(m.g||({obra:18,pladur:10,corredera:8}[m.tipo||'obra']||18))/2+1.5, v=m.tipo==='corredera'?2:1; const ax=m.x1, ay=m.y1, dx=m.x2-m.x1, dy=m.y2-m.y1, L2=dx*dx+dy*dy||1;
+    const i0=Math.max(0,Math.floor((Math.min(m.x1,m.x2)-g-X0)/C)), i1=Math.min(nx-1,Math.ceil((Math.max(m.x1,m.x2)+g-X0)/C)), j0=Math.max(0,Math.floor((Math.min(m.y1,m.y2)-g-Y0)/C)), j1=Math.min(ny-1,Math.ceil((Math.max(m.y1,m.y2)+g-Y0)/C));
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const px=cx(i), py=cy(j), t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2)); if(Math.hypot(ax+dx*t-px,ay+dy*t-py)<=g){ const k=j*nx+i; if(WL[k]!==1) WL[k]=v; } } });
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const x=cx(i), y=cy(j); if(x<X0+20||x>X1-20||y<Y0+20||y>Y1-20) WL[j*nx+i]=1; }
+  const pip=(x,y,pl)=>{ let c=false; for(let a=0,b=pl.length-1;a<pl.length;b=a++){ if(((pl[a][1]>y)!==(pl[b][1]>y))&&(x<(pl[b][0]-pl[a][0])*(y-pl[a][1])/(pl[b][1]-pl[a][1])+pl[a][0])) c=!c; } return c; };
+  const BL=[]; (Q.muros||[]).forEach(m=>{ if(m.tipo==='hueco') BL.push([[m.x1,m.y1],[m.x2,m.y1],[m.x2,m.y2],[m.x1,m.y2]]); if(m.tipo==='escalera'&&m.steps) m.steps.forEach(pl=>BL.push(pl)); });
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const k=j*nx+i; if(!WL[k]&&BL.some(pl=>pip(cx(i),cy(j),pl))) WL[k]=3; }
+  // distance from walls (any non-free) BFS
+  const D=new Int16Array(N).fill(-1), q=new Int32Array(N); let h=0,t=0; for(let k=0;k<N;k++) if(WL[k]){ D[k]=0; q[t++]=k; }
+  while(h<t){ const k=q[h++], i=k%nx, j=(k/nx)|0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const I=i+a, J=j+b; if(I<0||J<0||I>=nx||J>=ny) return; const kk=J*nx+I; if(D[kk]<0){ D[kk]=D[k]+1; q[t++]=kk; } }); }
+  const R=11, CO=new Int32Array(N).fill(-1); let nc=0; const touch=[];
+  for(let k0=0;k0<N;k0++){ if(WL[k0]||D[k0]<=R||CO[k0]>=0) continue; let hh=0,tt=0; q[tt++]=k0; CO[k0]=nc; let tb=false; while(hh<tt){ const k=q[hh++], i=k%nx, j=(k/nx)|0; if(i===0||j===0||i===nx-1||j===ny-1) tb=true; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const I=i+a, J=j+b; if(I<0||J<0||I>=nx||J>=ny) return; const kk=J*nx+I; if(!WL[kk]&&D[kk]>R&&CO[kk]<0){ CO[kk]=nc; q[tt++]=kk; } }); } touch.push(tb); nc++; }
+  // grow cores into all free cells
+  const RM=new Int32Array(N).fill(-1); h=0;t=0; for(let k=0;k<N;k++) if(CO[k]>=0&&!touch[CO[k]]){ RM[k]=CO[k]; q[t++]=k; }
+  while(h<t){ const k=q[h++], i=k%nx, j=(k/nx)|0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const I=i+a, J=j+b; if(I<0||J<0||I>=nx||J>=ny) return; const kk=J*nx+I; if(!WL[kk]&&RM[kk]<0&&!(CO[kk]>=0&&touch[CO[kk]])){ RM[kk]=RM[k]; q[t++]=kk; } }); }
+  const TY=m=>/sofa|sillon|tvm|comedor|mesa$/.test(m)?'Salón':/placa|fregadero|frigo|encimera|lavavajillas/.test(m)?'Cocina':null; const NOMX={};
+  { const MU=(Q.els||[]).filter(e=>e.t==='mueble'&&TY(e.m)); const byR={}; MU.forEach(e=>{ const ii=Math.floor((e.x-X0)/C), jj=Math.floor((e.y-Y0)/C); if(ii<0||jj<0||ii>=nx||jj>=ny) return; const r=RM[jj*nx+ii]; if(r<0) return; const T2=TY(e.m); ((byR[r]=byR[r]||{})[T2]=byR[r][T2]||[]).push([e.x,e.y]); });
+    Object.keys(byR).forEach(r=>{ const ty=Object.keys(byR[r]); if(ty.length<2) return; const cen=ty.map(t=>{ const L=byR[r][t]; return [t,L.reduce((s,p)=>s+p[0],0)/L.length,L.reduce((s,p)=>s+p[1],0)/L.length]; }); const ids=cen.map((c,k)=>k?nc++:+r); cen.forEach((c,k)=>{ NOMX[ids[k]]=c[0]; });
+      for(let k=0;k<N;k++){ if(RM[k]!==+r) continue; const x=cx(k%nx), y=cy((k/nx)|0); let bi=0,bd=1e9; cen.forEach((c,q2)=>{ const d=Math.hypot(c[1]-x,c[2]-y); if(d<bd){ bd=d; bi=q2; } }); RM[k]=ids[bi]; } }); }
+  while(touch.length<nc) touch.push(false);
+  const cnt=new Int32Array(nc); for(let k=0;k<N;k++) if(RM[k]>=0) cnt[RM[k]]++;
+  const mue=(Q.els||[]).filter(e=>e.t==='mueble'), inRoom=(e,r)=>{ const i=Math.floor((e.x-X0)/C), j=Math.floor((e.y-Y0)/C); return i>=0&&j>=0&&i<nx&&j<ny&&RM[j*nx+i]===r; };
+  Q.leds=(Q.leds||[]).filter(l=>!l.auto); const old=(Q.els||[]).filter(e=>e.autoRod).map(e=>e.id); Q.els=(Q.els||[]).filter(e=>!e.autoRod); Q.cab=(Q.cab||[]).filter(c=>!c.autoRod&&!old.includes(c.a)&&!old.includes(c.b)); let made=0;
+  for(let r=0;r<nc;r++){ if(touch[r]||cnt[r]*C*C<15000) continue; const M=mue.filter(e=>inRoom(e,r)).map(e=>e.m); if(M.some(m=>/inodoro|ducha|lavabo/.test(m))) continue;
+    const nom=NOMX[r]||(M.some(m=>/cama/.test(m))?'Dormitorio':M.some(m=>/sofa|sillon/.test(m))?'Salón':M.some(m=>/placa|fregadero|encimera|frigo/.test(m))?'Cocina':M.some(m=>/lavadora|secadora/.test(m))?'Lavandería':M.some(m=>/escritorio/.test(m))?'Estudio':'Pasillo');
+    // directed boundary unit edges, inside on the left; class: 1 wall, 0 opening
+    const E=new Map(), key=(x,y)=>x+','+y; const cell=(i,j)=>i>=0&&j>=0&&i<nx&&j<ny?j*nx+i:-1;
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ if(RM[j*nx+i]!==r) continue; const nb=[[0,-1,[i,j],[i+1,j]],[1,0,[i+1,j],[i+1,j+1]],[0,1,[i+1,j+1],[i,j+1]],[-1,0,[i,j+1],[i,j]]];
+      nb.forEach(([a,b,p0,p1])=>{ const kk=cell(i+a,j+b); if(kk>=0&&RM[kk]===r) return; const w=kk>=0&&(WL[kk]===1||WL[kk]===3)?1:0; E.set(key(...p0),{a:p0,b:p1,w}); }); }
+    // follow loops
+    const used=new Set(); let best=null;
+    E.forEach((e,k0)=>{ if(used.has(k0)) return; const loop=[]; let k=k0; while(k&&!used.has(k)){ used.add(k); const ed=E.get(k); if(!ed) break; loop.push(ed); k=key(...ed.b); } if(!best||loop.length>best.length) best=loop; });
+    if(!best||best.length<8) continue;
+    // merge into segments
+    const segs=[]; best.forEach(ed=>{ const d=[ed.b[0]-ed.a[0],ed.b[1]-ed.a[1]], s=segs[segs.length-1]; if(s&&s.d[0]===d[0]&&s.d[1]===d[1]&&s.w===ed.w) s.b=ed.b; else segs.push({a:ed.a,b:ed.b,d,w:ed.w}); });
+    if(segs.length>1){ const f=segs[0], z=segs[segs.length-1]; if(f.d[0]===z.d[0]&&f.d[1]===z.d[1]&&f.w===z.w){ f.a=z.a; segs.pop(); } }
+    // drop tiny wall bits (<15cm) -> opening, tiny openings (<15cm) -> wall
+    segs.forEach(s=>{ const L=(Math.abs(s.b[0]-s.a[0])+Math.abs(s.b[1]-s.a[1]))*C; if(L<15) s.w=s.w?0:1; });
+    const P2=p=>[Math.round(X0+p[0]*C),Math.round(Y0+p[1]*C)];
+    const pts=[P2(segs[0].a)], pu=[]; segs.forEach(s=>{ pts.push(P2(s.b)); if(!s.w) pu.push(pts.length-1); });
+    if(!segs.some(s=>s.w)) continue;
+    // switch near first opening
+    let sw=null; const sl=s=>(Math.abs(s.b[0]-s.a[0])+Math.abs(s.b[1]-s.a[1]))*C; let io=segs.findIndex(s=>!s.w&&sl(s)>=60&&sl(s)<=130); if(io<0) io=segs.findIndex(s=>!s.w); if(io>=0){ const s=segs[(io+1)%segs.length], a=P2(s.a), b=P2(s.b), L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, d=Math.min(25,L/2); sw=[a[0]+ux*d-uy*8,a[1]+uy*d+ux*8]; } else { const a=pts[0]; sw=[a[0],a[1]]; }
+    const it={id:uid(),t:'int',x:Math.round(sw[0]),y:Math.round(sw[1]),r:0,lab:'Rodapié '+nom.toLowerCase(),autoRod:1}; Q.els.push(it);
+    const cj=(Q.els||[]).filter(e=>e.t==='caja').sort((a,b)=>Math.hypot(a.x-it.x,a.y-it.y)-Math.hypot(b.x-it.x,b.y-it.y))[0];
+    if(cj){ const ci=(Q.circ||[]).find(c=>/ilumin|luz|alumbr/i.test((c.desc||'')+' '+(c.nom||'')))||(Q.circ||[])[0]; if(ci) Q.cab.push({id:uid(),c:ci.id,pts:[[cj.x,cj.y],[cj.x,it.y],[it.x,it.y]],fl:true,g:3,a:cj.id,b:it.id,autoRod:1}); }
+    Q.leds.push({id:uid(),k:'rodapie',pts,pu,auto:1,int:it.id,caja:cj?cj.id:undefined,hab:nom}); made++; }
+  return made; }
+function rod1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rod1'); }catch(e){} if(f) return; let n=0; PL.filter(x=>/^pl-(baja-v2|alta)/.test(x.id)).forEach(Q=>{ n+=rodAuto(Q); }); try{ localStorage.setItem('dgp-planos-rod1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1147,12 +1201,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.76', ROOT='../';
+  var BUILD='V3.77', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

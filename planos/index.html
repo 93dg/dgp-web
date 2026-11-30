@@ -1220,6 +1220,48 @@ function altaCirc1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-acir1
     // drop subida feeds of circuits not used upstairs
     if(su) A.cab=A.cab.filter(c=>{ if(c.a!==su.id&&c.b!==su.id) return true; const used=A.cab.some(k=>k.c===c.c&&k!==c&&k.a!==su.id&&k.b!==su.id); if(!used){ n++; return false; } return true; }); });
   try{ localStorage.setItem('dgp-planos-acir1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function luzBaja1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lb1'); }catch(e){} if(f) return;
+  const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>/^pl-baja/.test(x.id)); const A=PL.find(x=>x.id==='pl-alta-v2')||PL.find(x=>/^pl-alta/.test(x.id)); if(!B) return;
+  const MW=(B.muros||[]).filter(m=>m.x1!=null&&(m.tipo==='obra'||m.tipo==='pladur'||!m.tipo)); const BX0=Math.min(...MW.flatMap(m=>[m.x1,m.x2])), BX1=Math.max(...MW.flatMap(m=>[m.x1,m.x2])), BY0=Math.min(...MW.flatMap(m=>[m.y1,m.y2])), BY1=Math.max(...MW.flatMap(m=>[m.y1,m.y2]));
+  const S=(sx,sy)=>[Math.round(BX0+(sy-28)*(BX1-BX0)/487),Math.round(BY1-(sx-18)*(BY1-BY0)/1112)];
+  const R=(a,b,c,d)=>{ const p=S(a,b), q=S(c,d), x0=Math.min(p[0],q[0]), x1=Math.max(p[0],q[0]), y0=Math.min(p[1],q[1]), y1=Math.max(p[1],q[1]); return [[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]; };
+  // limpiar
+  const fuera=new Set(B.els.filter(e=>e.t==='luz'||e.t==='int').map(e=>e.id)); B.els=B.els.filter(e=>!fuera.has(e.id)); B.cab=B.cab.filter(c=>!fuera.has(c.a)&&!fuera.has(c.b)); B.leds=[];
+  const cajas=B.els.filter(e=>e.t==='caja'), nk=(x,y)=>cajas.slice().sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+  const add=(t,sx,sy,lab)=>{ const [x,y]=S(sx,sy), e={id:uid(),t,x,y,r:0,lab:'',nota:lab||''}; const sc=tamDe(t); if(sc) e.sc=sc; B.els.push(e); return e; };
+  const cab=(a,b,ret)=>B.cab.push({id:uid(),c:'c1',pts:[[a.x,a.y],[a.x,b.y],[b.x,b.y]],fl:true,g:3,a:a.id,b:b.id,ret:!!ret});
+  const ojo=(sx,sy,int)=>{ const L=add('luz',sx,sy); const K=nk(L.x,L.y); if(K){ cab(K,L); cab(K,L,true); } if(int) L.ctl=int.id; return L; };
+  const inter=(sx,sy,lab)=>{ const I=add('int',sx,sy,lab); const K=nk(I.x,I.y); if(K){ cab(K,I); cab(I,K,true); } return I; };
+  const led=(k,pts,int,extra)=>{ const l=Object.assign({id:uid(),k,pts,pu:[],int:int.id},extra||{}); const K=nk(pts[0][0],pts[0][1]); if(K) l.caja=K.id; B.leds.push(l); return l; };
+  // interruptores
+  const iEntLED=inter(100,250,'Entrada: LED pasillo, cocina y salón'), iEntOjo=inter(112,250,'Ojos pasillo (conmutado)'), iFonOjo=inter(645,250,'Ojos pasillo (conmutado)');
+  iEntOjo.conm=iFonOjo.id; iFonOjo.conm=iEntOjo.id; B.cab.push({id:uid(),c:'c1',pts:[[iEntOjo.x,iEntOjo.y],[iFonOjo.x,iFonOjo.y]],fl:true,g:3,a:iEntOjo.id,b:iFonOjo.id,ret:true});
+  const hab=[ // nombre, int ojos (sx,sy), int led, ojos, rect techo
+    ['Dormitorio 1',[212,195],[212,207],[[115,90],[180,90],[110,178],[180,178]],[62,60,215,205]],
+    ['Vestidor',[228,195],[228,207],[[265,100],[262,170]],null],
+    ['Baño',[378,192],[378,204],[[355,140],[440,140]],[325,70,480,190]],
+    ['Dormitorio 4',[600,222],[612,222],[[532,125],[593,125],[532,183],[593,183]],null],
+    ['Dormitorio 2',[208,318],[208,330],[[95,358],[175,358],[95,445],[175,452]],[55,320,205,485]] ];
+  const iLEDhab={};
+  hab.forEach(([n,io,il,ojos,rt])=>{ const I1=inter(io[0],io[1],'Ojos '+n.toLowerCase()), I2=inter(il[0],il[1],'LED '+n.toLowerCase()); iLEDhab[n]=I2; ojos.forEach(o=>ojo(o[0],o[1],I1)); if(rt) led('techo',R(...rt),I2,{hab:n}); });
+  [[175,270],[322,275],[495,272],[658,277]].forEach(o=>ojo(o[0],o[1],iEntOjo));
+  // LED techo zona abierta
+  led('techo',R(400,305,725,490),iEntLED,{hab:'Cocina/comedor'});
+  const fo=led('foseado',R(735,65,1095,475),iEntLED,{hab:'Salón',doble:true}); fo.g=uid();
+  [185,365].forEach(sy=>{ const a=S(735,sy), b=S(1095,sy); led('lineal',[a,b],iEntLED,{hab:'Salón',doble:true,g:fo.g}); });
+  // escalera peldaños y jardín
+  const m=(B.muros||[]).find(x=>x.id==='es1'&&x.tipo==='escalera'); const iEsc=inter(220,300,'LED peldaños escalera'), iJar=inter(220,312,'LED jardín escalera');
+  if(m){ const ed=pl=>{ const xs=pl.map(p=>p[0]), ys=pl.map(p=>p[1]); return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; };
+    m.steps.forEach((pl,i)=>{ if(pl.length!==4) return; const [x0,y0,x1,y1]=ed(pl), w=x1-x0, h=y1-y0; const l={id:uid(),k:'peldano',esc:m.id,i,pts:w>=h?[[x0,y0+h*0.1],[x1,y0+h*0.1]]:[[x0+w*0.1,y0],[x0+w*0.1,y1]],pu:[],int:i===0?iEsc.id:undefined,g:'esc_'+m.id}; const K=nk(x0,y0); if(K&&i===0) l.caja=K.id; B.leds.push(l); });
+    const all=m.steps.flat(), [x0,y0,x1,y1]=ed(all); led('rodapie',[[x0+5,y0+5],[x1-5,y0+5],[x1-5,y1-5],[x0+5,y1-5],[x0+5,y0+5]],iJar,{hab:'Jardín escalera'}); }
+  // LED suelo: rodapiés por habitación, cada uno con el interruptor LED de su zona
+  const n0=B.leds.length; rodAuto(B); const autos=B.leds.filter(l=>l.auto); const rmInt=new Set(autos.map(l=>l.int).filter(Boolean)); B.els=B.els.filter(e=>!rmInt.has(e.id)); B.cab=B.cab.filter(c=>!rmInt.has(c.a)&&!rmInt.has(c.b));
+  autos.forEach(l=>{ const h=l.hab||''; const I=/sal|cocina|pasillo|comedor/i.test(h)?iEntLED:(Object.entries(iLEDhab).sort((a,b)=>Math.hypot(a[1].x-l.pts[0][0],a[1].y-l.pts[0][1])-Math.hypot(b[1].x-l.pts[0][0],b[1].y-l.pts[0][1]))[0]||[])[1]; l.int=I?I.id:undefined; l.k='rodapie'; });
+  // C10 planta alta
+  const C10={id:'c10',nom:'C10',desc:'Iluminación planta alta',col:'#8bc34a'};
+  [B,A].filter(Boolean).forEach(Q=>{ if(!Q.circ.some(c=>c.id==='c10')) Q.circ.push(Object.assign({},C10)); });
+  if(A){ A.cab.forEach(c=>{ if(c.c==='c1') c.c='c10'; }); const su=B.els.find(e=>e.t==='subida'); if(su) B.cab.forEach(c=>{ if(c.c==='c1'&&(c.a===su.id||c.b===su.id)) c.c='c10'; }); }
+  try{ localStorage.setItem('dgp-planos-lb1','1'); }catch(e){} guarda(); pinta(); }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1243,12 +1285,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.97', ROOT='../';
+  var BUILD='V3.98', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

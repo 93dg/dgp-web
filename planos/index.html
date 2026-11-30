@@ -986,6 +986,12 @@ const MUROS_NB=[{"id":"nb0","tipo":"obra","x1":292,"y1":110,"x2":292,"y2":2130,"
 function murosNb(){ let f=false; try{ f=localStorage.getItem('dgp-planos-mnb1'); }catch(e){} if(f) return; let n=0;
   PL.forEach(Q=>{ if(Q.esc!=='cm'||!/planta-baja-cm/.test(Q.fondo&&Q.fondo.src||'')) return; Q.muros=(Q.muros||[]).filter(m=>!['obra','viga','pladur',undefined].includes(m.tipo)).concat(MUROS_NB.map(m=>Object.assign({},m))); n++; });
   try{ localStorage.setItem('dgp-planos-mnb1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+const MUROS_NA=[{"id":"na0","tipo":"pladur","x1":395,"y1":15,"x2":1126,"y2":15,"g":14},{"id":"na1","tipo":"pladur","x1":396,"y1":29,"x2":396,"y2":1633,"g":17},{"id":"na2","tipo":"pladur","x1":1124,"y1":29,"x2":1124,"y2":1632,"g":18},{"id":"na3","tipo":"pladur","x1":405,"y1":478,"x2":428,"y2":478,"g":35},{"id":"na4","tipo":"pladur","x1":664,"y1":477,"x2":664,"y2":486,"g":18},{"id":"na5","tipo":"pladur","x1":857,"y1":477,"x2":857,"y2":487,"g":17},{"id":"na6","tipo":"pladur","x1":1091,"y1":482,"x2":1104,"y2":482,"g":27},{"id":"na7","tipo":"pladur","x1":413,"y1":591,"x2":708,"y2":591,"g":15},{"id":"na8","tipo":"pladur","x1":713,"y1":588,"x2":713,"y2":778,"g":10},{"id":"na9","tipo":"pladur","x1":713,"y1":958,"x2":713,"y2":1200,"g":10},{"id":"na10","tipo":"pladur","x1":413,"y1":1063,"x2":703,"y2":1063,"g":15},{"id":"na11","tipo":"pladur","x1":412,"y1":1200,"x2":505,"y2":1200,"g":14},{"id":"na12","tipo":"pladur","x1":691,"y1":1200,"x2":725,"y2":1200,"g":14},{"id":"na13","tipo":"pladur","x1":794,"y1":1200,"x2":812,"y2":1200,"g":14},{"id":"na14","tipo":"pladur","x1":907,"y1":1200,"x2":1112,"y2":1200,"g":14},{"id":"na15","tipo":"pladur","x1":413,"y1":1616,"x2":476,"y2":1616,"g":52},{"id":"na16","tipo":"pladur","x1":625,"y1":1616,"x2":896,"y2":1616,"g":52},{"id":"na17","tipo":"pladur","x1":1045,"y1":1616,"x2":1108,"y2":1616,"g":52},{"id":"nx0","tipo":"baranda","x1":445,"y1":474,"x2":1077,"y2":474,"g":5},{"id":"nx1","tipo":"corredera","x1":597,"y1":1200,"x2":684,"y2":1200,"g":8},{"id":"nx2","tipo":"corredera","x1":819,"y1":1200,"x2":900,"y2":1200,"g":8},{"id":"nx3","tipo":"corredera","x1":714,"y1":783,"x2":714,"y2":953,"g":8}];
+function murosNa(){ let f=false; try{ f=localStorage.getItem('dgp-planos-mna1'); }catch(e){} if(f) return; let n=0;
+  PL.forEach(Q=>{ if(Q.esc!=='cm') return; const src=Q.fondo&&Q.fondo.src||'';
+    if(/planta-alta-cm/.test(src)){ Q.muros=(Q.muros||[]).filter(m=>['escalera','hueco','viga'].includes(m.tipo)).concat(MUROS_NA.map(m=>Object.assign({},m))); n++; }
+    if(/planta-baja-cm/.test(src)){ (Q.muros||[]).forEach(m=>{ if((m.tipo||'obra')==='obra'){ m.tipo='pladur'; } }); n++; } });
+  try{ localStorage.setItem('dgp-planos-mna1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function mueb3(){ let f=false; try{ f=localStorage.getItem('dgp-planos-mub3'); }catch(e){} if(f) return; let n=0;
   PL.forEach(Q=>{ if(Q.esc!=='cm') return; const src=Q.fondo&&Q.fondo.src||''; const k=/planta-baja-cm/.test(src)?'baja':/planta-alta-cm/.test(src)?'alta':null; if(!k) return;
     Q.els=Q.els.filter(e=>e.t!=='mueble'); MUEB3[k].forEach((m,i)=>Q.els.unshift({id:'m3'+k[0]+i,t:'mueble',m:m[0],x:m[1],y:m[2],w:m[3],h:m[4],r:m[5]})); n++; });
@@ -1006,12 +1012,12 @@ function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3');
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.43', ROOT='../';
+  var BUILD='V3.44', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

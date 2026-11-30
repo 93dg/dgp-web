@@ -242,7 +242,7 @@ function troncal(c,A,B){ if(!(A.t==='caja'||A.t==='cuadro')) return null; const 
       let cx=0, cy=0; arr.forEach(o=>{ cx+=o.b.x; cy+=o.b.y; }); cx/=arr.length; cy/=arr.length; const dx=cx-A.x, dy=cy-A.y, dl=Math.hypot(dx,dy)||1, r=Math.min(dmin*0.6,dl*0.6);
       const W=[Math.round(A.x+dx/dl*r),Math.round(A.y+dy/dl*r)]; arr.forEach(o=>G[o.k.id]=W); }); }
   return G[c.id]||null; }
-function ptsVis(c){ let r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length===2&&c.a&&c.b){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); if(A&&B&&Math.abs(A.x-B.x)>3&&Math.abs(A.y-B.y)>3){ const H=esCaja(A)||A.t==='cuadro'; r=H?[[A.x,A.y],[B.x,A.y],[B.x,B.y]]:[[A.x,A.y],[A.x,B.y],[B.x,B.y]]; } else return r; }
+function ptsVis(c){ let r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length===2&&c.a&&c.b){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); return r; }
   const fix=(E,i,j)=>{ if(!E) return; const p=r[i], q=r[j]; if(r.length>2){ if(Math.abs(q[0]-p[0])<Math.abs(q[1]-p[1])) q[0]=E.x; else q[1]=E.y; } p[0]=E.x; p[1]=E.y; const dx=q[0]-E.x, dy=q[1]-E.y, L=Math.hypot(dx,dy); if(L<1) return; const ux=dx/L, uy=dy/L, [w,h]=semi(E), t=(E.t==='caja'||E.t==='cuadro')?0:Math.min(Math.abs(ux)>1e-6?w/Math.abs(ux):1e9, Math.abs(uy)>1e-6?h/Math.abs(uy):1e9)*0.6; if(t<L){ p[0]=E.x+ux*t; p[1]=E.y+uy*t; } };
   fix(P.els.find(x=>x.id===c.a),0,1); fix(P.els.find(x=>x.id===c.b),r.length-1,r.length-2); return r; }
 function ptsVis0(c){ let p=c.pts.map(q=>q.slice()); if(p.length<2) return p;
@@ -280,7 +280,7 @@ function puertos(c){ if(c.pts.length<2) return; const ea=c.a&&P.els.find(x=>x.id
   if(ea&&!c.pa) c.pa=ladoAuto(ea,c.pts[1]); if(eb&&!c.pb) c.pb=ladoAuto(eb,c.pts[c.pts.length-2]); }
 function sentido(c){ if(!c.ret){ const ea0=P.els.find(x=>x.id===c.a), eb0=P.els.find(x=>x.id===c.b); if(eb0&&esCaja(eb0)&&ea0&&!esCaja(ea0)){ c.pts.reverse(); [c.a,c.b]=[c.b,c.a]; [c.pa,c.pb]=[c.pb,c.pa]; } } puertos(c); return; const ea=P.els.find(x=>x.id===c.a), eb=P.els.find(x=>x.id===c.b);
   if(eb&&esCaja(eb)&&ea&&!esCaja(ea)){ c.pts.reverse(); [c.a,c.b]=[c.b,c.a]; [c.pa,c.pb]=[c.pb,c.pa]; } }
-window.__pl={rodAuto:q=>rodAuto(q),cruces:()=>cruces(),optimiza:n=>optimiza(n),ptsVis:c=>ptsVis(c),get P(){return P},get PL(){return PL},TIPOS:()=>TIPOS,hueco:(a,b,c)=>hueco(a,b,c)};
+window.__pl={rodAuto:q=>rodAuto(q),revisa:()=>revisa(),cruces:()=>cruces(),optimiza:n=>optimiza(n),ptsVis:c=>ptsVis(c),get P(){return P},get PL(){return PL},TIPOS:()=>TIPOS,hueco:(a,b,c)=>hueco(a,b,c)};
 let MURO_SRC=null;
 function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO_SRC=fs; cargaMuro(); } } P.cab.forEach(sentido); marcadores(); $('nombre').textContent=P.nombre||'Plano';
   let h='<rect x="0" y="0" width="'+P.w+'" height="'+P.h+'" fill="#fff"/><rect x="0" y="0" width="'+P.w+'" height="'+P.h+'" fill="url(#cuad)"/>';
@@ -356,7 +356,7 @@ function revisa(){ const R=[], E=P.els.filter(e=>e.t!=='mueble'&&e.t!=='texto'),
       if(!mis.some(c=>c.ret&&!c.via)&&!viaA) R.push({g:1,id:e.id,t:nom(e)+': no tiene retorno a ninguna bombilla'});
       if(!fed(e.id)&&!viaB) R.push({g:2,id:e.id,t:nom(e)+': no le llega fase'}); return; }
     if(!cs.some(c=>vivo[c]&&vivo[c].has(e.id))) R.push({g:2,id:e.id,t:nom(e)+': no le llega corriente desde el cuadro'}); });
-  P.cab.filter(c=>c.ret).forEach(c=>{ const a=P.els.find(x=>x.id===c.a), b=P.els.find(x=>x.id===c.b); if(a&&b&&!(((a.t==='int'||a.t==='ie')&&b.t==='luz')||(a.t==='luz'&&(b.t==='int'||b.t==='ie'))||((a.t==='int'||a.t==='ie')&&(b.t==='int'||b.t==='ie'))||esCaja(a)||esCaja(b))) R.push({g:1,id:b.id,t:'Retorno raro entre '+nom(a)+' y '+nom(b)}); });
+  P.cab.filter(c=>c.ret).forEach(c=>{ const a=P.els.find(x=>x.id===c.a), b=P.els.find(x=>x.id===c.b); if(a&&b&&!(((a.t==='int'||a.t==='ie')&&b.t==='luz')||(a.t==='luz'&&(b.t==='int'||b.t==='ie'))||((a.t==='int'||a.t==='ie')&&(b.t==='int'||b.t==='ie'))||(a.t==='luz'&&b.t==='luz')||esCaja(a)||esCaja(b))) R.push({g:1,id:b.id,t:'Retorno raro entre '+nom(a)+' y '+nom(b)}); });
   P.circ.forEach(ci=>{ const ids=new Set(cab.filter(c=>c.c===ci.id).flatMap(c=>[c.a,c.b])), es=E.filter(e=>ids.has(e.id)); const tomas=es.filter(e=>(e.t==='ench'||e.t==='ie')).length, luces=es.filter(e=>e.t==='luz').length, d=norm(ci.desc);
     if(/ilumin/.test(d)&&luces>30) R.push({g:1,t:ci.nom+': '+luces+' puntos de luz (máx. 30)'});
     if(/cocina|bano/.test(d)&&tomas>6) R.push({g:1,t:ci.nom+': '+tomas+' puntos (máx. 6)'});
@@ -1276,6 +1276,14 @@ function conm2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-cm2'); }c
     L(KA,A); for(let i=0;i<2;i++){ L(A,K,{ret:true,via:true,ri:A.id,rl:B.id}); L(K,B,{ret:true,via:true,ri:A.id,rl:B.id}); } L(B,K,{ret:true,ri:B.id}); n++; });
     Q.els.forEach(e=>{ delete e._hecho; }); });
   try{ localStorage.setItem('dgp-planos-cm2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function luzCad1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lc1'); }catch(e){} if(f) return; let n=0;
+  PL.filter(x=>/^pl-baja/.test(x.id)).forEach(Q=>{ const E=id=>Q.els.find(e=>e.id===id), cajas=Q.els.filter(e=>e.t==='caja'&&Q.cab.some(c=>c.c==='c1'&&!c.ret&&c.b===e.id)), G={};
+    Q.els.filter(e=>e.t==='luz'&&e.ctl&&E(e.ctl)).forEach(L=>{ (G[L.ctl]=G[L.ctl]||[]).push(L); });
+    Object.entries(G).forEach(([iid,Ls])=>{ const I=E(iid); const ids=new Set(Ls.map(l=>l.id)); Q.cab=Q.cab.filter(c=>!(ids.has(c.a)||ids.has(c.b))||(ids.has(c.a)&&ids.has(c.b)&&false));
+      const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y); const cen={x:Ls.reduce((s,l)=>s+l.x,0)/Ls.length,y:Ls.reduce((s,l)=>s+l.y,0)/Ls.length};
+      const K=cajas.slice().sort((a,b)=>d(a,cen)-d(b,cen))[0]; if(!K) return; let cur=K; const rest=Ls.slice();
+      while(rest.length){ rest.sort((a,b)=>d(a,cur)-d(b,cur)); const nx=rest.shift(); Q.cab.push({id:uid(),c:'c1',pts:[[cur.x,cur.y],[nx.x,nx.y]],fl:true,g:3,a:cur.id,b:nx.id}); Q.cab.push({id:uid(),c:'c1',pts:[[cur.x,cur.y],[nx.x,nx.y]],fl:true,g:3,a:cur.id,b:nx.id,ret:true,ri:iid}); cur=nx; n++; } }); });
+  try{ localStorage.setItem('dgp-planos-lc1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1299,12 +1307,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(conm2).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(conm2).then(luzCad1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V4.01', ROOT='../';
+  var BUILD='V4.02', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -1336,12 +1336,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(conm2).then(luzCad1).then(pared1).then(reparto2).then(subLimpia1).then(juntaInt1).then(cabDirecto1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migración',f.name,e); }catch(_){} }); cargaSrv().then(SF(plantillas)).then(SF(migraRet)).then(SF(subPar)).then(SF(migraMue)).then(SF(reSubida)).then(SF(limpia1)).then(SF(rpc1)).then(SF(fixC1)).then(SF(escala1)).then(SF(murosCm)).then(SF(estrBaja)).then(SF(reparto1)).then(SF(isla1)).then(SF(cuadro2)).then(SF(cajaPas1)).then(SF(v2baja)).then(SF(escaleras1)).then(SF(escaleras2)).then(SF(correderas1)).then(SF(estr2)).then(SF(mueb3)).then(SF(pld3)).then(SF(murosNb)).then(SF(murosNa)).then(SF(corr3)).then(SF(baran2)).then(SF(alineaAlta)).then(SF(escFlot1)).then(SF(rod1)).then(SF(sinNomCaja)).then(SF(altaCx1)).then(SF(tam30)).then(SF(cabHuerf)).then(SF(altaCirc1)).then(SF(luzBaja1)).then(SF(conm2)).then(SF(luzCad1)).then(SF(pared1)).then(SF(reparto2)).then(SF(subLimpia1)).then(SF(juntaInt1)).then(SF(cabDirecto1)).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V4.10', ROOT='../';
+  var BUILD='V4.11', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

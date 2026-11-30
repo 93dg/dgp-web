@@ -1180,14 +1180,14 @@ function rodAuto(Q){ const C=5, MW=(Q.muros||[]).filter(m=>m.x1!=null&&(m.tipo==
     if(!RUNS.length) continue; const pts=RUNS[0], pu=[];
     if(!segs.some(s=>s.w)) continue;
     // switch near first opening
-    let sw=null; const sl=s=>(Math.abs(s.b[0]-s.a[0])+Math.abs(s.b[1]-s.a[1]))*C; let io=segs.findIndex(s=>!s.w&&sl(s)>=60&&sl(s)<=130); if(io<0) io=segs.findIndex(s=>!s.w); if(io>=0){ const s=segs[(io+1)%segs.length], a=P2(s.a), b=P2(s.b), L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, d=Math.min(25,L/2); sw=[a[0]+ux*d-uy*8,a[1]+uy*d+ux*8]; } else { const a=pts[0]; sw=[a[0],a[1]]; }
-    { let tries=0; while(tries<8&&(Q.els||[]).some(e=>e.t!=='mueble'&&e.t!=='texto'&&Math.hypot(e.x-sw[0],e.y-sw[1])<35)){ const s=segs[(io+1+tries)%segs.length]||segs[0], a=P2(s.a), b=P2(s.b); const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1; if(s.w&&L>=60){ const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, d=Math.min(L-20,40+tries*25); sw=[a[0]+ux*d-uy*8,a[1]+uy*d+ux*8]; } tries++; } }
-    const it={id:uid(),t:'int',x:Math.round(sw[0]),y:Math.round(sw[1]),r:0,lab:'Rodapié '+nom.toLowerCase(),autoRod:1}; Q.els.push(it);
+    let sw=null; const sl=s=>(Math.abs(s.b[0]-s.a[0])+Math.abs(s.b[1]-s.a[1]))*C; let io=segs.findIndex(s=>!s.w&&sl(s)>=60&&sl(s)<=130); if(io<0) io=segs.findIndex(s=>!s.w); if(io>=0){ const s=segs[(io+1)%segs.length], a=P2(s.a), b=P2(s.b), L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, d=Math.min(25,L/2); sw=[a[0]+ux*d+uy*14,a[1]+uy*d-ux*14]; } else { const a=pts[0]; sw=[a[0],a[1]]; }
+    { let tries=0; while(tries<8&&(Q.els||[]).some(e=>e.t!=='mueble'&&e.t!=='texto'&&Math.hypot(e.x-sw[0],e.y-sw[1])<35)){ const s=segs[(io+1+tries)%segs.length]||segs[0], a=P2(s.a), b=P2(s.b); const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1; if(s.w&&L>=60){ const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, d=Math.min(L-20,40+tries*25); sw=[a[0]+ux*d+uy*14,a[1]+uy*d-ux*14]; } tries++; } }
+    const it={id:uid(),t:'int',x:Math.round(sw[0]),y:Math.round(sw[1]),r:0,lab:'',hab:nom,autoRod:1}; Q.els.push(it);
     const cj=(Q.els||[]).filter(e=>e.t==='caja').sort((a,b)=>Math.hypot(a.x-it.x,a.y-it.y)-Math.hypot(b.x-it.x,b.y-it.y))[0];
     if(cj){ const ci=(Q.circ||[]).find(c=>/ilumin|luz|alumbr/i.test((c.desc||'')+' '+(c.nom||'')))||(Q.circ||[])[0]; if(ci) Q.cab.push({id:uid(),c:ci.id,pts:[[cj.x,cj.y],[cj.x,it.y],[it.x,it.y]],fl:true,g:3,a:cj.id,b:it.id,autoRod:1}); }
     const gid=uid(); RUNS.forEach((R2,ri)=>Q.leds.push({id:uid(),k:'rodapie',pts:R2,pu:[],auto:1,int:ri?undefined:it.id,g:RUNS.length>1?gid:undefined,caja:cj?cj.id:undefined,hab:nom})); made++; }
   return made; }
-function rod1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rod5'); }catch(e){} if(f) return; let n=0; PL.filter(x=>/^pl-(baja-v2|alta)/.test(x.id)).forEach(Q=>{ n+=rodAuto(Q); }); try{ localStorage.setItem('dgp-planos-rod5','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function rod1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rod6'); }catch(e){} if(f) return; let n=0; PL.filter(x=>/^pl-(baja-v2|alta)/.test(x.id)).forEach(Q=>{ n+=rodAuto(Q); }); try{ localStorage.setItem('dgp-planos-rod6','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1211,7 +1211,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.82', ROOT='../';
+  var BUILD='V3.83', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -896,7 +896,7 @@ function descarga(blob,nombre){ const f=new File([blob],nombre,{type:blob.type})
   if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f],title:nombre}).catch(()=>{}); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 
-async function plantillas(){ let hecho=false; try{ hecho=localStorage.getItem('dgp-planos-pl3')==='1'; }catch(e){} if(hecho) return;
+async function plantillas(){ let hecho=false; try{ hecho=localStorage.getItem('dgp-planos-pl3')==='1'; }catch(e){} if(hecho||PL.some(x=>(x.els||[]).length||(x.muros||[]).length)) return;
   try{ const r=await fetch('plantillas.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const L=await r.json();
     PL=PL.filter(x=>x.els.length||x.cab.length||x.muros.length||x.fondo);
     L.forEach(x=>{ const i=PL.findIndex(y=>y.id===x.id); if(i<0) PL.push(x); else if(!PL[i].act||PL[i].act<=1795600000000) PL[i]=x; else { x.id=x.id+'-v2'; x.nombre+=' (nuevo)'; if(!PL.some(y=>y.id===x.id)) PL.push(x); } }); P=PL.find(x=>x.id===L[0].id+'-v2')||PL.find(x=>x.id===L[0].id)||PL[0]; CIRC=P.circ[0]&&P.circ[0].id;
@@ -1029,7 +1029,7 @@ function cajaPas1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-cpas1'
     cs.forEach(ci=>Q.cab.push({id:uid(),c:ci,a:R.id,b:'cpas',fl:true,g:3,pts:[[0,0],[0,0]]}));
     Q.cab.forEach(c=>{ if(c.a==='cpas'||c.b==='cpas'){ const A=Q.els.find(e=>e.id===c.a), B=Q.els.find(e=>e.id===c.b); if(A&&B) c.pts=[[A.x,A.y],[B.x,B.y]]; } }); });
   try{ localStorage.setItem('dgp-planos-cpas1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
-function v2baja(){ let f=false; try{ f=localStorage.getItem('dgp-planos-v2b'); }catch(e){} if(f) return; const B0=PL.find(x=>x.id==='pl-baja'); if(!B0||B0.esc!=='cm'||PL.some(x=>x.id==='pl-baja-v2')) return;
+function v2baja(){ return; let f=false; try{ f=localStorage.getItem('dgp-planos-v2b'); }catch(e){} if(f) return; const B0=PL.find(x=>x.id==='pl-baja'); if(!B0||B0.esc!=='cm'||PL.some(x=>x.id==='pl-baja-v2')) return;
   const Q=JSON.parse(JSON.stringify(B0)); Q.id='pl-baja-v2'; Q.nombre='Planta baja (v2)'; Q.act=Date.now(); const has=id=>Q.els.some(e=>e.id===id);
   const cu=Q.els.find(e=>e.t==='cuadro'), R=Q.els.find(e=>e.id==='ogtbatt'), S=Q.els.find(e=>e.t==='subida');
   if(cu&&R){ const vistos={}; Q.cab=Q.cab.filter(c=>{ if(c.ret) return true; const par=(c.a===cu.id&&c.b===R.id)||(c.a===R.id&&c.b===cu.id); if(!par) return true; if(vistos[c.c]){ if(!c.paso) vistos[c.c].paso=false; return false; } vistos[c.c]=c; return true; });
@@ -1247,7 +1247,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.94', ROOT='../';
+  var BUILD='V3.95', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

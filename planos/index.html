@@ -1128,7 +1128,7 @@ function optimiza(pasadas,solo){ return 0; const op={r:'l',l:'r',t:'b',b:'t'}; l
     vs.forEach(([pa,pb,z])=>{ if(pa===c.pa&&pb===c.pb&&(c.zm==null?.5:c.zm)===(z==null?.5:z)) return; const ga=[c.pa,c.pb,c.zm]; c.pa=pa; c.pb=pb; if(z==null) delete c.zm; else c.zm=z; const n=cruces(); if(n<best){ best=n; mejora=true; } else { c.pa=ga[0]; c.pb=ga[1]; if(ga[2]==null) delete c.zm; else c.zm=ga[2]; } }); });
     if(!mejora||!best) break; } return best; }
 function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3'); }catch(e){} if(f) return; PL.forEach(Q=>Q.cab.forEach(c=>{ if(c.a&&c.b) limpiaRuta(c,Q); })); try{ localStorage.setItem('dgp-planos-lim3','1'); }catch(e){} guarda(); pinta(); }
-function escFlot1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-flt1'); }catch(e){} if(f) return; let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(Q=>{ const m=(Q.muros||[]).find(x=>x.id==='es1'&&x.tipo==='escalera'); if(m&&!(m.flot||[]).length){ m.flot=[0,1,2,3,4,5]; n++; } }); try{ localStorage.setItem('dgp-planos-flt1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function escFlot1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-flt2'); }catch(e){} if(f) return; let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(Q=>{ const m=(Q.muros||[]).find(x=>x.id==='es1'&&x.tipo==='escalera'); if(m){ m.flot=m.steps.map((_,i)=>i); n++; } }); try{ localStorage.setItem('dgp-planos-flt2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1152,7 +1152,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.75', ROOT='../';
+  var BUILD='V3.76', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -1312,7 +1312,7 @@ function juntaInt1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ji1')
       (Q.els||[]).forEach(e=>{ if(e.ctl===b.id) e.ctl=a.id; if(e.conm===b.id) e.conm=a.id; }); (Q.leds||[]).forEach(l=>{ if(l.int===b.id) l.int=a.id; });
       Q.els=Q.els.filter(e=>e!==b); try{ pegaPared(Q,a); }catch(e){} (Q.cab||[]).forEach(c=>{ if(c.a===a.id&&c.pts[0]) c.pts[0]=[a.x,a.y]; if(c.b===a.id&&c.pts.length) c.pts[c.pts.length-1]=[a.x,a.y]; }); n++; cambio=true; break outer; } } });
   try{ localStorage.setItem('dgp-planos-ji1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
-function cabDirecto1(){ let n=0; PL.forEach(Q=>(Q.cab||[]).forEach(c=>{ const p=c.pts; if(!p||p.length!==3||!c.a||!c.b) return; const L1=(p[1][0]===p[0][0]&&p[1][1]===p[2][1])||(p[1][1]===p[0][1]&&p[1][0]===p[2][0]); if(L1){ c.pts=[p[0],p[2]]; n++; } })); try{ localStorage.setItem('dgp-planos-cd1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function cabDirecto1(){ let n=0; PL.forEach(Q=>(Q.cab||[]).forEach(c=>{ const p=c.pts; if(!p||p.length<3||!c.a||!c.b||c.suelo) return; c.pts=[p[0],p[p.length-1]]; n++; })); try{ localStorage.setItem('dgp-planos-cd1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1341,7 +1341,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); const SF=f=>()=>Promise.re
 </script>
 <script>
 (function(){
-  var BUILD='V4.11', ROOT='../';
+  var BUILD='V4.12', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

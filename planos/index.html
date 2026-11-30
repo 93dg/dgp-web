@@ -1289,6 +1289,13 @@ function pegaPared(Q,e){ const MW=(Q.muros||[]).filter(m=>m.x1!=null&&(m.tipo===
   if(!best||best.d>80) return false; const L=Math.hypot(best.dx,best.dy)||1, nx=-best.dy/L, ny=best.dx/L, g=(best.m.g||({obra:18,pladur:10}[best.m.tipo||'obra']||18))/2; let sd=(e.x-best.px)*nx+(e.y-best.py)*ny; const sg=sd>=0?1:-1; const off=g+5;
   if(Math.abs(sd)>=off-0.5&&Math.abs(sd)<=off+6) return false; e.x=Math.round(best.px+nx*sg*off); e.y=Math.round(best.py+ny*sg*off); return true; }
 function pared1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-pa1'); }catch(e){} if(f) return; let n=0; PL.forEach(Q=>(Q.els||[]).forEach(e=>{ if(['int','ie','ench','tv'].includes(e.t)&&pegaPared(Q,e)){ n++; (Q.cab||[]).forEach(c=>{ if(c.a===e.id&&c.pts[0]) c.pts[0]=[e.x,e.y]; if(c.b===e.id&&c.pts.length) c.pts[c.pts.length-1]=[e.x,e.y]; }); } })); try{ localStorage.setItem('dgp-planos-pa1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function reparto2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rp2'); }catch(e){} if(f) return; let n=0;
+  PL.filter(x=>/^pl-baja/.test(x.id)).forEach(Q=>{ const R=Q.els.find(e=>e.t==='caja'&&(e.reparto||e.lab==='Caja de reparto')); if(!R) return; const E=id=>Q.els.find(e=>e.id===id);
+    const K=Q.els.filter(e=>e.t==='caja'&&e!==R).sort((a,b)=>Math.hypot(a.x-R.x,a.y-R.y)-Math.hypot(b.x-R.x,b.y-R.y))[0]; if(!K) return;
+    Q.cab.forEach(c=>{ const o=E(c.a===R.id?c.b:c.b===R.id?c.a:null); if(!o||['caja','cuadro','subida'].includes(o.t)) return;
+      if(c.a===R.id){ c.a=K.id; if(c.pts[0]) c.pts[0]=[K.x,K.y]; } else { c.b=K.id; c.pts[c.pts.length-1]=[K.x,K.y]; } n++;
+      if(!c.ret&&!Q.cab.some(k=>k.c===c.c&&!k.ret&&((k.a===R.id&&k.b===K.id)||(k.a===K.id&&k.b===R.id)))) Q.cab.push({id:uid(),c:c.c,pts:[[R.x,R.y],[K.x,K.y]],fl:true,g:3,a:R.id,b:K.id}); }); });
+  try{ localStorage.setItem('dgp-planos-rp2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1312,12 +1319,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(conm2).then(luzCad1).then(pared1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(conm2).then(luzCad1).then(pared1).then(reparto2).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V4.03', ROOT='../';
+  var BUILD='V4.04', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

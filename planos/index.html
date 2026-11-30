@@ -242,13 +242,16 @@ function troncal(c,A,B){ if(!(A.t==='caja'||A.t==='cuadro')) return null; const 
       let cx=0, cy=0; arr.forEach(o=>{ cx+=o.b.x; cy+=o.b.y; }); cx/=arr.length; cy/=arr.length; const dx=cx-A.x, dy=cy-A.y, dl=Math.hypot(dx,dy)||1, r=Math.min(dmin*0.6,dl*0.6);
       const W=[Math.round(A.x+dx/dl*r),Math.round(A.y+dy/dl*r)]; arr.forEach(o=>G[o.k.id]=W); }); }
   return G[c.id]||null; }
-function ptsVis(c){ let p=c.pts.map(q=>q.slice()); if(p.length<2) return p;
+function ptsVis(c){ const r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length===2&&c.a&&c.b) return r;
+  const fix=(E,i,j)=>{ if(!E) return; const p=r[i], q=r[j]; if(r.length>2){ if(Math.abs(q[0]-p[0])<Math.abs(q[1]-p[1])) q[0]=E.x; else q[1]=E.y; } p[0]=E.x; p[1]=E.y; const dx=q[0]-E.x, dy=q[1]-E.y, L=Math.hypot(dx,dy); if(L<1) return; const ux=dx/L, uy=dy/L, [w,h]=semi(E), t=Math.min(Math.abs(ux)>1e-6?w/Math.abs(ux):1e9, Math.abs(uy)>1e-6?h/Math.abs(uy):1e9); if(t<L){ p[0]=E.x+ux*t; p[1]=E.y+uy*t; } };
+  fix(P.els.find(x=>x.id===c.a),0,1); fix(P.els.find(x=>x.id===c.b),r.length-1,r.length-2); return r; }
+function ptsVis0(c){ let p=c.pts.map(q=>q.slice()); if(p.length<2) return p;
   if(c.a&&c.b&&p.length===2){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); if(A&&B){
     const G=P.cab.filter(k=>k.a&&k.b&&k.pts.length===2&&((k.a===c.a&&k.b===c.b)||(k.a===c.b&&k.b===c.a))).sort((x,y)=>P.circ.findIndex(q=>q.id===x.c)-P.circ.findIndex(q=>q.id===y.c)||(x.ret?1:0)-(y.ret?1:0)||(x.id<y.id?-1:1));
     let dx=B.x-A.x, dy=B.y-A.y; const L=Math.hypot(dx,dy)||1; const ux=dx/L, uy=dy/L, sg=(c.a===G[0].a)?1:-1, o=(G.indexOf(c)-(G.length-1)/2)*8*sg, nx=-uy*o, ny=ux*o;
-    const borde=(E,vx,vy)=>{ const [w,h]=semi(E); const t=Math.min(Math.abs(vx)>1e-6?w/Math.abs(vx):1e9, Math.abs(vy)>1e-6?h/Math.abs(vy):1e9)+4; return [E.x+vx*t+nx,E.y+vy*t+ny]; };
+    const borde=(E,vx,vy)=>{ const [w,h]=semi(E); const t=Math.min(Math.abs(vx)>1e-6?w/Math.abs(vx):1e9, Math.abs(vy)>1e-6?h/Math.abs(vy):1e9); return [E.x+vx*t+nx,E.y+vy*t+ny]; };
     const W=null; if(W){ const d1=Math.hypot(W[0]-A.x,W[1]-A.y)||1, d2=Math.hypot(B.x-W[0],B.y-W[1])||1; const a1=[(W[0]-A.x)/d1,(W[1]-A.y)/d1], b1=[(W[0]-B.x)/d2,(W[1]-B.y)/d2];
-      const bA=(E,vx,vy)=>{ const [w,h]=semi(E); const t=Math.min(Math.abs(vx)>1e-6?w/Math.abs(vx):1e9, Math.abs(vy)>1e-6?h/Math.abs(vy):1e9)+4; return [E.x+vx*t,E.y+vy*t]; };
+      const bA=(E,vx,vy)=>{ const [w,h]=semi(E); const t=Math.min(Math.abs(vx)>1e-6?w/Math.abs(vx):1e9, Math.abs(vy)>1e-6?h/Math.abs(vy):1e9); return [E.x+vx*t,E.y+vy*t]; };
       return [bA(A,a1[0],a1[1]),W,bA(B,b1[0],b1[1])]; }
     return [borde(A,ux,uy),borde(B,-ux,-uy)]; } }
   if(false&&c.a&&c.b&&c.pa&&c.pb&&p.length===2){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); if(A&&B){ const V=sd=>sd==='t'||sd==='b', ha=hueco(A,c.pa,c), hb=hueco(B,c.pb,c), pA=puerto(A,c.pa), pB=puerto(B,c.pb);
@@ -312,7 +315,7 @@ function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO
     return (s?'<polyline points="'+d+'" fill="none" stroke="#ffb81c" stroke-width="12" opacity=".45" stroke-linejoin="round"/>':'')+
      (CORR&&!par?'<polyline points="'+d+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><polyline points="'+d+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5" stroke-dasharray="1.2 2.4" pointer-events="none"/>':'')+
      '<polyline points="'+d+'" fill="none" stroke="transparent" stroke-width="18" data-k="c" data-id="'+c.id+'"/>'+
-     '<polyline points="'+d+'" fill="none" stroke="'+(CORR&&!par?'#fff':col)+'" stroke-width="'+(CORR&&!par?1:Math.max(1.2,(c.g||4)/2))+'" stroke-linejoin="round" stroke-linecap="round"'+(c.ret?' stroke-dasharray="10 7"':'')+' pointer-events="none"'+(c.suelo?' stroke-dasharray="2 6" stroke-linecap="round"':'')+((c.paso?((P.els.find(x=>x.id===c.b)||{}).t==='luz'):c.fl!==false)?' marker-end="url(#m'+col.slice(1)+')"':'')+'/>'; }).join('');
+     '<polyline points="'+d+'" fill="none" stroke="'+(CORR&&!par?'#fff':col)+'" stroke-width="'+(CORR&&!par?1:Math.max(1.2,(c.g||4)/2))+'" stroke-linejoin="round" stroke-linecap="round"'+(c.ret?' stroke-dasharray="10 7"':'')+' pointer-events="none"'+(c.suelo?' stroke-dasharray="2 6" stroke-linecap="round"':'')+'/>'; }).join('');
   if(DIB&&DIB.pts&&DIB.pts.length){ const col=colDe(DIB.c); h+='<polyline points="'+DIB.pts.map(p=>p[0]+','+p[1]).join(' ')+(DIB.cur?' '+DIB.cur[0]+','+DIB.cur[1]:'')+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-dasharray="'+(DIB.cur?'0':'0')+'" stroke-linejoin="round" pointer-events="none"/>'+DIB.pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+col+'" pointer-events="none"/>').join(''); }
   if(DIB&&DIB.muro){ const m=DIB.muro; h+='<line x1="'+m.x1+'" y1="'+m.y1+'" x2="'+m.x2+'" y2="'+m.y2+'" stroke="#8a8a8a" stroke-width="18" opacity=".7" pointer-events="none"/>'; }
   h+=P.els.filter(el=>el.t!=='mueble').map(el=>{ const s=SEL&&SEL.id===el.id, b=caja2(el); return '<g '+((PASO===3||PASO===6)&&el.t!=='caja'&&el.t!=='cuadro'?'opacity=".3" ':'')+'data-k="e" data-id="'+el.id+'" transform="translate('+el.x+' '+el.y+') rotate('+(el.r||0)+') scale('+(el.t==='caja'||el.t==='texto'?1.3:1.7)*(el.sc||1)+')">'+
@@ -1227,7 +1230,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.90', ROOT='../';
+  var BUILD='V3.91', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

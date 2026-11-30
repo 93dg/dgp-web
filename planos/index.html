@@ -1002,9 +1002,9 @@ function corr3(){ let f=false; try{ f=localStorage.getItem('dgp-planos-cor3'); }
   PL.forEach(Q=>{ if(Q.esc!=='cm') return; const src=Q.fondo&&Q.fondo.src||''; const k=/planta-baja-cm/.test(src)?'b':/planta-alta-cm/.test(src)?'a':null; if(!k) return;
     Q.muros=(Q.muros||[]).filter(m=>m.tipo!=='corredera'&&!/^nx[123]$/.test(m.id)).concat(CORR3[k].map(m=>Object.assign({},m))); n++; });
   try{ localStorage.setItem('dgp-planos-cor3','1'); }catch(e){} if(n){ guarda(); pinta(); } }
-function baran2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-bar2'); }catch(e){} if(f) return; let n=0;
-  PL.forEach(Q=>{ (Q.muros||[]).forEach(m=>{ if(m.id==='nb7'){ m.tipo='baranda'; m.g=5; n++; } }); });
-  try{ localStorage.setItem('dgp-planos-bar2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+function baran2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-bar3'); }catch(e){} if(f) return; let n=0;
+  PL.forEach(Q=>{ (Q.muros||[]).forEach(m=>{ if(['nb5','nb6','nb7'].includes(m.id)){ m.tipo='baranda'; m.g=5; n++; } }); });
+  try{ localStorage.setItem('dgp-planos-bar3','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function mueb3(){ let f=false; try{ f=localStorage.getItem('dgp-planos-mub3b'); }catch(e){} if(f) return; let n=0;
   PL.forEach(Q=>{ if(Q.esc!=='cm') return; const src=Q.fondo&&Q.fondo.src||''; const k=/planta-baja-cm/.test(src)?'baja':/planta-alta-cm/.test(src)?'alta':null; if(!k) return;
     Q.els=Q.els.filter(e=>e.t!=='mueble'); MUEB3[k].forEach((m,i)=>Q.els.unshift({id:'m3'+k[0]+i,t:'mueble',m:m[0],x:m[1],y:m[2],w:m[3],h:m[4],r:m[5]})); n++; });
@@ -1030,7 +1030,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.52', ROOT='../';
+  var BUILD='V3.53', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

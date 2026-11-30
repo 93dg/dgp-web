@@ -820,6 +820,9 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   P.els.forEach(e=>{ if(!PARED.includes(e.t)) return; let best=null; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ for(let k=0;k<=90;k+=2){ if(oscuro(e.x+dx*k,e.y+dy*k)){ if(!best||k<best.k) best={k,dx,dy}; break; } } });
     ANC[e.id]=best?{x:e.x+best.dx*(best.k-(e.t==='caja'?9:5)),y:e.y+best.dy*(best.k-(e.t==='caja'?9:5)),rot:Math.atan2(best.dy,best.dx)}:{x:e.x,y:e.y,rot:0}; });
   { const cu=P.els.find(e=>e.t==='cuadro'), kr=P.els.find(e=>e.t==='caja'&&(e.reparto||e.lab==='Caja de reparto')); if(cu&&kr&&ANC[cu.id]) ANC[kr.id]=Object.assign({},ANC[cu.id],{rep:1}); }
+  { const MW=(P.muros||[]).filter(m=>m.x1!=null&&(m.tipo==='obra'||m.tipo==='pladur'||!m.tipo)); P.els.forEach(e=>{ if(!PARED.includes(e.t)) return; let b=null; MW.forEach(m=>{ const dx=m.x2-m.x1, dy=m.y2-m.y1, L2=dx*dx+dy*dy||1, t=Math.max(0,Math.min(1,((e.x-m.x1)*dx+(e.y-m.y1)*dy)/L2)), px=m.x1+dx*t, py=m.y1+dy*t, d=Math.hypot(e.x-px,e.y-py); if(!b||d<b.d) b={d,m,px,py,dx,dy}; }); if(!b||b.d>70) return;
+    const L=Math.hypot(b.dx,b.dy)||1; let nx=-b.dy/L, ny=b.dx/L; const sd=(e.x-b.px)*nx+(e.y-b.py)*ny; if(sd<0){ nx=-nx; ny=-ny; } const g=(b.m.g||({obra:18,pladur:10}[b.m.tipo||'obra']||18))/2, o=e.t==='caja'?g-6:g+1.5;
+    ANC[e.id]={x:b.px+nx*o,y:b.py+ny*o,rot:Math.atan2(-ny,-nx),rep:(ANC[e.id]||{}).rep}; }); }
   const anc=e=>ANC[e.id]||{x:e.x,y:e.y,rot:0};
   // aparatos eléctricos
   const circCol=id=>new T.Color((P.circ.find(c=>c.id===id)||{}).col||'#888');
@@ -1338,7 +1341,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V4.07', ROOT='../';
+  var BUILD='V4.08', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

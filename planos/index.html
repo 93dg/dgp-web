@@ -60,7 +60,7 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
 </div>
 <div class="circs" id="circs"></div>
 <div class="circs" id="elecbar" hidden></div>
-<div class="circs" id="pasos"></div>
+<div class="circs" id="pasos" style="display:none!important"></div>
 <div class="lienzo" id="lienzo">
   <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs><g id="vista"></g></svg>
   <div class="aviso" id="aviso" hidden></div>
@@ -457,6 +457,7 @@ function hit(e){ if(MODO==='ver') return null; const t=e.target.closest&&e.targe
   if(MODO==='mueble') return esMue?r:null;
   if(MODO==='muro') return r.k==='m'?r:null;
   if(r.k==='st') return r;
+  if(!ELEC&&!(r.k==='e'&&(P.els.find(x=>x.id===r.id)||{}).t==='texto')&&r.k!=='m') return null;
   if(r.k==='led'||r.k==='lv') return (MODO==='borrar'||MODO==='mover')?r:null;
   if(r.k==='m'||esMue) return null; return r; }
 function ortoPt(prev,p){ if(!ORTO||!prev) return p; return Math.abs(p[0]-prev[0])>Math.abs(p[1]-prev[1])?[p[0],prev[1]]:[prev[0],p[1]]; }
@@ -1204,6 +1205,20 @@ function altaCx1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-acx1');
 function tam30(){ let f=false; try{ f=localStorage.getItem('dgp-planos-t30'); }catch(e){} if(f) return; const TY=['luz','ench','int','ie','caja','tv','vent','split','subida','cuadro']; PL.forEach(Q=>(Q.els||[]).forEach(e=>{ if(TY.includes(e.t)) e.sc=0.3; })); TY.forEach(t=>tamSet(t,0.3)); try{ localStorage.setItem('dgp-planos-t30','1'); }catch(e){} guarda(); pinta(); }
 function cabHuerf(){ let n=0; PL.forEach(Q=>{ const E=(Q.els||[]).filter(e=>e.t!=='mueble'&&e.t!=='texto'); const near=p=>E.slice().sort((a,b)=>Math.hypot(a.x-p[0],a.y-p[1])-Math.hypot(b.x-p[0],b.y-p[1]))[0];
   (Q.cab||[]).forEach(c=>{ if(!c.pts||c.pts.length<2) return; if(!c.a||!E.some(e=>e.id===c.a)){ const e=near(c.pts[0]); if(e&&e.id!==c.b){ c.a=e.id; n++; } } if(!c.b||!E.some(e=>e.id===c.b)){ const e=near(c.pts[c.pts.length-1]); if(e&&e.id!==c.a){ c.b=e.id; n++; } } }); }); if(n){ guarda(); pinta(); } }
+function altaCirc1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-acir1'); }catch(e){} if(f) return; let n=0;
+  PL.filter(x=>/^pl-alta/.test(x.id)).forEach(A=>{ const E=id=>A.els.find(e=>e.id===id); const hasC=id=>A.circ.some(c=>c.id===id); ['c5','c8','c9'].forEach(id=>{ if(!hasC(id)){ const B=PL.find(x=>/^pl-baja/.test(x.id)); const cc=B&&B.circ.find(c=>c.id===id); if(cc) A.circ.push(Object.assign({},cc)); } });
+    const banos=A.els.filter(e=>e.t==='mueble'&&/inodoro|ducha|lavabo|banera/.test(e.m||'')), enBano=e=>banos.some(b=>Math.hypot(b.x-e.x,b.y-e.y)<230);
+    A.cab.forEach(c=>{ const a=E(c.a), b=E(c.b); if(!a||!b) return; const fin=[a,b].find(x=>!['caja','cuadro','subida'].includes(x.t)); const old=c.c;
+      if(fin){ if(fin.t==='split') c.c='c8'; else if((fin.t==='ench')&&/aire|a\/a|split|clima/i.test(fin.lab||'')) c.c='c8'; else if(fin.t==='ench'||fin.t==='tv') c.c=enBano(fin)?'c5':'c9'; else if(fin.t==='luz'||fin.t==='int'||fin.t==='vent') c.c='c1'; }
+      else if(c.c==='c2') c.c='c9'; if(c.c!==old) n++; });
+    // subida c2 duplicate of c9 -> remove
+    const su=A.els.find(e=>e.t==='subida'); if(su){ const dup={}; A.cab=A.cab.filter(c=>{ if(c.a!==su.id&&c.b!==su.id) return true; const k=c.c+'|'+(c.a===su.id?c.b:c.a); if(dup[k]) { n++; return false; } dup[k]=1; return true; }); }
+    // trunk for c5/c8: from caja fed by subida to the caja that needs it, following existing c9/c1 caja links
+    const cajas=A.els.filter(e=>e.t==='caja'), root=su&&A.cab.filter(c=>c.a===su.id||c.b===su.id).map(c=>E(c.a===su.id?c.b:c.a)).find(x=>x&&x.t==='caja');
+    if(root) ['c5','c8'].forEach(ci=>{ const need=new Set(A.cab.filter(c=>c.c===ci).map(c=>[E(c.a),E(c.b)].find(x=>x&&x.t==='caja')).filter(Boolean).map(x=>x.id)); need.forEach(tid=>{ if(tid===root.id) return; const adj={}; A.cab.filter(c=>E(c.a)&&E(c.b)&&E(c.a).t==='caja'&&E(c.b).t==='caja').forEach(c=>{ (adj[c.a]=adj[c.a]||new Set()).add(c.b); (adj[c.b]=adj[c.b]||new Set()).add(c.a); }); const prev={[root.id]:null}, q=[root.id]; while(q.length){ const u=q.shift(); if(u===tid) break; (adj[u]||[]).forEach(v=>{ if(!(v in prev)){ prev[v]=u; q.push(v); } }); } if(!(tid in prev)) return; let v=tid; while(prev[v]){ const u=prev[v]; if(!A.cab.some(c=>c.c===ci&&((c.a===u&&c.b===v)||(c.a===v&&c.b===u)))){ const U=E(u), V=E(v); A.cab.push({id:uid(),c:ci,pts:[[U.x,U.y],[V.x,V.y]],fl:true,g:3,a:u,b:v}); n++; } v=u; } }); });
+    // drop subida feeds of circuits not used upstairs
+    if(su) A.cab=A.cab.filter(c=>{ if(c.a!==su.id&&c.b!==su.id) return true; const used=A.cab.some(k=>k.c===c.c&&k!==c&&k.a!==su.id&&k.b!==su.id); if(!used){ n++; return false; } return true; }); });
+  try{ localStorage.setItem('dgp-planos-acir1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1227,12 +1242,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.93', ROOT='../';
+  var BUILD='V3.94', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

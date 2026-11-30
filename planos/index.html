@@ -282,7 +282,7 @@ function puertos(c){ if(c.pts.length<2) return; const ea=c.a&&P.els.find(x=>x.id
   if(ea&&!c.pa) c.pa=ladoAuto(ea,c.pts[1]); if(eb&&!c.pb) c.pb=ladoAuto(eb,c.pts[c.pts.length-2]); }
 function sentido(c){ if(!c.ret){ const ea0=P.els.find(x=>x.id===c.a), eb0=P.els.find(x=>x.id===c.b); if(eb0&&esCaja(eb0)&&ea0&&!esCaja(ea0)){ c.pts.reverse(); [c.a,c.b]=[c.b,c.a]; [c.pa,c.pb]=[c.pb,c.pa]; } } puertos(c); return; const ea=P.els.find(x=>x.id===c.a), eb=P.els.find(x=>x.id===c.b);
   if(eb&&esCaja(eb)&&ea&&!esCaja(ea)){ c.pts.reverse(); [c.a,c.b]=[c.b,c.a]; [c.pa,c.pb]=[c.pb,c.pa]; } }
-window.__pl={rodAuto:q=>rodAuto(q),revisa:()=>revisa(),cruces:()=>cruces(),optimiza:n=>optimiza(n),ptsVis:c=>ptsVis(c),get P(){return P},get PL(){return PL},TIPOS:()=>TIPOS,hueco:(a,b,c)=>hueco(a,b,c)};
+window.__pl={salas:q=>salas(q),altaSalas1:()=>altaSalas1(),rodAuto:q=>rodAuto(q),revisa:()=>revisa(),cruces:()=>cruces(),optimiza:n=>optimiza(n),ptsVis:c=>ptsVis(c),get P(){return P},get PL(){return PL},TIPOS:()=>TIPOS,hueco:(a,b,c)=>hueco(a,b,c)};
 let MURO_SRC=null;
 function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO_SRC=fs; cargaMuro(); } } P.cab.forEach(sentido); marcadores(); $('nombre').textContent=P.nombre||'Plano';
   let h='<rect x="0" y="0" width="'+P.w+'" height="'+P.h+'" fill="#fff"/><rect x="0" y="0" width="'+P.w+'" height="'+P.h+'" fill="url(#cuad)"/>';
@@ -1320,6 +1320,42 @@ function sw910(){ let n=0; const A=PL.find(x=>/^pl-alta/.test(x.id)&&x.id.endsWi
     (Q.circ||[]).forEach(c=>{ if(c.id==='c9'){ c.desc=/ilum/i.test(c.desc||'')?c.desc:'Iluminación planta alta'; } });
     const a=(Q.circ||[]).find(c=>c.id==='c9'), b=(Q.circ||[]).find(c=>c.id==='c10'); if(a) Object.assign(a,{nom:'C9',desc:'Iluminación planta alta'}); if(b) Object.assign(b,{nom:'C10',desc:'Enchufes planta alta'}); Q.sw910=1; n++; });
   if(n){ guarda(); pinta(); } }
+function salas(Q){ const C=5, MW=(Q.muros||[]).filter(m=>m.x1!=null&&(m.tipo==='obra'||m.tipo==='pladur'||!m.tipo||m.tipo==='corredera')); if(!MW.length) return null;
+  const X0=Math.min(...MW.flatMap(m=>[m.x1,m.x2]))-20, Y0=Math.min(...MW.flatMap(m=>[m.y1,m.y2]))-20, X1=Math.max(...MW.flatMap(m=>[m.x1,m.x2]))+20, Y1=Math.max(...MW.flatMap(m=>[m.y1,m.y2]))+20, nx=Math.ceil((X1-X0)/C), ny=Math.ceil((Y1-Y0)/C), N=nx*ny;
+  const WL=new Uint8Array(N); // 1 wall, 2 corredera, 3 blocked (stair/hueco)
+  const cx=i=>X0+(i+0.5)*C, cy=j=>Y0+(j+0.5)*C;
+  MW.forEach(m=>{ const g=(m.g||({obra:18,pladur:10,corredera:8}[m.tipo||'obra']||18))/2+1.5, v=m.tipo==='corredera'?2:1; const ax=m.x1, ay=m.y1, dx=m.x2-m.x1, dy=m.y2-m.y1, L2=dx*dx+dy*dy||1;
+    const i0=Math.max(0,Math.floor((Math.min(m.x1,m.x2)-g-X0)/C)), i1=Math.min(nx-1,Math.ceil((Math.max(m.x1,m.x2)+g-X0)/C)), j0=Math.max(0,Math.floor((Math.min(m.y1,m.y2)-g-Y0)/C)), j1=Math.min(ny-1,Math.ceil((Math.max(m.y1,m.y2)+g-Y0)/C));
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const px=cx(i), py=cy(j), t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2)); if(Math.hypot(ax+dx*t-px,ay+dy*t-py)<=g){ const k=j*nx+i; if(WL[k]!==1) WL[k]=v; } } });
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const x=cx(i), y=cy(j); if(x<X0+20||x>X1-20||y<Y0+20||y>Y1-20) WL[j*nx+i]=1; }
+  const pip=(x,y,pl)=>{ let c=false; for(let a=0,b=pl.length-1;a<pl.length;b=a++){ if(((pl[a][1]>y)!==(pl[b][1]>y))&&(x<(pl[b][0]-pl[a][0])*(y-pl[a][1])/(pl[b][1]-pl[a][1])+pl[a][0])) c=!c; } return c; };
+  const BL=[]; (Q.muros||[]).forEach(m=>{ if(m.tipo==='hueco') BL.push([[m.x1,m.y1],[m.x2,m.y1],[m.x2,m.y2],[m.x1,m.y2]]); if(m.tipo==='escalera'&&m.steps) m.steps.forEach(pl=>BL.push(pl)); });
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const k=j*nx+i; if(!WL[k]&&BL.some(pl=>pip(cx(i),cy(j),pl))) WL[k]=3; }
+  // distance from walls (any non-free) BFS
+  const D=new Int16Array(N).fill(-1), q=new Int32Array(N); let h=0,t=0; for(let k=0;k<N;k++) if(WL[k]){ D[k]=0; q[t++]=k; }
+  while(h<t){ const k=q[h++], i=k%nx, j=(k/nx)|0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const I=i+a, J=j+b; if(I<0||J<0||I>=nx||J>=ny) return; const kk=J*nx+I; if(D[kk]<0){ D[kk]=D[k]+1; q[t++]=kk; } }); }
+  const R=11, CO=new Int32Array(N).fill(-1); let nc=0; const touch=[];
+  for(let k0=0;k0<N;k0++){ if(WL[k0]||D[k0]<=R||CO[k0]>=0) continue; let hh=0,tt=0; q[tt++]=k0; CO[k0]=nc; let tb=false; while(hh<tt){ const k=q[hh++], i=k%nx, j=(k/nx)|0; if(i===0||j===0||i===nx-1||j===ny-1) tb=true; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const I=i+a, J=j+b; if(I<0||J<0||I>=nx||J>=ny) return; const kk=J*nx+I; if(!WL[kk]&&D[kk]>R&&CO[kk]<0){ CO[kk]=nc; q[tt++]=kk; } }); } touch.push(tb); nc++; }
+  // grow cores into all free cells
+  const RM=new Int32Array(N).fill(-1); h=0;t=0; for(let k=0;k<N;k++) if(CO[k]>=0&&!touch[CO[k]]){ RM[k]=CO[k]; q[t++]=k; }
+  while(h<t){ const k=q[h++], i=k%nx, j=(k/nx)|0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const I=i+a, J=j+b; if(I<0||J<0||I>=nx||J>=ny) return; const kk=J*nx+I; if(!WL[kk]&&RM[kk]<0&&!(CO[kk]>=0&&touch[CO[kk]])){ RM[kk]=RM[k]; q[t++]=kk; } }); }
+  const TY=m=>/sofa|sillon|tvm|comedor|mesa$/.test(m)?'Salón':/placa|fregadero|frigo|encimera|lavavajillas/.test(m)?'Cocina':null; const NOMX={};
+  { const MU=(Q.els||[]).filter(e=>e.t==='mueble'&&TY(e.m)); const byR={}; MU.forEach(e=>{ const ii=Math.floor((e.x-X0)/C), jj=Math.floor((e.y-Y0)/C); if(ii<0||jj<0||ii>=nx||jj>=ny) return; const r=RM[jj*nx+ii]; if(r<0) return; const T2=TY(e.m); ((byR[r]=byR[r]||{})[T2]=byR[r][T2]||[]).push([e.x,e.y]); });
+    Object.keys(byR).forEach(r=>{ const ty=Object.keys(byR[r]); if(ty.length<2) return; const cen=ty.map(t=>{ const L=byR[r][t]; return [t,L.reduce((s,p)=>s+p[0],0)/L.length,L.reduce((s,p)=>s+p[1],0)/L.length]; }); const ids=cen.map((c,k)=>k?nc++:+r); cen.forEach((c,k)=>{ NOMX[ids[k]]=c[0]; });
+      for(let k=0;k<N;k++){ if(RM[k]!==+r) continue; const x=cx(k%nx), y=cy((k/nx)|0); let bi=0,bd=1e9; cen.forEach((c,q2)=>{ const d=Math.hypot(c[1]-x,c[2]-y); if(d<bd){ bd=d; bi=q2; } }); RM[k]=ids[bi]; } }); }
+  while(touch.length<nc) touch.push(false);
+  const cnt=new Int32Array(nc); for(let k=0;k<N;k++) if(RM[k]>=0) cnt[RM[k]]++;
+    const roomAt=(x,y,rad)=>{ const i0=Math.floor((x-X0)/C), j0=Math.floor((y-Y0)/C); const k0=j0*nx+i0; if(i0>=0&&j0>=0&&i0<nx&&j0<ny&&RM[k0]>=0) return RM[k0]; const v={}; const R2=rad||8; for(let dj=-R2;dj<=R2;dj++) for(let di=-R2;di<=R2;di++){ const i=i0+di,j=j0+dj; if(i<0||j<0||i>=nx||j>=ny) continue; const r=RM[j*nx+i]; if(r>=0) v[r]=(v[r]||0)+1/(1+Math.abs(di)+Math.abs(dj)); } let b=-1,bv=0; for(const r in v) if(v[r]>bv){ bv=v[r]; b=+r; } return b; };
+  return {roomAt,cnt,NOMX}; }
+function altaSalas1(){ let n=0; PL.filter(x=>/^pl-alta/.test(x.id)).forEach(A=>{ if(A.salas1) return; const S=salas(A); if(!S) return; const E=id=>A.els.find(e=>e.id===id);
+    const cajas=A.els.filter(e=>e.t==='caja'), rc={}; cajas.forEach(k=>{ k._r=S.roomAt(k.x,k.y,10); (rc[k._r]=rc[k._r]||[]).push(k); });
+    const big=Object.keys(rc).sort((a,b)=>(S.cnt[b]||0)-(S.cnt[a]||0)); const abiertas=cajas.filter(k=>{ const r=k._r; return r>=0&&S.cnt[r]===Math.max(...cajas.map(q=>S.cnt[q._r]||0)); });
+    const cajaDe=e=>{ const r=S.roomAt(e.x,e.y,e.t==='int'||e.t==='ie'?12:8); const L=(rc[r]||[]); const pool=L.length?L:(abiertas.length?abiertas:cajas); return pool.slice().sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0]; };
+    A.cab.forEach(c=>{ const a=E(c.a), b=E(c.b); if(!a||!b) return; const ka=a.t==='caja', kb=b.t==='caja'; if(ka===kb) return; const k=ka?a:b, e=ka?b:a; if(['subida','cuadro'].includes(e.t)) return; const K=cajaDe(e); if(!K||K===k) return;
+      if(ka){ c.a=K.id; } else { c.b=K.id; } c.pts=[[ (ka?K:e).x,(ka?K:e).y ],[ (ka?e:K).x,(ka?e:K).y ]]; n++;
+      if(!A.cab.some(q=>q.c===c.c&&!q.ret&&q.b===K.id)){ const src=(abiertas.find(q=>q!==K&&A.cab.some(z=>z.b===q.id&&z.c===c.c&&!z.ret))||k); if(src&&src!==K) A.cab.push({id:uid(),c:c.c,pts:[[src.x,src.y],[K.x,K.y]],fl:true,g:3,a:src.id,b:K.id,ret:!!c.ret}); } });
+    cajas.forEach(k=>{ delete k._r; }); A.salas1=1; });
+  if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1348,12 +1384,12 @@ function leeUI(){ try{ return JSON.parse(localStorage.getItem('dgp-planos-ui')||
 { const U=leeUI(); if(U){ ELEC=!!U.ELEC; MED=!!U.MED; CABOFF=!!U.CABOFF; CORR=!!U.CORR; LEDOFF=U.LEDOFF!==false; LEDOR=U.LEDOR!==false; if(U.MODO) MODO=U.MODO; if(U.VER3) VER3=U.VER3; } }
 { const _p=pinta; pinta=function(){ const r=_p.apply(this,arguments); guardaUI(); return r; }; }
 function planoUI(){ const U=leeUI(); if(U&&U.pid){ const Q=PL.find(x=>x.id===U.pid); if(Q&&Q!==P){ P=Q; CIRC=P.circ[0]&&P.circ[0].id; pinta(); ajustar(); } } }
-const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migración',f.name,e); }catch(_){} }); cargaSrv().then(SF(planoUI)).then(SF(plantillas)).then(SF(migraRet)).then(SF(subPar)).then(SF(migraMue)).then(SF(reSubida)).then(SF(limpia1)).then(SF(rpc1)).then(SF(fixC1)).then(SF(escala1)).then(SF(murosCm)).then(SF(estrBaja)).then(SF(reparto1)).then(SF(isla1)).then(SF(cuadro2)).then(SF(cajaPas1)).then(SF(v2baja)).then(SF(escaleras1)).then(SF(escaleras2)).then(SF(correderas1)).then(SF(estr2)).then(SF(mueb3)).then(SF(pld3)).then(SF(murosNb)).then(SF(murosNa)).then(SF(corr3)).then(SF(baran2)).then(SF(alineaAlta)).then(SF(escFlot1)).then(SF(rod1)).then(SF(sinNomCaja)).then(SF(altaCx1)).then(SF(tam30)).then(SF(cabHuerf)).then(SF(altaCirc1)).then(SF(luzBaja1)).then(SF(conm2)).then(SF(luzCad1)).then(SF(pared1)).then(SF(reparto2)).then(SF(subLimpia1)).then(SF(juntaInt1)).then(SF(cabDirecto1)).then(SF(sw910)).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migración',f.name,e); }catch(_){} }); cargaSrv().then(SF(planoUI)).then(SF(plantillas)).then(SF(migraRet)).then(SF(subPar)).then(SF(migraMue)).then(SF(reSubida)).then(SF(limpia1)).then(SF(rpc1)).then(SF(fixC1)).then(SF(escala1)).then(SF(murosCm)).then(SF(estrBaja)).then(SF(reparto1)).then(SF(isla1)).then(SF(cuadro2)).then(SF(cajaPas1)).then(SF(v2baja)).then(SF(escaleras1)).then(SF(escaleras2)).then(SF(correderas1)).then(SF(estr2)).then(SF(mueb3)).then(SF(pld3)).then(SF(murosNb)).then(SF(murosNa)).then(SF(corr3)).then(SF(baran2)).then(SF(alineaAlta)).then(SF(escFlot1)).then(SF(rod1)).then(SF(sinNomCaja)).then(SF(altaCx1)).then(SF(tam30)).then(SF(cabHuerf)).then(SF(altaCirc1)).then(SF(luzBaja1)).then(SF(conm2)).then(SF(luzCad1)).then(SF(pared1)).then(SF(reparto2)).then(SF(subLimpia1)).then(SF(juntaInt1)).then(SF(cabDirecto1)).then(SF(sw910)).then(SF(altaSalas1)).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V4.15', ROOT='../';
+  var BUILD='V4.16', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

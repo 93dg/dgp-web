@@ -242,7 +242,9 @@ function troncal(c,A,B){ if(!(A.t==='caja'||A.t==='cuadro')) return null; const 
       let cx=0, cy=0; arr.forEach(o=>{ cx+=o.b.x; cy+=o.b.y; }); cx/=arr.length; cy/=arr.length; const dx=cx-A.x, dy=cy-A.y, dl=Math.hypot(dx,dy)||1, r=Math.min(dmin*0.6,dl*0.6);
       const W=[Math.round(A.x+dx/dl*r),Math.round(A.y+dy/dl*r)]; arr.forEach(o=>G[o.k.id]=W); }); }
   return G[c.id]||null; }
-function ptsVis(c){ let r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length===2&&c.a&&c.b){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); return r; }
+function teclaPt(E,c){ const n=Math.max(1,Math.min(4,E.n||1)); if(E.t!=='int'||n<2||!c.ret) return null; let i=c.tecla; if(i==null){ const R=P.cab.filter(k=>k.ret&&!k.via&&(k.a===E.id||k.b===E.id)); const ids=[...new Set(R.map(k=>k.ri||(k.a===E.id?k.b:k.a)))]; i=Math.max(0,R.indexOf(c)); i=i%n; } const x0=(i-(n-1)/2)*26-6, y0=6, s=1.7*(E.sc||1), a=(E.r||0)*Math.PI/180; return [E.x+(x0*Math.cos(a)-y0*Math.sin(a))*s, E.y+(x0*Math.sin(a)+y0*Math.cos(a))*s]; }
+function ptsVis(c){ const r0=ptsVisB(c); if(!r0||r0.length<2) return r0; const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); const ta=A&&teclaPt(A,c), tb=B&&teclaPt(B,c); if(ta) r0[0]=ta; if(tb) r0[r0.length-1]=tb; return r0; }
+function ptsVisB(c){ let r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length===2&&c.a&&c.b){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); return r; }
   const fix=(E,i,j)=>{ if(!E) return; const p=r[i], q=r[j]; if(r.length>2){ if(Math.abs(q[0]-p[0])<Math.abs(q[1]-p[1])) q[0]=E.x; else q[1]=E.y; } p[0]=E.x; p[1]=E.y; const dx=q[0]-E.x, dy=q[1]-E.y, L=Math.hypot(dx,dy); if(L<1) return; const ux=dx/L, uy=dy/L, [w,h]=semi(E), t=(E.t==='caja'||E.t==='cuadro')?0:Math.min(Math.abs(ux)>1e-6?w/Math.abs(ux):1e9, Math.abs(uy)>1e-6?h/Math.abs(uy):1e9)*0.6; if(t<L){ p[0]=E.x+ux*t; p[1]=E.y+uy*t; } };
   fix(P.els.find(x=>x.id===c.a),0,1); fix(P.els.find(x=>x.id===c.b),r.length-1,r.length-2); return r; }
 function ptsVis0(c){ let p=c.pts.map(q=>q.slice()); if(p.length<2) return p;
@@ -1346,7 +1348,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.13', ROOT='../';
+  var BUILD='V4.14', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

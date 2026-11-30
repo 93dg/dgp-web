@@ -155,7 +155,7 @@ const rej=v=>Math.round(v/5)*5;
 /* ---------- dibujo ---------- */
 const colDe=id=>{ const c=P.circ.find(x=>x.id===id); return c?c.col:'#888'; };
 function marcadores(){ const cols=[...new Set(P.circ.map(c=>c.col))]; $('defs').innerHTML='<pattern id="cuad" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#e8e8ec" stroke-width="1"/></pattern>'+
-  cols.map(c=>'<marker id="m'+c.slice(1)+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>').join(''); }
+  cols.map(c=>'<marker id="m'+c.slice(1)+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 3L10 5L0 7z" fill="'+c+'"/></marker>').join(''); }
 function simb(el){ const t=el.t, k='#111';
   switch(t){
    case 'luz': return '<circle r="13" fill="#fff" stroke="'+k+'" stroke-width="2.4"/><path d="M-9-9L9 9M9-9L-9 9" stroke="'+k+'" stroke-width="2.4"/>';
@@ -1216,7 +1216,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.88', ROOT='../';
+  var BUILD='V3.89', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

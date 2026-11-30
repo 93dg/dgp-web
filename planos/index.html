@@ -1262,6 +1262,15 @@ function luzBaja1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lb1');
   [B,A].filter(Boolean).forEach(Q=>{ if(!Q.circ.some(c=>c.id==='c10')) Q.circ.push(Object.assign({},C10)); });
   if(A){ A.cab.forEach(c=>{ if(c.c==='c1') c.c='c10'; }); const su=B.els.find(e=>e.t==='subida'); if(su) B.cab.forEach(c=>{ if(c.c==='c1'&&(c.a===su.id||c.b===su.id)) c.c='c10'; }); }
   try{ localStorage.setItem('dgp-planos-lb1','1'); }catch(e){} guarda(); pinta(); }
+function conm2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-cm2'); }catch(e){} if(f) return; let n=0;
+  PL.filter(x=>/^pl-baja/.test(x.id)).forEach(Q=>{ const E=id=>Q.els.find(e=>e.id===id); Q.els.filter(e=>e.t==='int'&&e.conm&&E(e.conm)).forEach(A=>{ const B=E(A.conm); if(!B||A.id>B.id&&B.conm===A.id&&A._hecho) return; if(B._hecho) return; A._hecho=B._hecho=1;
+    const cajas=Q.els.filter(e=>e.t==='caja'), K=cajas.slice().sort((a,b)=>Math.hypot(a.x-(A.x+B.x)/2,a.y-(A.y+B.y)/2)-Math.hypot(b.x-(A.x+B.x)/2,b.y-(A.y+B.y)/2))[0]; if(!K) return;
+    Q.cab=Q.cab.filter(c=>!([A.id,B.id].includes(c.a)||[A.id,B.id].includes(c.b)));
+    const L=(a,b,o)=>Q.cab.push(Object.assign({id:uid(),c:'c1',pts:[[a.x,a.y],[a.x,b.y],[b.x,b.y]],fl:true,g:3,a:a.id,b:b.id},o||{}));
+    const KA=cajas.slice().sort((a,b)=>Math.hypot(a.x-A.x,a.y-A.y)-Math.hypot(b.x-A.x,b.y-A.y))[0];
+    L(KA,A); for(let i=0;i<2;i++){ L(A,K,{ret:true,via:true,ri:A.id,rl:B.id}); L(K,B,{ret:true,via:true,ri:A.id,rl:B.id}); } L(B,K,{ret:true,ri:B.id}); n++; });
+    Q.els.forEach(e=>{ delete e._hecho; }); });
+  try{ localStorage.setItem('dgp-planos-cm2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1285,12 +1294,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(altaCirc1).then(luzBaja1).then(conm2).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.98', ROOT='../';
+  var BUILD='V3.99', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

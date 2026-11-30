@@ -977,6 +977,11 @@ function estr2(){ let f=false; try{ f=localStorage.getItem('dgp-planos-estr2'); 
       [[310,1799,310,2133],[310,2138,589,2138],[990,1760,990,2133],[727,2138,990,2138]].forEach((v,i)=>Q.muros.push({id:'pd'+i,tipo:'pladur',x1:v[0],y1:v[1],x2:v[2],y2:v[3],g:10})); n++; }
     if(/planta-alta-cm/.test(src)){ Q.muros.forEach(m=>{ if((m.tipo||'obra')==='obra'){ m.tipo='pladur'; m.g=10; } }); Q.techo='pladur'; n++; } });
   try{ localStorage.setItem('dgp-planos-estr2','1'); }catch(e){} if(n){ guarda(); pinta(); } }
+const MUEB3={"baja": [["sillon", 493, 327, 70, 70, 45], ["sofaL", 435, 553, 324, 221, 90], ["mesa", 471, 526, 66, 122, 0], ["comedor", 800, 504, 213, 147, 0], ["tvm", 982, 521, 30, 191, 0], ["encimera", 965, 1199, 60, 565, 0], ["frigo", 965, 980, 60, 65, 0], ["placa", 965, 1130, 55, 60, 0], ["fregadero", 965, 1305, 50, 80, 0], ["lavavajillas", 965, 1452, 55, 60, 0], ["comedor", 785, 1205, 127, 175, 0], ["armario", 338, 1095, 62, 60, 0], ["lavadora", 338, 1168, 62, 60, 0], ["secadora", 338, 1242, 62, 60, 0], ["ducha", 351, 1406, 84, 150, 0], ["lavabo", 539, 1400, 55, 40, 0], ["lavadora", 335, 1546, 55, 50, 0], ["secadora", 335, 1598, 55, 50, 0], ["otro", 539, 1709, 177, 104, 0], ["cama1", 370, 1945, 83, 195, 180], ["cama1", 521, 1945, 83, 195, 180], ["mesita", 445, 2071, 33, 40, 0], ["cama1", 875, 1848, 98, 214, 90], ["mesita", 963, 1925, 33, 33, 0], ["escritorio", 958, 2046, 74, 104, 0], ["silla", 916, 2046, 40, 40, 0], ["armario", 740, 2023, 42, 124, 0]], "alta": [["sillon", 870, 647, 70, 70, 0], ["sillon", 1009, 647, 70, 70, 0], ["mesita", 938, 647, 45, 45, 0], ["lavabo", 435, 1117, 55, 40, 0], ["inodoro", 548, 1088, 45, 55, 0], ["ducha", 661, 1114, 88, 110, 0], ["tvm", 894, 1202, 120, 15, 0], ["cama2", 763, 1462, 151, 215, 180], ["mesita", 655, 1558, 40, 40, 0], ["mesita", 867, 1558, 40, 40, 0]]};
+function mueb3(){ let f=false; try{ f=localStorage.getItem('dgp-planos-mub3'); }catch(e){} if(f) return; let n=0;
+  PL.forEach(Q=>{ if(Q.esc!=='cm') return; const src=Q.fondo&&Q.fondo.src||''; const k=/planta-baja-cm/.test(src)?'baja':/planta-alta-cm/.test(src)?'alta':null; if(!k) return;
+    Q.els=Q.els.filter(e=>e.t!=='mueble'); MUEB3[k].forEach((m,i)=>Q.els.unshift({id:'m3'+k[0]+i,t:'mueble',m:m[0],x:m[1],y:m[2],w:m[3],h:m[4],r:m[5]})); n++; });
+  try{ localStorage.setItem('dgp-planos-mub3','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function rpc1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-rpc1'); }catch(e){} if(f) return; let n=0; PL.forEach(Q=>Q.cab.filter(c=>c.ret).forEach(c=>n+=retPorCaja(Q,c))); try{ localStorage.setItem('dgp-planos-rpc1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function cruces(){ const S=[]; P.cab.forEach((c,ci)=>{ const q=ptsVis(c); for(let i=0;i<q.length-1;i++) S.push([ci,q[i],q[i+1]]); });
   let n=0; for(let i=0;i<S.length;i++){ const [ci,a,b]=S[i], h1=Math.abs(a[1]-b[1])<.5; for(let j=i+1;j<S.length;j++){ const [cj,c,d]=S[j]; if(ci===cj) continue; const h2=Math.abs(c[1]-d[1])<.5;
@@ -993,12 +998,12 @@ function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3');
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.40', ROOT='../';
+  var BUILD='V3.41', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -248,7 +248,7 @@ function ptsVis(c){ const r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length
 function ptsVis0(c){ let p=c.pts.map(q=>q.slice()); if(p.length<2) return p;
   if(c.a&&c.b&&p.length===2){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); if(A&&B){
     const G=P.cab.filter(k=>k.a&&k.b&&k.pts.length===2&&((k.a===c.a&&k.b===c.b)||(k.a===c.b&&k.b===c.a))).sort((x,y)=>P.circ.findIndex(q=>q.id===x.c)-P.circ.findIndex(q=>q.id===y.c)||(x.ret?1:0)-(y.ret?1:0)||(x.id<y.id?-1:1));
-    let dx=B.x-A.x, dy=B.y-A.y; const L=Math.hypot(dx,dy)||1; const ux=dx/L, uy=dy/L, sg=(c.a===G[0].a)?1:-1, o=(G.indexOf(c)-(G.length-1)/2)*8*sg, nx=-uy*o, ny=ux*o;
+    let dx=B.x-A.x, dy=B.y-A.y; const L=Math.hypot(dx,dy)||1; const ux=dx/L, uy=dy/L, sg=(c.a===G[0].a)?1:-1, SP=Math.min(8,(1.8*Math.min(...semi(A),...semi(B)))/Math.max(1,G.length-1)), o=(G.indexOf(c)-(G.length-1)/2)*SP*sg, nx=-uy*o, ny=ux*o;
     const borde=(E,vx,vy)=>{ const [w,h]=semi(E); const t=Math.min(Math.abs(vx)>1e-6?w/Math.abs(vx):1e9, Math.abs(vy)>1e-6?h/Math.abs(vy):1e9); return [E.x+vx*t+nx,E.y+vy*t+ny]; };
     const W=null; if(W){ const d1=Math.hypot(W[0]-A.x,W[1]-A.y)||1, d2=Math.hypot(B.x-W[0],B.y-W[1])||1; const a1=[(W[0]-A.x)/d1,(W[1]-A.y)/d1], b1=[(W[0]-B.x)/d2,(W[1]-B.y)/d2];
       const bA=(E,vx,vy)=>{ const [w,h]=semi(E); const t=Math.min(Math.abs(vx)>1e-6?w/Math.abs(vx):1e9, Math.abs(vy)>1e-6?h/Math.abs(vy):1e9); return [E.x+vx*t,E.y+vy*t]; };
@@ -1202,6 +1202,8 @@ function altaCx1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-acx1');
     const su=A.els.find(x=>x.t==='subida'); A.els.filter(x=>x.t==='caja').forEach(K=>{ const hijos=A.cab.filter(c=>c.a===K.id&&!c.ret); const entra=A.cab.some(c=>c.b===K.id&&!c.ret); if(entra||!su) return; const cs=[...new Set(hijos.map(c=>c.c))]; const fed=A.els.filter(x=>(x.t==='caja'&&x!==K&&A.cab.some(c=>c.b===x.id))||x===su).sort((a,b)=>Math.hypot(a.x-K.x,a.y-K.y)-Math.hypot(b.x-K.x,b.y-K.y))[0]||su; cs.forEach(c=>{ A.cab.push({id:uid(),c,pts:[[fed.x,fed.y],[fed.x,K.y],[K.x,K.y]],fl:true,g:3,a:fed.id,b:K.id}); n++; }); }); }
   finally { P=P0; } try{ localStorage.setItem('dgp-planos-acx1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function tam30(){ let f=false; try{ f=localStorage.getItem('dgp-planos-t30'); }catch(e){} if(f) return; const TY=['luz','ench','int','ie','caja','tv','vent','split','subida','cuadro']; PL.forEach(Q=>(Q.els||[]).forEach(e=>{ if(TY.includes(e.t)) e.sc=0.3; })); TY.forEach(t=>tamSet(t,0.3)); try{ localStorage.setItem('dgp-planos-t30','1'); }catch(e){} guarda(); pinta(); }
+function cabHuerf(){ let n=0; PL.forEach(Q=>{ const E=(Q.els||[]).filter(e=>e.t!=='mueble'&&e.t!=='texto'); const near=p=>E.slice().sort((a,b)=>Math.hypot(a.x-p[0],a.y-p[1])-Math.hypot(b.x-p[0],b.y-p[1]))[0];
+  (Q.cab||[]).forEach(c=>{ if(!c.pts||c.pts.length<2) return; if(!c.a||!E.some(e=>e.id===c.a)){ const e=near(c.pts[0]); if(e&&e.id!==c.b){ c.a=e.id; n++; } } if(!c.b||!E.some(e=>e.id===c.b)){ const e=near(c.pts[c.pts.length-1]); if(e&&e.id!==c.a){ c.b=e.id; n++; } } }); }); if(n){ guarda(); pinta(); } }
 function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
   const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
   const [bx0,bx1,by0,by1]=bb(B); let n=0;
@@ -1225,12 +1227,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(escFlot1).then(rod1).then(sinNomCaja).then(altaCx1).then(tam30).then(cabHuerf).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.91', ROOT='../';
+  var BUILD='V3.92', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

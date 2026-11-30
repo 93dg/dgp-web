@@ -1125,6 +1125,14 @@ function optimiza(pasadas,solo){ return 0; const op={r:'l',l:'r',t:'b',b:'t'}; l
     vs.forEach(([pa,pb,z])=>{ if(pa===c.pa&&pb===c.pb&&(c.zm==null?.5:c.zm)===(z==null?.5:z)) return; const ga=[c.pa,c.pb,c.zm]; c.pa=pa; c.pb=pb; if(z==null) delete c.zm; else c.zm=z; const n=cruces(); if(n<best){ best=n; mejora=true; } else { c.pa=ga[0]; c.pb=ga[1]; if(ga[2]==null) delete c.zm; else c.zm=ga[2]; } }); });
     if(!mejora||!best) break; } return best; }
 function limpia1(){ let f=false; try{ f=localStorage.getItem('dgp-planos-lim3'); }catch(e){} if(f) return; PL.forEach(Q=>Q.cab.forEach(c=>{ if(c.a&&c.b) limpiaRuta(c,Q); })); try{ localStorage.setItem('dgp-planos-lim3','1'); }catch(e){} guarda(); pinta(); }
+function alineaAlta(){ let f=false; try{ f=localStorage.getItem('dgp-planos-ali1'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'); if(!B) return;
+  const bb=Q=>{ const m=(Q.muros||[]).filter(m=>m.x1!=null&&m.tipo!=='escalera'&&m.tipo!=='hueco'); const xs=m.flatMap(k=>[k.x1,k.x2]), ys=m.flatMap(k=>[k.y1,k.y2]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]; };
+  const [bx0,bx1,by0,by1]=bb(B); let n=0;
+  PL.filter(x=>/^pl-alta/.test(x.id)).forEach(A=>{ if(!(A.muros||[]).length) return; try{ localStorage.setItem('dgp-planos-bak-'+A.id,JSON.stringify(A)); }catch(e){} const [ax0,ax1,ay0,ay1]=bb(A), kx=(bx1-bx0)/(ax1-ax0), ky=(by1-by0)/(ay1-ay0), X=x=>Math.round(bx0+(x-ax0)*kx), Y=y=>Math.round(by0+(y-ay0)*ky), pt=p=>{ p[0]=X(p[0]); p[1]=Y(p[1]); };
+    (A.muros||[]).forEach(m=>{ if(m.x1!=null){ m.x1=X(m.x1); m.x2=X(m.x2); m.y1=Y(m.y1); m.y2=Y(m.y2); } (m.steps||[]).forEach(pl=>pl.forEach(pt)); });
+    (A.els||[]).forEach(e=>{ e.x=X(e.x); e.y=Y(e.y); }); (A.cab||[]).forEach(c=>(c.pts||[]).forEach(pt)); (A.leds||[]).forEach(l=>(l.pts||[]).forEach(pt));
+    A.w=B.w; A.h=B.h; n++; });
+  try{ localStorage.setItem('dgp-planos-ali1','1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function otraPl(){ const b=/baja/.test(P.id); return PL.find(x=>x.id===(b?'pl-alta-v2':'pl-baja-v2'))||PL.find(x=>x.id===(b?'pl-alta':'pl-baja')); }
 function subSync(){ const O=otraPl(); if(!O) return; P.els.filter(e=>e.t==='subida'&&e.par).forEach(e=>{ const o=O.els.find(x=>x.t==='subida'&&x.par===e.par); if(!o||(o.x===e.x&&o.y===e.y)) return; const dx=e.x-o.x, dy=e.y-o.y; o.x=e.x; o.y=e.y; O.cab.forEach(c=>{ if(c.a===o.id&&c.pts[0]){ c.pts[0]=[e.x,e.y]; if(c.pts[1]) c.pts[1]=[e.x,c.pts[1][1]]; } if(c.b===o.id&&c.pts.length){ c.pts[c.pts.length-1]=[e.x,e.y]; } }); }); }
 function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); }catch(e){} if(f) return; const B=PL.find(x=>x.id==='pl-baja-v2')||PL.find(x=>x.id==='pl-baja'), A=PL.find(x=>x.id==='pl-alta-v2')||PL.find(x=>x.id==='pl-alta'); if(!B||!A) return;
@@ -1135,12 +1143,12 @@ function subPar(){ let f=false; try{ f=localStorage.getItem('dgp-planos-sub2'); 
 function reSubida(){ let n=0; PL.filter(x=>/^pl-baja/.test(x.id)).forEach(B=>{ const cu=B.els.find(e=>e.t==='cuadro'), sb=B.els.find(e=>e.t==='subida'); if(!cu||!sb) return;
   ['c1','c2','c8'].filter(c=>B.circ.some(x=>x.id===c)).forEach(c=>{ if(!B.cab.some(k=>k.c===c&&((k.a===cu.id&&k.b===sb.id)||(k.b===cu.id&&k.a===sb.id)))){ B.cab.push({id:uid(),c,pts:[[cu.x,cu.y],[sb.x,cu.y],[sb.x,sb.y]],fl:true,g:3,a:cu.id,b:sb.id}); n++; } }); });
   if(n){ guarda(); pinta(); } }
-pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
+pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas).then(migraRet).then(subPar).then(migraMue).then(reSubida).then(limpia1).then(rpc1).then(fixC1).then(escala1).then(murosCm).then(estrBaja).then(reparto1).then(isla1).then(cuadro2).then(cajaPas1).then(v2baja).then(escaleras1).then(escaleras2).then(correderas1).then(estr2).then(mueb3).then(pld3).then(murosNb).then(murosNa).then(corr3).then(baran2).then(alineaAlta).then(()=>{ if(!P.opt2){ optimiza(2); P.opt2=1; guarda(); pinta(); } });
 })();
 </script>
 <script>
 (function(){
-  var BUILD='V3.71', ROOT='../';
+  var BUILD='V3.72', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

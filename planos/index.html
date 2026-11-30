@@ -451,6 +451,11 @@ svg.addEventListener('pointerdown',e=>{ svg.setPointerCapture(e.pointerId); PTR.
   if(PTR.size===2){ const [a,b]=[...PTR.values()]; PINCH={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:VX,vy:VY,vs:VS}; ARR=null; if(DIB&&DIB.muro) DIB=null; return; }
   const p=aPlano(e), h=hit(e); MOV=false;
   if(MODO==='led'){ ARR={tipo:'ledtap',sx:e.clientX,sy:e.clientY,vx:VX,vy:VY}; return; }
+  if(SEL&&SEL.k==='led'&&MODO!=='borrar'){ const l=(P.leds||[]).find(x=>x.id===SEL.id); if(l){ const R=40/VS, d=(x,y)=>Math.hypot(x-p.x,y-p.y);
+      if(LEDC){ const K=P.els.filter(x=>x.t==='caja'||x.t==='cuadro').map(x=>[x,d(x.x,x.y)]).sort((a,b)=>a[1]-b[1])[0]; if(K&&K[1]<R*1.5){ snap(); l.caja=K[0].id; LEDC=false; guarda(); pinta(); aviso('Alimentada desde esa caja'); return; } ARR={tipo:'pan',sx:e.clientX,sy:e.clientY,vx:VX,vy:VY}; return; }
+      const ix=(l.k==='foseado'?[0,1,2,3]:l.pts.map((_,i)=>i)).map(i=>[i,d(l.pts[i][0],l.pts[i][1])]).sort((a,b)=>a[1]-b[1])[0];
+      if(ix&&ix[1]<R){ if(LEDF){ snap(); l.f=ix[0]; LEDF=false; guarda(); pinta(); aviso('Alimentación cambiada'); return; } snap(); ARR={tipo:'lv',id:l.id,i:ix[0]}; return; }
+      if(LEDF) aviso('Toca uno de los puntos de la tira'); ARR={tipo:'pan',sx:e.clientX,sy:e.clientY,vx:VX,vy:VY}; return; } }
   if(MODO==='borrar'&&h&&h.k==='led'){ snap(); P.leds=(P.leds||[]).filter(l=>l.id!==h.id); guarda(); pinta(); return; }
   if(MODO==='mover'&&h&&h.k==='lv'){ const l=(P.leds||[]).find(x=>x.id===h.id); if(l){ if(LEDF){ snap(); l.f=h.i; LEDF=false; guarda(); pinta(); aviso('Alimentación cambiada'); return; } snap(); ARR={tipo:'lv',id:h.id,i:h.i}; return; } }
   if(SUBC&&SEL&&SEL.k==='e'&&h&&h.k==='e'&&h.id!==SEL.id){ const su=P.els.find(x=>x.id===SEL.id), K=P.els.find(x=>x.id===h.id); if(su&&K&&K.t==='caja'){ snap(); const mis=P.cab.filter(c=>c.a===su.id||c.b===su.id); mis.forEach(c=>{ const old=c.a===su.id?c.b:c.a; if(old===K.id) return; if(c.a===su.id) c.b=K.id; else c.a=K.id; c.pts=[[su.x,su.y],[su.x,K.y],[K.x,K.y]]; const O=P.els.find(x=>x.id===old); if(O&&!P.cab.some(k=>k.c===c.c&&((k.a===K.id&&k.b===old)||(k.b===K.id&&k.a===old)))) P.cab.push({id:uid(),c:c.c,pts:[[K.x,K.y],[K.x,O.y],[O.x,O.y]],fl:true,g:3,a:K.id,b:old}); }); SUBC=false; guarda(); pinta(); aviso(mis.length?'La subida entra primero en esa caja':'La subida no tiene cables'); } else aviso('Toca una caja'); return; }
@@ -1106,7 +1111,7 @@ pintaNube(); pinta(); requestAnimationFrame(ajustar); cargaSrv().then(plantillas
 </script>
 <script>
 (function(){
-  var BUILD='V3.63', ROOT='../';
+  var BUILD='V3.64', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -919,13 +919,14 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
         if(o) for(let i=0;i<pts.length;i++){ pts[i]=pts[i].clone(); pts[i].x+=nx; pts[i].z+=nz; } } }
     const out=[pts[0]]; for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1];
       if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
-        PUESTOS.forEach(([a,b])=>{ const near=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])<6; if(near(a,[p.x,p.z])||near(a,[q.x,q.z])||near(b,[p.x,p.z])||near(b,[q.x,q.z])) return; if(!cruzaSeg([p.x,p.z],[q.x,q.z],a,b)) return; const dx=q.x-p.x, dz=q.z-p.z, ex=b[0]-a[0], ez=b[1]-a[1], den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((a[0]-p.x)*ez-(a[1]-p.z)*ex)/den; xs.push([t,7/L,HC-7]); });
+        /* sin saltos entre cables: se cruzan a distinta altura */
         VIG.forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const VB=1; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+5)/ang/L,ALT-30-3]); });
-        xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d)), b=at(Math.min(1,t+d));
-          out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(a.x,yb,a.z),new T.Vector3(b.x,yb,b.z),new T.Vector3(b.x,HC,b.z)); }); }
+        xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d*3)), m=at(t), b=at(Math.min(1,t+d*3));
+          out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(m.x,yb,m.z),new T.Vector3(b.x,HC,b.z)); }); }
       out.push(q); }
     for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z]]); }
-    for(let i=0;i<out.length-1;i++) seg(out[i],out[i+1],col,r); });
+    { const dyL=((LAN.__n=(LAN.__n||0)+1)%5)*1.6; const P2=[]; out.forEach(v=>{ const w=v.clone(); if(Math.abs(w.y-HC)<1) w.y-=dyL; if(!P2.length||P2[P2.length-1].distanceTo(w)>0.8) P2.push(w); });
+      if(P2.length<3){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } else { try{ const cv=new T.CatmullRomCurve3(P2,false,'centripetal',0.5); const g=new T.TubeGeometry(cv,Math.min(400,P2.length*12),r,6,false); sc.add(new T.Mesh(g,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col})))); }catch(er){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } } } });
   MUR.push(muros); };
   try{ PISOS.forEach(([q,dy,top])=>build(q,dy,top)); } finally { P=P_ORIG; }
   const muros=()=>MUR.forEach(f=>f());
@@ -1670,7 +1671,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.86', ROOT='../';
+  var BUILD='V4.87', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -860,7 +860,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   const HC=ALT-38, VIG=[], alto=e=>(e&&e.t==='caja'&&(e.reparto||e.lab==='Caja de reparto'))?203.5:!e?HC:(e.h!=null&&['ench','int','ie','tv'].includes(e.t))?e.h:({ie:110,ench:30,int:110,tv:40,split:ALT-30,cuadro:150,caja:ALT-62,luz:ALT-48,subida:HC}[e.t]??HC);
   const cyl=new T.CylinderGeometry(1,1,1,6), matC={}; const up=new T.Vector3(0,1,0);
   const seg=(p,q,col,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col}))); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
-  const ROZ={}, PUESTOS=[], LAN={};
+  const ROZ={}, PUESTOS=[], LAN={}; const HC2=2*ALT-25; const HUE=(()=>{ if(!/baja/.test(P.id)) return null; const A=PL.find(x=>x.id==='pl-alta-v2')||PL.find(x=>/^pl-alta/.test(x.id)); const m=A&&(A.muros||[]).find(x=>x.tipo==='hueco'); return m?{x0:Math.min(m.x1,m.x2),x1:Math.max(m.x1,m.x2),y0:Math.min(m.y1,m.y2),y1:Math.max(m.y1,m.y2)}:null; })();
   P.cab.forEach(c=>{ const q=ptsVis(c); if(q.length<2) return; const A=P.els.find(e=>e.id===c.a), B=P.els.find(e=>e.id===c.b), col=circCol(c.c).getHex(), r=VIS3==='cable'?0.35:(c.c==='c3'?1.25:1.0);
     const pts=[]; const ha=alto(A), hb=alto(B);
     const fin=(E,p,h,rev)=>{ if(E&&PARED.includes(E.t)){ const a=anc(E), k=(ROZ[E.id]=(ROZ[E.id]||0)+1)-1, off=(k%2?1:-1)*Math.ceil(k/2)*4, tx=-Math.sin(a.rot), tz=Math.cos(a.rot); const X=a.x+tx*off, Z=a.y+tz*off; return [new T.Vector3(X,h,Z),new T.Vector3(X,HC,Z)]; } if(E) p=[E.x,E.y]; return h===HC?[new T.Vector3(p[0],HC,p[1])]:[new T.Vector3(p[0],h,p[1]),new T.Vector3(p[0],HC,p[1])]; };
@@ -868,6 +868,10 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     if(A&&B&&PARED.includes(A.t)&&PARED.includes(B.t)){ const aa=anc(A), ab=anc(B); if(Math.hypot(aa.x-ab.x,aa.y-ab.y)<35){ const k=(ROZ[A.id]=(ROZ[A.id]||0)+1)-1, off=(k%2?1:-1)*Math.ceil(k/2)*3, tx=-Math.sin(aa.rot), tz=Math.cos(aa.rot), X=aa.x+tx*off, Z=aa.y+tz*off; seg(new T.Vector3(X,ha,Z),new T.Vector3(X,hb,Z),col,r); return; } }
     const s0=fin(A,q[0],ha), s1=fin(B,q[q.length-1],hb);
     pts.push(...s0); for(let i=1;i<q.length-1;i++) pts.push(new T.Vector3(q[i][0],HC,q[i][1])); pts.push(...s1.reverse());
+    if(HUE){ const inH=v=>v.x>HUE.x0&&v.x<HUE.x1&&v.z>HUE.y0&&v.z<HUE.y1; const out=[]; for(let i=0;i<pts.length;i++){ const v=pts[i].clone(); const alto=Math.abs(v.y-HC)<1; if(alto&&inH(v)) v.y=HC2; if(i>0){ const pv=out[out.length-1]; const aH=Math.abs(pv.y-HC2)<1, bH=Math.abs(v.y-HC2)<1; if(aH!==bH&&(Math.abs(pv.y-HC)<1||aH)&&(Math.abs(v.y-HC)<1||bH)){ const o=aH?v:pv; const R=(o.x<(HUE.x0+HUE.x1)/2)?{x:HUE.x0+12,z:HUE.y1-12}:{x:HUE.x1-12,z:HUE.y1-12}; const seq=[new T.Vector3(R.x,HC,R.z),new T.Vector3(R.x,HC2,R.z)]; if(aH) seq.reverse(); out.push(...seq); } } else if(alto&&inH(v)){} out.push(v); }
+      // tramos verticales de pared dentro del hueco: suben hasta HC2
+      for(let i=0;i<out.length-1;i++){ const v=out[i], w=out[i+1]; if(Math.abs(v.x-w.x)<0.5&&Math.abs(v.z-w.z)<0.5&&inH(v)){ if(Math.abs(w.y-HC)<1) w.y=HC2; if(Math.abs(v.y-HC)<1) v.y=HC2; } }
+      pts.length=0; pts.push(...out); }
     { const ia=pts.findIndex(v=>Math.abs(v.y-HC)<1), ib=pts.length-1-[...pts].reverse().findIndex(v=>Math.abs(v.y-HC)<1);
       if(ia>=0&&ib>ia){ const a=pts[ia], b=pts[ib], dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz)||1, key=(A?A.id:'')+'>'+Math.round(Math.atan2(dz,dx)*16/Math.PI);
         const k=(LAN[key]=(LAN[key]||0)+1)-1, o=(k%2?1:-1)*Math.ceil(k/2)*3.5, nx=-dz/L*o, nz=dx/L*o;

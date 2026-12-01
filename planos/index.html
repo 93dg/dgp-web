@@ -926,7 +926,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
       out.push(q); }
     for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z]]); }
     { const dyL=((LAN.__n=(LAN.__n||0)+1)%3)*0.6; const P2=[]; out.forEach(v=>{ const w=v.clone(); if(Math.abs(w.y-HC)<1) w.y-=dyL; if(!P2.length||P2[P2.length-1].distanceTo(w)>0.8) P2.push(w); });
-      if(P2.length<3){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } else { try{ const cv=new T.CatmullRomCurve3(P2,false,'centripetal',0.5); const g=new T.TubeGeometry(cv,Math.min(400,P2.length*12),r,6,false); sc.add(new T.Mesh(g,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col})))); }catch(er){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } } } });
+      if(P2.length<3){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } else { try{ const cv=new T.CurvePath(); let cur=P2[0].clone(); for(let i=1;i<P2.length-1;i++){ const A=P2[i-1], B=P2[i], C=P2[i+1]; const rr=Math.min(8,A.distanceTo(B)/2,B.distanceTo(C)/2); const p1=B.clone().addScaledVector(new T.Vector3().subVectors(A,B).normalize(),rr), p2=B.clone().addScaledVector(new T.Vector3().subVectors(C,B).normalize(),rr); if(cur.distanceTo(p1)>0.01) cv.add(new T.LineCurve3(cur,p1)); cv.add(new T.QuadraticBezierCurve3(p1,B.clone(),p2)); cur=p2; } cv.add(new T.LineCurve3(cur,P2[P2.length-1].clone())); const g=new T.TubeGeometry(cv,Math.min(600,P2.length*16),r,6,false); sc.add(new T.Mesh(g,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col})))); }catch(er){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } } } });
   MUR.push(muros); };
   try{ PISOS.forEach(([q,dy,top])=>build(q,dy,top)); } finally { P=P_ORIG; }
   const muros=()=>MUR.forEach(f=>f());
@@ -1671,7 +1671,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.88', ROOT='../';
+  var BUILD='V4.89', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

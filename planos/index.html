@@ -894,7 +894,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     else if(e.t==='tv'){ o=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x60a5fa})); o.scale.set(14,14,14); o.position.set(a0.x,(e.h!=null?e.h:40),a0.y); o.rotation.y=-a0.rot+Math.PI/2; }
     if(o) sc.add(o); });
   // cables por el techo y bajando por la pared hasta cada aparato
-  const HC=ALT-33, VIG=[], alto=e=>(e&&e.t==='caja'&&(e.reparto||e.lab==='Caja de reparto'))?203.5:!e?HC:(e.h!=null&&['ench','int','ie','tv'].includes(e.t))?e.h:({ie:110,ench:30,int:110,tv:40,split:ALT-30,cuadro:150,caja:ALT-62,luz:ALT-48,subida:HC}[e.t]??HC);
+  const HC=ALT-6, VIG=[], alto=e=>(e&&e.t==='caja'&&(e.reparto||e.lab==='Caja de reparto'))?203.5:!e?HC:(e.h!=null&&['ench','int','ie','tv'].includes(e.t))?e.h:({ie:110,ench:30,int:110,tv:40,split:ALT-30,cuadro:150,caja:ALT-62,luz:ALT-48,subida:HC}[e.t]??HC);
   const cyl=new T.CylinderGeometry(1,1,1,6), matC={}; const up=new T.Vector3(0,1,0);
   const seg=(p,q,col,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col}))); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
   const ROZ={}, PUESTOS=[], LAN={}; const HC2=2*ALT-25; const RUTA=(o,izq)=>{ const Pz=(P.habs||[]).find(h=>/^pasillo$/i.test(h.nom.trim())); const PX=Pz?Pz.pts.reduce((a,p)=>a+p[0],0)/Pz.pts.length:650; const R=izq?{x:HUE.x0+12,z:HUE.y1+27}:{x:HUE.x1-17,z:HUE.y1+27}; const CZ=izq?1000:920; const w=[]; if(Math.abs(o.x-PX)>30&&o.z>CZ) w.push([PX,o.z]); if(o.z>CZ) w.push([w.length?PX:o.x,CZ]); w.push([R.x,(w.length?CZ:o.z)]); return {w,R}; }; const HUE=(()=>{ if(!/baja/.test(P.id)) return null; const A=PL.find(x=>x.id==='pl-alta-v2')||PL.find(x=>/^pl-alta/.test(x.id)); const m=A&&(A.muros||[]).find(x=>x.tipo==='hueco'); return m?{x0:Math.min(m.x1,m.x2),x1:Math.max(m.x1,m.x2),y0:Math.min(m.y1,m.y2),y1:Math.max(m.y1,m.y2)}:null; })();
@@ -920,13 +920,13 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     const out=[pts[0]]; for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1];
       if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
         /* sin saltos entre cables: se cruzan a distinta altura */
-        /* por debajo de la viga, sin bajar */
-        xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d*3)), m=at(t), b=at(Math.min(1,t+d*3));
-          out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(m.x,yb,m.z),new T.Vector3(b.x,HC,b.z)); }); }
+        VIG.forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+4)/ang/L,ALT-32]); });
+        xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d)), b=at(Math.min(1,t+d));
+          out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(a.x,yb,a.z),new T.Vector3(b.x,yb,b.z),new T.Vector3(b.x,HC,b.z)); }); }
       out.push(q); }
     for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z]]); }
     { const dyL=((LAN.__n=(LAN.__n||0)+1)%3)*0.6; const P2=[]; out.forEach(v=>{ const w=v.clone(); if(Math.abs(w.y-HC)<1) w.y-=dyL; if(!P2.length||P2[P2.length-1].distanceTo(w)>0.8) P2.push(w); });
-      if(P2.length<3){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } else { try{ const cv=new T.CurvePath(); let cur=P2[0].clone(); for(let i=1;i<P2.length-1;i++){ const A=P2[i-1], B=P2[i], C=P2[i+1]; const rr=Math.min(8,A.distanceTo(B)/2,B.distanceTo(C)/2); const p1=B.clone().addScaledVector(new T.Vector3().subVectors(A,B).normalize(),rr), p2=B.clone().addScaledVector(new T.Vector3().subVectors(C,B).normalize(),rr); if(cur.distanceTo(p1)>0.01) cv.add(new T.LineCurve3(cur,p1)); cv.add(new T.QuadraticBezierCurve3(p1,B.clone(),p2)); cur=p2; } cv.add(new T.LineCurve3(cur,P2[P2.length-1].clone())); const g=new T.TubeGeometry(cv,Math.min(600,P2.length*16),r,6,false); sc.add(new T.Mesh(g,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col})))); }catch(er){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } } } });
+      if(P2.length<3){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } else { try{ const cv=new T.CurvePath(); let cur=P2[0].clone(); for(let i=1;i<P2.length-1;i++){ const A=P2[i-1], B=P2[i], C=P2[i+1]; const rr=Math.min(5,A.distanceTo(B)/2,B.distanceTo(C)/2); const p1=B.clone().addScaledVector(new T.Vector3().subVectors(A,B).normalize(),rr), p2=B.clone().addScaledVector(new T.Vector3().subVectors(C,B).normalize(),rr); if(cur.distanceTo(p1)>0.01) cv.add(new T.LineCurve3(cur,p1)); cv.add(new T.QuadraticBezierCurve3(p1,B.clone(),p2)); cur=p2; } cv.add(new T.LineCurve3(cur,P2[P2.length-1].clone())); const g=new T.TubeGeometry(cv,Math.min(600,P2.length*16),r,6,false); sc.add(new T.Mesh(g,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col})))); }catch(er){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } } } });
   MUR.push(muros); };
   try{ PISOS.forEach(([q,dy,top])=>build(q,dy,top)); } finally { P=P_ORIG; }
   const muros=()=>MUR.forEach(f=>f());
@@ -1671,7 +1671,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.89', ROOT='../';
+  var BUILD='V4.90', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

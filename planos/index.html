@@ -922,7 +922,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
     const out=[pts[0]]; for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1];
       if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
         /* cruces entre cables: por capas, sin bultos */
-        VIG.forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+4)/ang/L,ALT-32]); });
+        (P.muros||[]).filter(m=>m.tipo==='viga').forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+4)/ang/L,ALT-32]); });
         xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d)), b=at(Math.min(1,t+d));
           out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(a.x,yb,a.z),new T.Vector3(b.x,yb,b.z),new T.Vector3(b.x,HC,b.z)); }); }
       out.push(q); }
@@ -1673,7 +1673,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.93', ROOT='../';
+  var BUILD='V4.94', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

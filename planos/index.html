@@ -75,8 +75,8 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
   <div id="v3dC" style="position:absolute;inset:0"></div>
   <div style="position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;align-items:center;pointer-events:none">
     <button id="v3dX" style="pointer-events:auto;font-weight:700">2D</button>
-    <span id="v3dT" style="color:#cbd5e1;font:600 14px system-ui;text-shadow:0 1px 3px #000"></span>
-    <button id="v3dF" style="pointer-events:auto;margin-left:auto;padding:6px 8px">Planta</button><button id="v3dJ" style="pointer-events:auto">Tejado</button><button id="v3dV" style="pointer-events:auto">Ver: corrugado</button><button id="v3dP" style="pointer-events:auto">Paredes: corte</button>
+    <select id="v3dS" style="pointer-events:auto;flex:0 0 auto;width:auto;max-width:150px;font:700 14px system-ui;background:#2a2f38;color:#fff;border:1px solid #475569;border-radius:10px;padding:6px 8px"><option value="baja">Planta baja</option><option value="alta">Planta alta</option><option value="todo">Las dos</option></select><span id="v3dT" hidden></span><span id="v3dF" hidden></span>
+    <button id="v3dJ" style="pointer-events:auto;margin-left:auto">Tejado</button><button id="v3dV" style="pointer-events:auto">Corrugado</button><button id="v3dP" style="pointer-events:auto">Paredes</button>
   </div>
   <div id="v3dM" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font:600 16px system-ui">Cargando 3D…</div>
 </div>
@@ -900,9 +900,9 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   function rs(){ ren.setSize(box.clientWidth,box.clientHeight); cam.aspect=box.clientWidth/box.clientHeight; cam.updateProjectionMatrix(); } addEventListener('resize',rs);
   (function loop(){ if(!run) return; requestAnimationFrame(loop); ctl.update(); const key=cam.position.x.toFixed(0)+','+cam.position.z.toFixed(0)+','+ctl.target.x.toFixed(0)+','+ctl.target.z.toFixed(0)+corte; if(key!==last){ last=key; muros(); } ren.render(sc,cam); })();
   $('v3dF').textContent={actual:'Esta planta',baja:'Planta baja',alta:'Planta alta',todo:'Las dos'}[VER3]; $('v3dF').onclick=()=>{ const O=['baja','alta','todo'], cur=VER3==='actual'?(/alta/.test(P.id)?'alta':'baja'):VER3; VER3=O[(O.indexOf(cur)+1)%3]; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
-  $('v3dJ').textContent=TEJ3?'Tejado: sí':'Tejado: no'; $('v3dJ').onclick=()=>{ TEJ3=!TEJ3; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
-  $('v3dP').onclick=()=>{ corte=!corte; $('v3dP').textContent='Paredes: '+(corte?'corte':'enteras'); last=''; };
-  $('v3dV').textContent='Ver: '+(VIS3==='cable'?'cable':'corrugado'); $('v3dV').onclick=()=>{ VIS3=VIS3==='cable'?'corr':'cable'; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
+  const tg=(b,on)=>{ b.style.borderColor=on?'#f5b301':'#475569'; b.style.color=on?'#f5b301':'#fff'; b.style.background=on?'rgba(245,179,1,.15)':'#2a2f38'; }; tg($('v3dJ'),TEJ3); tg($('v3dV'),VIS3!=='cable'); tg($('v3dP'),!corte); { const sel=$('v3dS'); sel.value=VER3==='actual'?(/alta/.test(P.id)?'alta':'baja'):VER3; sel.onchange=()=>{ VER3=sel.value; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); }; } $('v3dJ').onclick=()=>{ TEJ3=!TEJ3; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
+  $('v3dP').onclick=()=>{ corte=!corte; tg($('v3dP'),!corte); last=''; };
+   $('v3dV').onclick=()=>{ VIS3=VIS3==='cable'?'corr':'cable'; CAM3={p:cam.position.clone(),t:ctl.target.clone()}; monta3D(); };
   V3={stop(){ run=false; removeEventListener('resize',rs); ren.dispose(); }}; }
 $('b3D').onclick=abre3D;
 $('v3dX').onclick=()=>{ $('v3d').hidden=true; if(V3){ V3.stop(); V3=null; $('v3dC').innerHTML=''; } };
@@ -1492,7 +1492,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V4.29', ROOT='../';
+  var BUILD='V4.30', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

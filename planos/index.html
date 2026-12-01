@@ -691,14 +691,14 @@ function editaTexto(el){ hoja('<h3>'+(el.t==='caja'?'Texto de la caja':'Texto')+
     if(b.dataset.ins){ const t=$('tTxt'); t.value=(t.value.trim()?t.value.replace(/\s*$/,'')+'\n':'')+b.dataset.ins+' - 3 x 1.5'; t.focus(); return; }
     if(b.id==='tX') cierra();
     if(b.id==='tOk'){ snap(); el.txt=$('tTxt').value.trim(); if($('tFs')) el.fs=+$('tFs').value; guarda(); cierra(); pinta(); } }; }
-$('bPlanos').onclick=()=>{ hoja('<h3>Planos</h3><div class="lista">'+PL.slice().sort((a,b)=>(b.act||0)-(a.act||0)).map(x=>'<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center" data-row="'+x.id+'"><button data-ab="'+x.id+'" class="'+(x.id===P.id?'on':'')+'" style="flex:1;min-height:50px;text-align:left;font-weight:600;font-size:1rem">'+esc(x.nombre)+'</button><button data-ed="'+x.id+'" title="Cambiar nombre" style="width:50px;min-height:50px;font-size:1.2rem">✎</button></div>').join('')+'</div><div class="fila" style="margin-top:12px"><button class="pri" id="pNuevo" style="flex:1">+ Plano nuevo</button><button id="pX">Cerrar</button></div>');
+$('bPlanos').onclick=()=>{ hoja('<h3>Planos</h3><div class="lista">'+PL.slice().sort((a,b)=>(b.act||0)-(a.act||0)).map(x=>'<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center" data-row="'+x.id+'"><button data-ab="'+x.id+'" class="'+(x.id===P.id?'on':'')+'" style="flex:1;min-height:50px;text-align:left;font-weight:600;font-size:1rem">'+esc(x.nombre)+'</button><button data-ed="'+x.id+'" title="Cambiar nombre" style="width:50px;min-height:50px;font-size:1.2rem">✎</button></div>').join('')+'</div><div class="fila" style="margin-top:12px"><button id="pX" style="flex:1">Cerrar</button></div>');
   $('hoja').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
     if(b.id==='pX'){ cierra(); return; }
     if(b.dataset.ed){ const Q=PL.find(x=>x.id===b.dataset.ed), row=b.parentNode; row.innerHTML='<input id="pNom" value="'+esc(Q.nombre||'')+'" maxlength="60" style="flex:1;min-height:50px;font-size:1rem"><button data-ok="'+Q.id+'" class="pri" style="width:50px;min-height:50px">✓</button>'; const t=$('pNom'); t.focus(); t.select(); t.onkeydown=ev=>{ if(ev.key==='Enter') row.querySelector('[data-ok]').click(); }; return; }
     if(b.dataset.ok){ const Q=PL.find(x=>x.id===b.dataset.ok), v=$('pNom').value.trim(); if(Q&&v){ Q.nombre=v; guarda(); pinta(); } $('bPlanos').onclick(); return; }
     if(b.id==='pNuevo'){ const n=planoNuevo(); PL.push(n); P=n; HIST=[]; SEL=null; CIRC=n.circ[0].id; guarda(); cierra(); pinta(); ajustar(); }
     if(b.dataset.ab){ P=PL.find(x=>x.id===b.dataset.ab); HIST=[]; SEL=null; CIRC=P.circ[0]&&P.circ[0].id; if(!P.opt2){ optimiza(2); P.opt2=1; } guarda(); cierra(); pinta(); ajustar(); }
-    if(b.dataset.cp){ const o=JSON.parse(JSON.stringify(PL.find(x=>x.id===b.dataset.cp))); o.id=uid(); o.nombre+=' (copia)'; PL.push(o); guarda(); $('bPlanos').onclick(); }
+    if(b.dataset.cp){ return; const o=JSON.parse(JSON.stringify(PL.find(x=>x.id===b.dataset.cp))); o.id=uid(); o.nombre+=' (copia)'; PL.push(o); guarda(); $('bPlanos').onclick(); }
     if(b.dataset.bo){ if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro?'; return; } tumba(b.dataset.bo); PL=PL.filter(x=>x.id!==b.dataset.bo); if(P.id===b.dataset.bo){ P=PL[0]; pinta(); ajustar(); } guarda(); $('bPlanos').onclick(); } }; };
 
 function cuadroSVG(){
@@ -913,13 +913,13 @@ $('bMas').onclick=()=>{ hoja('<h3>Plano</h3>'+
   (P.fondo?'<div class="campo"><label>Transparencia del fondo</label><input type="range" id="fOp" min="0.1" max="1" step="0.05" value="'+P.fop+'"></div>':'')+
   '<div class="fila"><div class="campo" style="flex:1"><label>Ancho</label><input type="number" id="pW" value="'+P.w+'"></div><div class="campo" style="flex:1"><label>Alto</label><input type="number" id="pH" value="'+P.h+'"></div></div>'+
   '<div class="fila" style="margin-bottom:10px"><button id="xPng" class="pri" style="flex:1">Descargar imagen</button><button id="xSvg">SVG</button></div>'+
-  '<div class="fila" style="margin-bottom:10px"><button id="mCp" style="flex:1">Copiar este plano</button><button id="mBo" style="flex:1;color:var(--neg)">Borrar este plano</button></div><div class="fila"><button id="mX" style="flex:1">Cerrar</button></div>');
+  '<div class="fila" style="margin-bottom:10px"><button id="mBo" style="flex:1;color:var(--neg)">Borrar este plano</button></div><div class="fila"><button id="mX" style="flex:1">Cerrar</button></div>');
   $('fFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const M=2000, k=Math.min(1,M/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
       snap(); const s=Math.min(1,1600/c.width); P.fondo={src:c.toDataURL('image/jpeg',.82),w:Math.round(c.width*s*(1600/Math.max(c.width*s,1))),h:0}; P.fondo.w=1600; P.fondo.h=Math.round(c.height*1600/c.width); P.w=1600; P.h=Math.max(P.h,P.fondo.h); guarda(); cierra(); pinta(); ajustar(); }; im.src=r.result; }; r.readAsDataURL(f); };
   if($('fOp')) $('fOp').oninput=e=>{ P.fop=+e.target.value; pinta(); }, $('fOp').onchange=()=>guarda();
   $('pW').onchange=$('pH').onchange=()=>{ snap(); P.w=Math.max(400,+$('pW').value||1600); P.h=Math.max(300,+$('pH').value||1100); guarda(); pinta(); ajustar(); };
   $('hoja').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.id==='mCp'){ const o=JSON.parse(JSON.stringify(P)); o.id=uid(); o.nombre+=' (copia)'; PL.push(o); P=o; HIST=[]; REDO=[]; guarda(); cierra(); pinta(); ajustar(); return; }
+    if(b.id==='mCp'){ return; const o=JSON.parse(JSON.stringify(P)); o.id=uid(); o.nombre+=' (copia)'; PL.push(o); P=o; HIST=[]; REDO=[]; guarda(); cierra(); pinta(); ajustar(); return; }
     if(b.id==='mBo'){ if(PL.length<2){ b.textContent='Es el único plano'; return; } if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro? Toca otra vez'; return; } tumba(P.id); PL=PL.filter(x=>x.id!==P.id); P=PL[0]; HIST=[]; REDO=[]; guarda(); cierra(); pinta(); ajustar(); return; }
     if(b.id==='mX') cierra(); if(b.id==='fQuitar'){ snap(); P.fondo=null; guarda(); cierra(); pinta(); }
     if(b.id==='xSvg') descarga(new Blob([svgTexto()],{type:'image/svg+xml'}),(P.nombre||'plano')+'.svg');
@@ -1492,7 +1492,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V4.28', ROOT='../';
+  var BUILD='V4.29', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

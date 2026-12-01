@@ -747,7 +747,7 @@ function cuadroSVG(){
   const ln=(pts,col,w,ex)=>'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+(w||3)+'" stroke-linejoin="round" '+(ex||'')+'/>';
   const pe=pts=>ln(pts,'#22a34a',4)+ln(pts,'#f2c200',4,'stroke-dasharray="7 7"');
   const tx=(m,k)=>m.x+PW*(k+.5);
-  const RH=500; let g='', Wmax=0;
+  const RH=500; let g='', Wmax=0; const YF=420+(grupos.length-1)*RH+40;
   grupos.forEach((gr,k)=>{ const o=k*RH, yT=120+o, yB=250+o, yPL=70+o, yPN=84+o, yOut=330+o, yPE=420+o, yCL=yB+22, yCN=yB+36;
     const M=[]; let x=40; const add=m=>{ m.x=x; M.push(m); x+=MW+G; return m; };
     const iga=k===0?add({t:'IGA',a:'40A',s:'General'}):null, pcs=k===0?add({t:'Sobretens.',a:'PCS',s:'Protección'}):null;
@@ -757,19 +757,18 @@ function cuadroSVG(){
     if(iga){ g+='<text x="'+(iga.x)+'" y="'+(yPL-10)+'" font-size="11" fill="#555">Desde contador</text>'+ln([[tx(iga,0),yPL],[tx(iga,0),yT]],LC)+ln([[tx(iga,1),yPL],[tx(iga,1),yT]],NC);
       const xe=tx(id,1); g+=ln([[tx(iga,0),yB],[tx(iga,0),yCL],[tx(id,0),yCL]],LC)+ln([[tx(iga,1),yB],[tx(iga,1),yCN],[xe,yCN]],NC);
       if(grupos.length>1){ g+=ln([[tx(iga,0),yCL],[26,yCL],[26,yCL+RH]],LC)+ln([[tx(iga,1),yCN],[32,yCN],[32,yCN+RH]],NC); }
-      g+='<text x="'+(tx(iga,0))+'" y="'+(yCN+16)+'" font-size="10" fill="#555">Del IGA a la entrada (abajo) del diferencial</text>'+pe([[pcs.x+MW/2,yB],[pcs.x+MW/2,yPE]]); }
+      g+='<text x="'+(tx(iga,0))+'" y="'+(yCN+16)+'" font-size="10" fill="#555">Del IGA a la entrada (abajo) del diferencial</text>'+pe([[pcs.x+MW/2,yB],[pcs.x+MW/2,YF]]); }
     else { g+=ln([[26,yCL],[tx(id,0),yCL]],LC)+ln([[32,yCN],[tx(id,1),yCN]],NC)+'<text x="40" y="'+(yCN+16)+'" font-size="10" fill="#555">Viene del IGA (fila 1)</text>'; }
     [pcs,id].filter(Boolean).forEach(m=>{ g+=ln([[tx(m,0),yCL],[tx(m,0),yB]],LC)+ln([[tx(m,1),yCN],[tx(m,1),yB]],NC)+'<circle cx="'+tx(m,0)+'" cy="'+yCL+'" r="4" fill="'+LC+'"/><circle cx="'+tx(m,1)+'" cy="'+yCN+'" r="4" fill="'+NC+'"/>'; });
     const z=ts[ts.length-1]; if(z){ const x1=tx(id,0)-8, x2=tx(z,1)+8; g+='<rect x="'+x1+'" y="'+(yPL-4)+'" width="'+(x2-x1)+'" height="8" rx="3" fill="'+LC+'"/><rect x="'+x1+'" y="'+(yPN-4)+'" width="'+(x2-x1)+'" height="8" rx="3" fill="'+NC+'"/><text x="'+x1+'" y="'+(yPL-10)+'" font-size="11" font-weight="700" fill="#333">Peine '+id.t+' (fase / neutro)</text>'; [id,...ts].forEach(m=>{ g+=ln([[tx(m,0),yPL],[tx(m,0),yT]],LC,4)+ln([[tx(m,1),yPN],[tx(m,1),yT]],NC,4); }); }
-    ts.forEach(m=>{ const c=m.c; g+='<g class="qc" data-c="'+c.id+'">'+ln([[tx(m,0),yB],[tx(m,0),yOut+40]],LC)+ln([[tx(m,1),yB],[tx(m,1),yOut+40]],NC)+pe([[m.x+MW+6,yPE],[m.x+MW+6,yOut+40]])+'<rect x="'+(m.x-4)+'" y="'+yOut+'" width="'+(MW+16)+'" height="20" rx="6" fill="'+c.col+'"/><text x="'+(m.x+MW/2+4)+'" y="'+(yOut+14)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+c.nom+' · '+sec(c)+'</text><text x="'+(m.x+MW/2)+'" y="'+(yPE+28)+'" text-anchor="middle" font-size="10" fill="#333">'+(c.desc||'').replace(/</g,'&lt;').slice(0,16)+'</text><text x="'+(m.x+MW/2)+'" y="'+(yPE+42)+'" text-anchor="middle" font-size="10" fill="#333">'+(c.desc||'').replace(/</g,'&lt;').slice(16,32)+'</text></g>'; });
-    const bx0=(pcs||id).x; g+='<rect x="'+bx0+'" y="'+(yPE-6)+'" width="'+(W-bx0-20)+'" height="12" rx="4" fill="#c9a227"/><text x="'+bx0+'" y="'+(yPE+24)+'" font-size="10" font-weight="700" fill="#333">Borne de tierra</text>';
-    if(k===0) g+=pe([[20,yPE+RH*(grupos.length-1)+60],[20,yPE],[bx0,yPE]])+'<text x="26" y="'+(yPE+RH*(grupos.length-1)+56)+'" font-size="10" fill="#333">Tierra de la casa</text>'; else g+=pe([[20,yPE],[bx0,yPE]]);
+    ts.forEach(m=>{ const c=m.c; g+='<g class="qc" data-c="'+c.id+'">'+ln([[tx(m,0),yB],[tx(m,0),yOut+40]],LC)+ln([[tx(m,1),yB],[tx(m,1),yOut+40]],NC)+pe([[m.x+MW+6,YF],[m.x+MW+6,yOut+40]])+'<rect x="'+(m.x-4)+'" y="'+yOut+'" width="'+(MW+16)+'" height="20" rx="6" fill="'+c.col+'"/><text x="'+(m.x+MW/2+4)+'" y="'+(yOut+14)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+c.nom+' · '+sec(c)+'</text><text x="'+(m.x+MW/2)+'" y="'+(yPE+28)+'" text-anchor="middle" font-size="10" fill="#333">'+(c.desc||'').replace(/</g,'&lt;').slice(0,16)+'</text><text x="'+(m.x+MW/2)+'" y="'+(yPE+42)+'" text-anchor="middle" font-size="10" fill="#333">'+(c.desc||'').replace(/</g,'&lt;').slice(16,32)+'</text></g>'; });
+    if(k===grupos.length-1){ const bx0=40; g+='<rect x="'+bx0+'" y="'+(YF-6)+'" width="'+(Wmax-bx0-20)+'" height="12" rx="4" fill="#c9a227"/><text x="'+bx0+'" y="'+(YF+24)+'" font-size="10" font-weight="700" fill="#333">Borne de tierra (una para todo el cuadro)</text>'+pe([[20,YF+50],[20,YF],[bx0,YF]])+'<text x="26" y="'+(YF+46)+'" font-size="10" fill="#333">Tierra de la casa</text>'; }
     M.forEach(m=>{ g+='<g'+(m.c?' class="qc" data-c="'+m.c.id+'"':'')+'><rect x="'+m.x+'" y="'+(yT-12)+'" width="'+MW+'" height="'+(yB-yT+24)+'" rx="6" fill="#f4f4f2" stroke="#999"/><rect x="'+m.x+'" y="'+(yT-12)+'" width="'+MW+'" height="6" fill="'+(m.c?m.c.col:/^ID/.test(m.t)?'#2a6':'#444')+'"/>'+
       [0,1].map(q=>'<circle cx="'+tx(m,q)+'" cy="'+yT+'" r="6" fill="#ddd" stroke="#666"/><circle cx="'+tx(m,q)+'" cy="'+yB+'" r="6" fill="#ddd" stroke="#666"/><text x="'+tx(m,q)+'" y="'+(yT+20)+'" text-anchor="middle" font-size="9" fill="#777">'+(q?'N':'L')+'</text>').join('')+
       '<text x="'+(m.x+MW/2)+'" y="'+(yT+42)+'" text-anchor="middle" font-size="'+(m.t.length>6?10:12)+'" font-weight="800" fill="#111">'+m.t+'</text><rect x="'+(m.x+MW/2-7)+'" y="'+(yT+52)+'" width="14" height="26" rx="3" fill="#222"/>'+
       '<text x="'+(m.x+MW/2)+'" y="'+(yT+96)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#111">'+m.a+'</text><text x="'+(m.x+MW/2)+'" y="'+(yT+110)+'" text-anchor="middle" font-size="9" fill="#555">'+m.s+'</text></g>'; });
   });
-  const W=Wmax, H=RH*grupos.length+40;
+  const W=Wmax, H=YF+70;
   return '<h3>Cuadro</h3><p style="font-size:13px;opacity:.75;margin:4px 0 8px">Toca un circuito para resaltar su cableado. Marrón = fase · Azul = neutro · Verde-amarillo = tierra.</p><div id="qWrap" style="overflow:auto;background:#fff;border-radius:12px;touch-action:pan-x pan-y"><svg id="qSvg" viewBox="0 0 '+W+' '+H+'" style="display:block;width:100%;height:auto">'+g+'</svg></div>'+
    '<p style="font-size:13px;opacity:.8">La salida del IGA entra por abajo en la protección de sobretensiones y en cada diferencial. El peine va enchufado arriba, directamente en el diferencial y en sus térmicos (máx. 5). Cuadro de 2 filas de 12 módulos: arriba IGA, sobretensiones, ID1 y sus térmicos; abajo ID2 y los suyos. Cada térmico saca fase y neutro de su circuito; la tierra de cada circuito va directa al borne.</p>';
 }
@@ -1689,7 +1688,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V5.05', ROOT='../';
+  var BUILD='V5.06', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

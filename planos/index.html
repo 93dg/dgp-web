@@ -1120,7 +1120,7 @@ function escaleras1(){ let f=false; try{ f=migGet('dgp-planos-escl1'); }catch(e)
       Q.muros.push({id:'es3',tipo:'escalera',x1:841,y1:899,x2:1115,y2:1160,lab:'Escalera ↓ planta baja'},{id:'hu1',tipo:'hueco',x1:405,y1:25,x2:1115,y2:458}); n++; } });
   try{ migSet('dgp-planos-escl1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function cxsLinks(e){ const mis=P.cab.filter(c=>!c.ret&&(c.a===e.id||c.b===e.id)), o=c=>P.els.find(x=>x.id===(c.a===e.id?c.b:c.a));
-  const f=mis.find(c=>{ const x=o(c); return x&&(x.t==='caja'||x.t==='cuadro'); }); const ids=new Set(P.cab.filter(c=>c.ret&&!c.via&&(e.t==='luz'?c.rl===e.id:c.ri===e.id)).map(c=>e.t==='luz'?c.ri:c.rl).filter(Boolean)); if(e.t==='luz'&&e.ctl) ids.add(e.ctl); if((e.t==='int'||e.t==='ie')&&SELT!=null) [...ids].forEach(id=>{ const x=P.els.find(y=>y.id===id); if(x&&x.t==='luz'&&(x.ctlT||0)!==SELT) ids.delete(id); }); if(e.t==='int'||e.t==='ie') P.els.forEach(x=>{ if(x.t==='luz'&&x.ctl===e.id&&(SELT==null||(x.ctlT||0)===SELT)) ids.add(x.id); });
+  const f=mis.find(c=>{ const x=o(c); return x&&(x.t==='caja'||x.t==='cuadro'); }); const ids=new Set(P.cab.filter(c=>c.ret&&!c.via&&(e.t==='luz'?c.rl===e.id:c.ri===e.id)).map(c=>e.t==='luz'?c.ri:c.rl).filter(Boolean)); if(e.t==='luz'&&e.ctl) ids.add(e.ctl); if(['ench','tv','luz'].includes(e.t)) mis.forEach(c=>{ const x=o(c); if(x&&x.t===e.t) ids.add(x.id); }); if((e.t==='int'||e.t==='ie')&&SELT!=null) [...ids].forEach(id=>{ const x=P.els.find(y=>y.id===id); if(x&&x.t==='luz'&&(x.ctlT||0)!==SELT) ids.delete(id); }); if(e.t==='int'||e.t==='ie') P.els.forEach(x=>{ if(x.t==='luz'&&x.ctl===e.id&&(SELT==null||(x.ctlT||0)===SELT)) ids.add(x.id); });
   return {caja:f?o(f):null,circ:f?f.c:(e.t==='luz'||(e.t==='int'||e.t==='ie')?'c1':'c2'),pares:[...ids].map(id=>P.els.find(x=>x.id===id)).filter(Boolean)}; }
 function cxsToque(x){ const e=P.els.find(y=>y.id===CXE); if(!e||!x||x.id===e.id) return; if(CONMP){ if(x.t==='int'||x.t==='ie'){ CONMT=x.id; CONMK=null; pinta(); } return; } if((x.t==='int'||x.t==='ie')&&x.id!==e.conm){ guarda(); CXE=x.id; SELT=null; CXSNAP=JSON.stringify({cab:P.cab,els:P.els,leds:P.leds}); pinta(); return; } const L=cxsLinks(e);
   const add=(a,b,o)=>{ const A=P.els.find(y=>y.id===a), B=P.els.find(y=>y.id===b); P.cab.push(Object.assign({id:uid(),c:L.circ,a,b,fl:true,g:3,pts:[[A.x,A.y],[B.x,B.y]]},o||{})); };
@@ -1130,6 +1130,7 @@ function cxsToque(x){ const e=P.els.find(y=>y.id===CXE); if(!e||!x||x.id===e.id)
   else if((e.t==='luz'&&(x.t==='int'||x.t==='ie'))||((e.t==='int'||e.t==='ie')&&x.t==='luz')){ const I=(e.t==='int'||e.t==='ie')?e:x, Lz=e.t==='luz'?e:x, K=L.caja; snap();
     if(L.pares.includes(x)){ P.cab=P.cab.filter(c=>!(c.ret&&!c.via&&c.ri===I.id&&(c.rl===Lz.id||c.a===Lz.id||c.b===Lz.id))); if(Lz.ctl===I.id){ delete Lz.ctl; delete Lz.ctlT; } aviso('Quitado'); }
     else { if(!K){ HIST.pop(); aviso('Primero toca una caja'); return; } if(!fed(x.id)) add(K.id,x.id); add(I.id,K.id,{ret:true,paso:true,ri:I.id,rl:Lz.id}); add(K.id,Lz.id,{ret:true,paso:true,ri:I.id,rl:Lz.id}); Lz.ctl=I.id; if(SELT!=null) Lz.ctlT=SELT; else delete Lz.ctlT; aviso('Añadido, retorno por la caja'); } }
+  else if(x.t===e.t&&['ench','tv','luz'].includes(e.t)){ snap(); const ex=P.cab.filter(c=>!c.ret&&((c.a===e.id&&c.b===x.id)||(c.a===x.id&&c.b===e.id))); if(ex.length){ P.cab=P.cab.filter(c=>!ex.includes(c)); aviso('Desconectado'); } else { add(e.id,x.id); aviso('Conectado'); } }
   else return; guarda(); pinta(); }
 function conexiones(e){ if(!e) return; const NUM={}; ['caja','int','luz','ench','tv'].forEach(t=>P.els.filter(x=>x.t===t).forEach((x,i)=>NUM[x.id]=i+1)); const nm=x=>x.lab?x.lab:({luz:'Bombilla',int:'Interruptor',ench:'Enchufe',tv:'TV/Red',caja:'Caja',cuadro:'Cuadro'}[x.t]||x.t)+(NUM[x.id]?' '+NUM[x.id]:''), d=x=>Math.round(Math.hypot(x.x-e.x,x.y-e.y)/(P.esc==='cm'?100:110)*10)/10;
   const mis=P.cab.filter(c=>c.a===e.id||c.b===e.id), otro=c=>P.els.find(x=>x.id===(c.a===e.id?c.b:c.a));
@@ -1607,7 +1608,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V4.51', ROOT='../';
+  var BUILD='V4.52', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -1114,9 +1114,9 @@ function escaleras1(){ let f=false; try{ f=migGet('dgp-planos-escl1'); }catch(e)
       Q.muros.push({id:'es3',tipo:'escalera',x1:841,y1:899,x2:1115,y2:1160,lab:'Escalera ‚Üì planta baja'},{id:'hu1',tipo:'hueco',x1:405,y1:25,x2:1115,y2:458}); n++; } });
   try{ migSet('dgp-planos-escl1'); }catch(e){} if(n){ guarda(); pinta(); } }
 function cxsLinks(e){ const mis=P.cab.filter(c=>!c.ret&&(c.a===e.id||c.b===e.id)), o=c=>P.els.find(x=>x.id===(c.a===e.id?c.b:c.a));
-  const f=mis.find(c=>{ const x=o(c); return x&&(x.t==='caja'||x.t==='cuadro'); }); const ids=new Set(P.cab.filter(c=>c.ret&&!c.via&&(e.t==='luz'?c.rl===e.id:c.ri===e.id)).map(c=>e.t==='luz'?c.ri:c.rl).filter(Boolean)); if(e.t==='luz'&&e.ctl) ids.add(e.ctl); if(e.t==='int'||e.t==='ie') P.els.forEach(x=>{ if(x.t==='luz'&&x.ctl===e.id&&(SELT==null||(x.ctlT||0)===SELT)) ids.add(x.id); });
+  const f=mis.find(c=>{ const x=o(c); return x&&(x.t==='caja'||x.t==='cuadro'); }); const ids=new Set(P.cab.filter(c=>c.ret&&!c.via&&(e.t==='luz'?c.rl===e.id:c.ri===e.id)).map(c=>e.t==='luz'?c.ri:c.rl).filter(Boolean)); if(e.t==='luz'&&e.ctl) ids.add(e.ctl); if((e.t==='int'||e.t==='ie')&&SELT!=null) [...ids].forEach(id=>{ const x=P.els.find(y=>y.id===id); if(x&&x.t==='luz'&&(x.ctlT||0)!==SELT) ids.delete(id); }); if(e.t==='int'||e.t==='ie') P.els.forEach(x=>{ if(x.t==='luz'&&x.ctl===e.id&&(SELT==null||(x.ctlT||0)===SELT)) ids.add(x.id); });
   return {caja:f?o(f):null,circ:f?f.c:(e.t==='luz'||(e.t==='int'||e.t==='ie')?'c1':'c2'),pares:[...ids].map(id=>P.els.find(x=>x.id===id)).filter(Boolean)}; }
-function cxsToque(x){ const e=P.els.find(y=>y.id===CXE); if(!e||!x||x.id===e.id) return; const L=cxsLinks(e);
+function cxsToque(x){ const e=P.els.find(y=>y.id===CXE); if(!e||!x||x.id===e.id) return; if((x.t==='int'||x.t==='ie')&&x.id!==e.conm){ guarda(); CXE=x.id; SELT=null; CXSNAP=JSON.stringify({cab:P.cab,els:P.els,leds:P.leds}); pinta(); return; } const L=cxsLinks(e);
   const add=(a,b,o)=>{ const A=P.els.find(y=>y.id===a), B=P.els.find(y=>y.id===b); P.cab.push(Object.assign({id:uid(),c:L.circ,a,b,fl:true,g:3,pts:[[A.x,A.y],[B.x,B.y]]},o||{})); };
   const fed=id=>P.cab.some(c=>!c.ret&&(c.a===id||c.b===id));
   if(x.t==='caja'||x.t==='cuadro'){ if(L.caja&&L.caja.id===x.id) return; snap(); P.cab=P.cab.filter(c=>!(!c.ret&&L.caja&&((c.a===e.id&&c.b===L.caja.id)||(c.b===e.id&&c.a===L.caja.id)))); add(x.id,e.id);
@@ -1600,7 +1600,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.48', ROOT='../';
+  var BUILD='V4.49', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

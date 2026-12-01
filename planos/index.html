@@ -830,7 +830,8 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
   const geo=new T.BoxGeometry(1,1,1), mat=new T.MeshLambertMaterial({color:0xf6f4f0}), ms=new T.InstancedMesh(geo,mat,Math.max(1,cajas.length)); sc.add(ms);
   const tapa=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xd9d4cc}),Math.max(1,cajas.length)); sc.add(tapa);
   const M=new T.Matrix4(), Q=new T.Quaternion(), S=new T.Vector3(), Pp=new T.Vector3();
-  function muros(){ const d=new T.Vector3(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize();
+  const PLD=[];
+  function muros(){ const d=new T.Vector3(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize(); PLD.forEach(([mesh,o])=>{ const s=(o.cx-ctl.target.x)*d.x+(o.cz-ctl.target.z)*d.z; const h=corte&&s>60?CORTE:ALT; mesh.scale.y=h; mesh.position.y=h/2; });
     cajas.forEach((c,i)=>{ const mx=c[0]+c[2]/2, mz=c[1]+c[3]/2, s=(mx-ctl.target.x)*d.x+(mz-ctl.target.z)*d.z; const h=corte&&s>60?CORTE:ALT;
       Pp.set(mx,h/2,mz); S.set(c[2],h,c[3]); M.compose(Pp,Q,S); ms.setMatrixAt(i,M); Pp.set(mx,h+0.6,mz); S.set(c[2],1.2,c[3]); M.compose(Pp,Q,S); tapa.setMatrixAt(i,M); });
     ms.instanceMatrix.needsUpdate=true; tapa.instanceMatrix.needsUpdate=true; }
@@ -841,7 +842,7 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
 
 
   extra.forEach(o=>{ const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({color:o.t==='viga'?0xc49a63:o.t==='pladur'?0xf3f1ec:o.t==='baranda'?0xcfe7ef:0xf6f4f0,transparent:o.t==='baranda',opacity:o.t==='baranda'?0.35:1}));
-    if(o.t==='viga'){ mesh.scale.set(o.L+o.g,30,o.g); mesh.position.set(o.cx,ALT-15,o.cz); } else if(o.t==='corredera'){ mesh.scale.set(o.L+12,ALT,12); mesh.position.set(o.cx,ALT/2,o.cz); mesh.material.color.set(0xe8e4dc); } else if(o.t==='baranda'){ mesh.scale.set(o.L,100,4); mesh.position.set(o.cx,50,o.cz); mesh.material.transparent=true; mesh.material.opacity=0.35; { const tp=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xc49a63})); tp.scale.set(o.L,5,6); tp.position.set(o.cx,102,o.cz); tp.rotation.y=-o.ang; sc.add(tp); } } else { mesh.scale.set(o.L+o.g,ALT,o.g); mesh.position.set(o.cx,ALT/2,o.cz); }
+    if(o.t==='viga'){ mesh.scale.set(o.L+o.g,30,o.g); mesh.position.set(o.cx,ALT-15,o.cz); } else if(o.t==='corredera'){ mesh.scale.set(o.L+12,ALT,12); mesh.position.set(o.cx,ALT/2,o.cz); mesh.material.color.set(0xe8e4dc); } else if(o.t==='baranda'){ mesh.scale.set(o.L,100,4); mesh.position.set(o.cx,50,o.cz); mesh.material.transparent=true; mesh.material.opacity=0.35; { const tp=new T.Mesh(geo,new T.MeshLambertMaterial({color:0xc49a63})); tp.scale.set(o.L,5,6); tp.position.set(o.cx,102,o.cz); tp.rotation.y=-o.ang; sc.add(tp); } } else { mesh.scale.set(o.L+o.g,ALT,o.g); mesh.position.set(o.cx,ALT/2,o.cz); if(o.t==='pladur'||o.t==='corredera') PLD.push([mesh,o]); }
     mesh.rotation.y=-o.ang; sc.add(mesh); });
   { const fm2=new T.MeshLambertMaterial({color:0xb87333}), lm=new T.MeshBasicMaterial({color:0xffe27a}), jm=new T.MeshLambertMaterial({color:0x64748b}), up=new T.Vector3(0,1,0), cyl=new T.CylinderGeometry(1,1,1,6);
     const sg=(p,q,m,r)=>{ const v=new T.Vector3().subVectors(q,p), L=v.length(); if(L<0.5) return; const o=new T.Mesh(cyl,m); o.scale.set(r,L,r); o.position.copy(p).addScaledVector(v,0.5); o.quaternion.setFromUnitVectors(up,v.normalize()); sc.add(o); };
@@ -1678,7 +1679,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.96', ROOT='../';
+  var BUILD='V4.97', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

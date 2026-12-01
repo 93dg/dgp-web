@@ -918,15 +918,16 @@ function monta3D(){ const T=THREE, box=$('v3dC'); if(V3){ V3.stop(); box.innerHT
       if(ia>=0&&ib>ia){ const a=pts[ia], b=pts[ib], dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz)||1, key=(A?A.id:'')+'>'+Math.round(Math.atan2(dz,dx)*16/Math.PI);
         const k=(LAN[key]=(LAN[key]||0)+1)-1, o=(k%2?1:-1)*Math.ceil(k/2)*3.5, nx=-dz/L*o, nz=dx/L*o;
         if(o) for(let i=0;i<pts.length;i++){ pts[i]=pts[i].clone(); pts[i].x+=nx; pts[i].z+=nz; } } }
+    let CAPA=0; { const usa=new Set(); for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1]; if(!(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1)) continue; PUESTOS.forEach(([a,b,ly])=>{ const near=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])<6; if(near(a,[p.x,p.z])||near(a,[q.x,q.z])||near(b,[p.x,p.z])||near(b,[q.x,q.z])) return; if(cruzaSeg([p.x,p.z],[q.x,q.z],a,b)) usa.add(ly||0); }); } while(usa.has(CAPA)) CAPA++; CAPA=Math.min(CAPA,7); }
     const out=[pts[0]]; for(let i=0;i<pts.length-1;i++){ const p=pts[i], q=pts[i+1];
       if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1){ const L=Math.hypot(q.x-p.x,q.z-p.z)||1, xs=[];
-        PUESTOS.forEach(([a,b])=>{ const near=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])<6; if(near(a,[p.x,p.z])||near(a,[q.x,q.z])||near(b,[p.x,p.z])||near(b,[q.x,q.z])) return; if(!cruzaSeg([p.x,p.z],[q.x,q.z],a,b)) return; const dx=q.x-p.x, dz=q.z-p.z, ex=b[0]-a[0], ez=b[1]-a[1], den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((a[0]-p.x)*ez-(a[1]-p.z)*ex)/den; xs.push([t,6/L,HC-4]); });
+        /* cruces entre cables: por capas, sin bultos */
         VIG.forEach(v=>{ if(!cruzaSeg([p.x,p.z],[q.x,q.z],[v.x1,v.y1],[v.x2,v.y2])) return; const dx=q.x-p.x, dz=q.z-p.z, ex=v.x2-v.x1, ez=v.y2-v.y1, den=dx*ez-dz*ex; if(Math.abs(den)<1e-6) return; const t=((v.x1-p.x)*ez-(v.y1-p.z)*ex)/den, ang=Math.abs(Math.sin(Math.atan2(dz,dx)-Math.atan2(ez,ex)))||1; xs.push([t,((v.g||22)/2+4)/ang/L,ALT-32]); });
         xs.sort((a,b)=>a[0]-b[0]).forEach(([t,d,yb])=>{ const at=u=>new T.Vector3(p.x+(q.x-p.x)*u,0,p.z+(q.z-p.z)*u), a=at(Math.max(0,t-d)), b=at(Math.min(1,t+d));
           out.push(new T.Vector3(a.x,HC,a.z),new T.Vector3(a.x,yb,a.z),new T.Vector3(b.x,yb,b.z),new T.Vector3(b.x,HC,b.z)); }); }
       out.push(q); }
-    for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z]]); }
-    { const dyL=0; const P2=[]; out.forEach(v=>{ const w=v.clone(); if(Math.abs(w.y-HC)<1) w.y-=dyL; if(!P2.length||P2[P2.length-1].distanceTo(w)>0.8) P2.push(w); });
+    for(let i=0;i<pts.length-1;i++){ const p=pts[i],q=pts[i+1]; if(Math.abs(p.y-HC)<1&&Math.abs(q.y-HC)<1) PUESTOS.push([[p.x,p.z],[q.x,q.z],CAPA]); }
+    { const dyL=CAPA*Math.max(2.2,r*2.4); const P2=[]; out.forEach(v=>{ const w=v.clone(); if(Math.abs(w.y-HC)<1) w.y-=dyL; if(!P2.length||P2[P2.length-1].distanceTo(w)>0.8) P2.push(w); });
       if(P2.length<3){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } else { try{ const cv=new T.CurvePath(); let cur=P2[0].clone(); for(let i=1;i<P2.length-1;i++){ const A=P2[i-1], B=P2[i], C=P2[i+1]; const rr=Math.min(5,A.distanceTo(B)/2,B.distanceTo(C)/2); const p1=B.clone().addScaledVector(new T.Vector3().subVectors(A,B).normalize(),rr), p2=B.clone().addScaledVector(new T.Vector3().subVectors(C,B).normalize(),rr); if(cur.distanceTo(p1)>0.01) cv.add(new T.LineCurve3(cur,p1)); cv.add(new T.QuadraticBezierCurve3(p1,B.clone(),p2)); cur=p2; } cv.add(new T.LineCurve3(cur,P2[P2.length-1].clone())); const g=new T.TubeGeometry(cv,Math.min(600,P2.length*16),r,6,false); sc.add(new T.Mesh(g,matC[col]||(matC[col]=new T.MeshLambertMaterial({color:col})))); }catch(er){ for(let i=0;i<P2.length-1;i++) seg(P2[i],P2[i+1],col,r); } } } });
   MUR.push(muros); };
   try{ PISOS.forEach(([q,dy,top])=>build(q,dy,top)); } finally { P=P_ORIG; }
@@ -1672,7 +1673,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V4.92', ROOT='../';
+  var BUILD='V4.93', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

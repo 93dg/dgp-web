@@ -1213,7 +1213,7 @@ function vistaCaja(K){ const E=id=>P.els.find(z=>z.id===id); const nm=x=>x?(x.la
   const cx0=M+W/2, cy0=M+H/2, grupos=[];
   Object.entries(porC).forEach(([cc,T])=>{ const FF=fich.filter(f=>f.cc===cc); if(!FF.length) return; let ax=T.reduce((a,t)=>a+t.in[0],0)/T.length, ay=T.reduce((a,t)=>a+t.in[1],0)/T.length; ax=ax+(cx0-ax)*0.45; ay=ay+(cy0-ay)*0.45; const w=Math.max(...FF.map(f=>Math.max(f.n,2)*28+12+(f.lab.length+6)*10+20)), h=FF.length*44+22; grupos.push({cc,FF,x:ax-w/2,y:ay-h/2,w,h,ci:P.circ.find(x=>x.id===cc)||{}}); });
   for(let it=0;it<60;it++) grupos.forEach(a=>grupos.forEach(b=>{ if(a===b) return; const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)+8, oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)+8; if(ox>0&&oy>0){ if(ox<oy){ const d=ox/2*(a.x<b.x?-1:1); a.x+=d; b.x-=d; } else { const d=oy/2*(a.y<b.y?-1:1); a.y+=d; b.y-=d; } } }));
-  let fsv=''; grupos.forEach(G=>{ G.x=Math.max(M+40,Math.min(M+W-40-G.w,G.x)); G.y=Math.max(M+40,Math.min(M+H-40-G.h,G.y)); fsv+='<rect x="'+G.x+'" y="'+G.y+'" width="'+G.w+'" height="'+G.h+'" rx="8" fill="#fff" stroke="'+(G.ci.col||'#888')+'" stroke-width="3"/><text x="'+(G.x+6)+'" y="'+(G.y+15)+'" font-size="15" font-weight="800" fill="'+(G.ci.col||'#333')+'">'+esc(G.ci.nom||G.cc)+'</text>';
+  let fsv=''; { const tot=grupos.reduce((a,G)=>a+G.h+18,0); let yy=M+Math.max(40,(H-tot)/2); grupos.forEach(G=>{ G.x=M+(W-G.w)/2; G.y=yy; yy+=G.h+18; }); } grupos.forEach(G=>{ fsv+='<rect x="'+G.x+'" y="'+G.y+'" width="'+G.w+'" height="'+G.h+'" rx="8" fill="#fff" stroke="'+(G.ci.col||'#888')+'" stroke-width="3"/><text x="'+(G.x+6)+'" y="'+(G.y+15)+'" font-size="15" font-weight="800" fill="'+(G.ci.col||'#333')+'">'+esc(G.ci.nom||G.cc)+'</text>';
     G.FF.forEach((f,i)=>{ const y=G.y+24+i*44, w=Math.max(f.n,2)*28+12; f.x=G.x+5; f.y=y; f.w=w; f._used=0; f.hs=[]; f.ph='@@H'+f.cc+f.k+i+G.cc+'@@'; fsv+='<rect x="'+f.x+'" y="'+y+'" width="'+w+'" height="34" rx="5" fill="#f3f4f6" stroke="#9ca3af"/>'+f.ph+'<rect x="'+(f.x+w+2)+'" y="'+(y+8)+'" width="'+((f.lab.length+6)*10+6)+'" height="18" rx="3" fill="#fff" opacity=".92"/><text x="'+(f.x+w+5)+'" y="'+(y+22)+'" font-size="17" font-weight="700" fill="#111">'+esc(f.lab)+'</text>'; }); });
   // cables: del corrugado a su palanca, con codo
   tubos.forEach(t=>{ if(PASO.has(t.c.c)) return; const [x,y]=t.e; t.cond.forEach((k,j)=>{ let F=null; const FF=fich.filter(f=>f.cc===t.c.c); if(k==='R'){ let rk=-1; if(t.o.t!=='luz'){ rk=t.cond.slice(0,j).filter(x=>x==='R').length; } F=FF.find(f=>f.k==='R'&&(t.o.t==='luz'?(f.sw===t.o.ctl&&f.tk===(t.o.ctlT||0)):(f.sw===t.o.id&&f.tk===rk))); } else if(k!=='V') F=FF.find(f=>f.k===k); const col=k==='T'?'#16a34a':COL[k]; const off=(j-(t.cond.length-1)/2)*5; const vert=t.ld==='arriba'||t.ld==='abajo'; const sx=vert?x+off:x, sy=vert?y:y+off;
@@ -1781,7 +1781,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V5.31', ROOT='../';
+  var BUILD='V5.32', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

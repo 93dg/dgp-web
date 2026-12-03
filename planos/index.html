@@ -733,7 +733,7 @@ document.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(document.activ
   if(e.key==="Enter"&&DIB&&DIB.pts) terminaCable(); if(e.key==='Escape'){ DIB=null; SEL=null; pinta(); } if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); deshacer(); } });
 
 /* ---------- hojas ---------- */
-function hoja(html){ if(!/vista de frente/.test(html)) $('hoja').style.maxHeight=''; $('hoja').innerHTML=html; $('hoja').hidden=false; $('velo').hidden=false; }
+function hoja(html){ if(!/data-vc="1"/.test(html)) $('hoja').style.maxHeight=''; $('hoja').innerHTML=html; $('hoja').hidden=false; $('velo').hidden=false; }
 function cierra(){ $('hoja').hidden=true; $('velo').hidden=true; try{ PTR.clear(); PINCH=null; ARR=null; }catch(e){} }
 $('velo').onclick=cierra;
 function abreCirc(c){ const nuevo=!c; c=c||{id:null,nom:'C'+(P.circ.filter(x=>/^C\d/.test(x.nom)).length+1),desc:'',col:COLS.find(k=>!P.circ.some(x=>x.col===k))||COLS[0]};
@@ -1264,7 +1264,7 @@ function vistaCaja(K){ const E=id=>P.els.find(z=>z.id===id); const nm=x=>x?(x.la
   g+=wsv+fsv; const blq='';
   const ley='<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:6px 0"><span><b style="color:#fff;background:#111;padding:0 6px;border-radius:4px">━</b> Fase</span><span><b style="color:#2f6fdc">━</b> Neutro</span><span><b style="color:#16a34a">━</b><b style="color:#facc15">━</b> Tierra</span><span><b style="color:#8b5a2b">━</b> Retorno</span><span><b style="color:#9ca3af">━</b> Viajeros</span><span>Brida = color del circuito</span></div>';
   const tot=fich.reduce((a,f)=>a+1,0);
-  $('hoja').style.maxHeight='97vh'; hoja('<h3>'+esc(nm(K))+' · vista de frente</h3>'+ley+'<div style="overflow:auto;background:#1f2937;border-radius:12px"><div style="text-align:center;font-weight:800;padding:8px 6px 0">'+TIT+'</div><svg viewBox="0 0 '+VW+' '+VH+'" style="width:100%;display:block"><g transform="translate(0,'+EY+')">'+g+'</g></svg></div>'+''+blq+'<button id="vcX" style="width:100%;margin-top:10px;height:44px">Cerrar</button>');
+  $('hoja').style.maxHeight='97vh'; hoja('<h3 data-vc="1">'+esc(nm(K))+'</h3>'+ley+'<div style="overflow:auto;background:#1f2937;border-radius:12px"><div style="text-align:center;font-weight:800;padding:8px 6px 0">'+TIT+'</div><svg viewBox="0 0 '+VW+' '+VH+'" style="width:100%;display:block"><g transform="translate(0,'+EY+')">'+g+'</g></svg></div>'+''+blq+'<button id="vcX" style="width:100%;margin-top:10px;height:44px">Cerrar</button>');
   $('vcX').onclick=()=>{ cierra(); }; $('hoja').querySelectorAll('[data-tn]').forEach(n=>n.onclick=()=>{ const v=n.dataset.tn; let cc=null; $('hoja').querySelectorAll('.wt').forEach(w=>{ const on=w.dataset.wt===v&&w.style.display==='none'; w.style.display=on?'':'none'; if(on) cc=w.dataset.cc; }); $('hoja').querySelectorAll('[data-gc]').forEach(G=>G.style.opacity=(!cc||G.dataset.gc===cc)?'1':'.15'); $('hoja').querySelectorAll('[data-tn] circle:last-of-type').forEach(c=>c.setAttribute('fill','#111')); }); }
 function listaCab(e,cf){ const nm=x=>x?(x.lab||({luz:'Bombilla',int:'Interruptor',ie:'Interruptor',ench:'Enchufe',tv:'TV/Red',caja:'Caja',cuadro:'Cuadro',subida:'Subida'})[x.t]||x.t):'?'; const L=cxsLinks(e); const mis=P.cab.filter(c=>(c.a===e.id||c.b===e.id)&&(!cf||c.c===cf)); const ot=c=>P.els.find(x=>x.id===(c.a===e.id?c.b:c.a));
   const ent=c=>!c.ret&&L.caja&&ot(c)===L.caja; const fila=c=>{ const ci=P.circ.find(x=>x.id===c.c)||{}; return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #333"><i style="width:12px;height:12px;border-radius:50%;background:'+(ci.col||'#888')+'"></i><b style="min-width:34px">'+esc(ci.nom||c.c||'')+'</b><span style="flex:1">'+(ent(c)?'⟵ ':'⟶ ')+esc(nm(ot(c)))+(c.ret?' (retorno)':'')+'</span><span style="display:flex;gap:3px;flex-wrap:wrap;max-width:140px">'+P.circ.map(q=>'<button class="lcC" data-v="'+c.id+'" data-c="'+q.id+'" title="'+esc(q.desc||'')+'" style="min-width:0;height:26px;padding:0 5px;font-size:11px;font-weight:800;border-color:'+(q.col||'#888')+';color:'+(q.id===c.c?'#000':q.col)+';background:'+(q.id===c.c?q.col:'transparent')+'">'+esc(q.nom||q.id)+'</button>').join('')+'</span><button data-v="'+c.id+'" class="lcV" style="min-width:44px;height:40px">'+'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></button><button data-v="'+c.id+'" class="lcB" style="min-width:44px;height:40px;color:#ef4444"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>'; };
@@ -1859,7 +1859,7 @@ const SF=f=>()=>SOLO?null:Promise.resolve().then(f).catch(e=>{ try{ console.warn
 </script>
 <script>
 (function(){
-  var BUILD='V5.86', ROOT='../';
+  var BUILD='V5.87', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

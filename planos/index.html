@@ -1217,7 +1217,7 @@ function vistaCaja(K){ const E=id=>P.els.find(z=>z.id===id); const nm=x=>x?(x.la
   tubos.forEach(t=>{ t.io=['caja','cuadro','subida'].includes(t.o.t)?(padre[t.c.c]===t.o.id?'ENTRADA':'SALIDA'):''; });
   // fichas por circuito y conductor
   const fich=[]; const porC={}; tubos.forEach(t=>{ (porC[t.c.c]=porC[t.c.c]||[]).push(t); });
-  const PASO=new Set(Object.entries(porC).filter(([cc,T])=>T.length===2&&T.every(t=>['caja','cuadro','subida'].includes(t.o.t))).map(([cc])=>cc));
+  const PASO=new Set(Object.entries(porC).filter(([cc,T])=>T.length===2&&T[0].cond.slice().sort().join()===T[1].cond.slice().sort().join()).map(([cc])=>cc));
   tubos.forEach(t=>{ const ord={F:0,N:1,T:2,R:3,V:4}; t.cond.sort((a,b)=>ord[a]-ord[b]); });
   Object.entries(porC).forEach(([cc,T])=>{ if(PASO.has(cc)) return; const ci=P.circ.find(x=>x.id===cc)||{}; ['F','N','T'].forEach(k=>{ const n=T.reduce((a,t)=>a+t.cond.filter(x=>x===k).length,0); if(n>=2) fich.push({cc,ci,k,n,lab:{F:'Fase',N:'Neutro',T:'Tierra'}[k]}); });
     const sws=T.filter(t=>t.o.t==='int'||t.o.t==='ie'); sws.forEach(t=>{ const n=t.o.n||1; for(let k=0;k<n;k++){ const luces=T.filter(u=>u.o.t==='luz'&&u.o.ctl===t.o.id&&(u.o.ctlT||0)===k).length; if(luces&&!fich.some(q=>q.k==='R'&&q.sw===t.o.id&&q.tk===k)) fich.push({cc,ci,k:'R',n:1+luces,sw:t.o.id,tk:k,lab:'Retorno '+(n>1?'tecla '+(k+1)+' ':'')+'→ luz'}); } }); });
@@ -1708,7 +1708,7 @@ function nomCajas(){ let n=0; PL.forEach(Q=>{ const E=Q.els||[], H=(Q.habs||[]).
   const zona=k=>H.find(h=>enPoly(k.x,k.y,h.pts))||H.slice().sort((a,b)=>{ const ca=cen(a), cb=cen(b); return Math.hypot(ca[0]-k.x,ca[1]-k.y)-Math.hypot(cb[0]-k.x,cb[1]-k.y); })[0];
   const esPr=k=>k.reparto||k.id==='ogtbatt'||E.some(c=>c.t==='cuadro'&&Math.hypot(k.x-c.x,k.y-c.y)<60); E.filter(e=>e.t==='caja'&&esPr(e)&&(!e.lab||e.labAuto)).forEach(k=>{ if(k.lab!=='Caja principal'){ k.lab='Caja principal'; k.labAuto=1; n++; } }); const G={}; E.filter(e=>e.t==='caja'&&!esPr(e)&&(!e.lab||e.labAuto)).forEach(k=>{ const z=zona(k); if(!z) return; (G[z.nom]=G[z.nom]||[]).push(k); });
   const tot={}; E.filter(e=>e.t==='caja'&&!esPr(e)).forEach(k=>{ const z=zona(k); if(z) tot[z.nom]=(tot[z.nom]||0)+1; });
-  Object.entries(G).forEach(([nom,L])=>{ L.sort((a,b)=>Math.hypot(a.x-R.x,a.y-R.y)-Math.hypot(b.x-R.x,b.y-R.y)); L.forEach((k,i)=>{ const lab='Caja '+nom.trim()+(tot[nom]>1?' '+(i+1):''); if(k.lab!==lab){ k.lab=lab; k.labAuto=1; n++; } }); }); if(n) Q.act=Date.now(); }); if(n){ guarda(); pinta(); } }
+  Object.entries(G).forEach(([nom,L])=>{ L.sort((a,b)=>Math.hypot(a.x-R.x,a.y-R.y)-Math.hypot(b.x-R.x,b.y-R.y)); L.forEach((k,i)=>{ const nm0=nom.trim(); const lab='Caja '+nm0+(tot[nom]>1?(/\d$/.test(nm0)?' · ':' ')+(i+1):''); if(k.lab!==lab){ k.lab=lab; k.labAuto=1; n++; } }); }); if(n) Q.act=Date.now(); }); if(n){ guarda(); pinta(); } }
 function arbZona1(){ const Q=PL.find(x=>x.id==='pl-baja-v2'); if(!Q||Q.az2) return; Q.padreFijo=Object.assign({},Q.padreFijo||{},{g0003:'g0002'}); ['c1','c2'].forEach(cc=>arbolCirc(Q,cc,'ogtbatt')); Q.az2=1; Q.act=Date.now(); guarda(); pinta(); }
 function arbol1(){ const Q=PL.find(x=>x.id==='pl-baja-v2'); if(!Q||Q.ar2) return; recablea(Q); Q.cabBak2=JSON.parse(JSON.stringify(Q.cab)); ['c1','c2'].forEach(cc=>arbolCirc(Q,cc,'ogtbatt')); Q.ar2=1; guarda(); pinta(); }
 function c5ruta1(){ const Q=PL.find(x=>x.id==='pl-baja-v2'); if(!Q||Q.c5r1) return; const E=id=>Q.els.find(z=>z.id===id); const P0=E('ogtbatt'), B=E('g0006'), C=E('g0007'); if(P0&&B&&C){ const par=(c,x,y)=>(c.a===x&&c.b===y)||(c.a===y&&c.b===x); Q.cab=Q.cab.filter(c=>!(c.c==='c5'&&!c.ret&&(par(c,'ogtbatt','g0007')||par(c,'g0007','g0006')||par(c,'ogtbatt','g0006')))); const mk=(a,b)=>Q.cab.push({id:uid(),c:'c5',a:a.id,b:b.id,fl:true,g:3,pts:[[a.x,a.y],[b.x,b.y]]}); mk(P0,B); mk(B,C); } Q.c5r1=1; guarda(); pinta(); }
@@ -1859,7 +1859,7 @@ const SF=f=>()=>SOLO?null:Promise.resolve().then(f).catch(e=>{ try{ console.warn
 </script>
 <script>
 (function(){
-  var BUILD='V5.85', ROOT='../';
+  var BUILD='V5.86', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

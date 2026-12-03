@@ -384,7 +384,7 @@ function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO
 function revisa(){ const R=[], E=P.els.filter(e=>e.t!=='mueble'&&e.t!=='texto'), nom=e=>(e.lab?e.lab+' ':'')+({luz:'Bombilla',int:'Interruptor',ench:'Enchufe',vent:'Ventilador',split:'Split A/A',tv:'TV/Red',caja:'Caja',cuadro:'Cuadro',subida:'Subida'}[e.t]||e.t), cn=id=>(P.circ.find(c=>c.id===id)||{}).nom||'?';
   const cab=P.cab.filter(c=>c.a&&c.b), cuadros=E.filter(e=>e.t==='cuadro'||e.t==='subida');
   const vivo={}; P.circ.forEach(ci=>{ const s=new Set(cuadros.map(e=>e.id)), L=cab.filter(c=>c.c===ci.id&&!c.ret); let cambio=true; while(cambio){ cambio=false; L.forEach(c=>{ if(s.has(c.a)&&!s.has(c.b)){ s.add(c.b); cambio=true; } if(s.has(c.b)&&!s.has(c.a)){ s.add(c.a); cambio=true; } }); } vivo[ci.id]=s; });
-  { const zn=e=>(P.habs||[]).find(h=>h.pts&&enPoly(e.x,e.y,h.pts)); cab.filter(c=>!c.ret).forEach(c=>{ const a=E.find(x=>x.id===c.a), b=E.find(x=>x.id===c.b); if(!a||!b) return; if((a.suelo&&b.t!=='caja')||(b.suelo&&a.t!=='caja')) R.push({g:2,id:(a.suelo?a:b).id,t:nom(a.suelo?a:b)+': el de suelo solo va a su caja'}); if(['c3','c4','c6','c7','c8'].includes(c.c)) return; const k=a.t==='caja'?a:b.t==='caja'?b:null, o=k===a?b:a; if(!k||!['ench','int','ie','luz','tv'].includes(o.t)||o.kfija===k.id) return; const z1=zn(o), z2=zn(k); if(z1&&z2&&z1!==z2) R.push({g:2,id:o.id,t:nom(o)+': cuelga de la caja de otra habitación'}); }); }
+  { const zn=e=>(P.habs||[]).find(h=>h.pts&&enPoly(e.x,e.y,h.pts)); cab.filter(c=>!c.ret).forEach(c=>{ const a=E.find(x=>x.id===c.a), b=E.find(x=>x.id===c.b); if(!a||!b) return; if((a.suelo&&b.t!=='caja')||(b.suelo&&a.t!=='caja')) R.push({g:2,id:(a.suelo?a:b).id,t:nom(a.suelo?a:b)+': el de suelo solo va a su caja'}); if(['c3','c4','c6','c7','c8'].includes(c.c)) return; const k=a.t==='caja'?a:b.t==='caja'?b:null, o=k===a?b:a; if(!k||!['ench','int','ie','luz','tv'].includes(o.t)||o.kfija===k.id) return; const z1=zn(o), z2=zn(k); const vd=(p,q)=>/vestidor/i.test(p.nom||'')&&/dormitorio/i.test(q.nom||''); if(z1&&z2&&z1!==z2&&!vd(z1,z2)&&!vd(z2,z1)) R.push({g:2,id:o.id,t:nom(o)+': cuelga de la caja de otra habitación'}); }); }
   E.forEach(e=>{ if(e.t==='subida'&&!cab.some(c=>c.a===e.id||c.b===e.id)){ R.push({g:2,id:e.id,t:nom(e)+': desconectada'}); return; } if(e.t==='cuadro'||e.t==='subida') return; const mis=cab.filter(c=>c.a===e.id||c.b===e.id);
     if(!mis.length){ R.push({g:2,id:e.id,t:nom(e)+': sin conectar'}); return; }
     if(esCaja(e)) return;
@@ -1853,7 +1853,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V5.74', ROOT='../';
+  var BUILD='V5.75', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

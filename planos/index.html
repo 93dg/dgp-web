@@ -1757,9 +1757,9 @@ const MIGS_TODAS=["dgp-planos-acir1", "dgp-planos-acx1", "dgp-planos-ali1", "dgp
 function sembrarMigs(){ if(PL.some(q=>q.migs&&Object.keys(q.migs).length)) return; if(!PL.some(q=>(q.els||[]).length>20)) return; MIGS_TODAS.forEach(k=>{ PL.forEach(q=>{ q.migs=q.migs||{}; q.migs[k]=1; }); }); guarda(); }
 function tumba(id){ PL.forEach(q=>{ q.borrados=Array.from(new Set((q.borrados||[]).concat([id]))); }); }
 function purga(){ const B=new Set(['pl-baja','pl-alta','7wh5kem']); PL.forEach(q=>(q.borrados||[]).forEach(i=>B.add(i))); const keep=PL.filter(q=>!B.has(q.id)); if(!keep.some(q=>/baja/.test(q.id))||!keep.some(q=>/alta/.test(q.id))) return; if(keep.length!==PL.length){ PL.length=0; PL.push(...keep); PL.forEach(q=>{ q.borrados=Array.from(B); }); if(!PL.includes(P)) P=PL[0]; guarda(); pinta(); } }
-function guardaUI(){ try{ localStorage.setItem('dgp-planos-ui',JSON.stringify({LEDOTH,HABV,ELEC,MED,CABOFF,CORR,LEDOFF,LEDOR,MODO:['mueble','muro'].includes(MODO)?MODO:'mover',pid:P&&P.id,VER3})); }catch(e){} }
+function guardaUI(){ try{ localStorage.setItem('dgp-planos-ui',JSON.stringify({LEDOTH,HABV,ELEC,MED,CABOFF,CORR,LEDOFF,LEDOR,MODO:['mueble','muro'].includes(MODO)?MODO:MBASE,pid:P&&P.id,VER3})); }catch(e){} }
 function leeUI(){ try{ return JSON.parse(localStorage.getItem('dgp-planos-ui')||'null'); }catch(e){ return null; } }
-{ const U=leeUI(); if(U){ if(U.LEDOTH!=null) LEDOTH=U.LEDOTH; HABV=!!U.HABV; ELEC=!!U.ELEC; MED=!!U.MED; CABOFF=!!U.CABOFF; CORR=!!U.CORR; LEDOFF=U.LEDOFF!==false; LEDOR=U.LEDOR!==false; if(U.MODO) MODO=U.MODO; if(U.VER3) VER3=U.VER3; } }
+{ const U=leeUI(); if(U){ if(U.LEDOTH!=null) LEDOTH=U.LEDOTH; HABV=!!U.HABV; ELEC=!!U.ELEC; MED=!!U.MED; CABOFF=!!U.CABOFF; CORR=!!U.CORR; LEDOFF=U.LEDOFF!==false; LEDOR=U.LEDOR!==false; if(U.MODO&&['mueble','muro'].includes(U.MODO)) MODO=U.MODO; if(U.VER3) VER3=U.VER3; } }
 { const _p=pinta; pinta=function(){ const r=_p.apply(this,arguments); guardaUI(); return r; }; }
 function planoUI(){ const U=leeUI(); if(U&&U.pid){ const Q=PL.find(x=>x.id===U.pid); if(Q&&Q!==P){ P=Q; CIRC=P.circ[0]&&P.circ[0].id; pinta(); ajustar(); } } }
 
@@ -1781,7 +1781,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V5.34', ROOT='../';
+  var BUILD='V5.35', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -453,7 +453,7 @@ function pintaElec(cs){ const b=$('elecbar'); if(!b) return; b.hidden=!ELEC; if(
 function tamGet(){ try{ return JSON.parse(localStorage.getItem('dgp-planos-tam')||'{}'); }catch(e){ return {}; } }
 function tamSet(t,v){ const T2=tamGet(); T2[t]=v; try{ localStorage.setItem('dgp-planos-tam',JSON.stringify(T2)); }catch(e){} PL.forEach(Q=>{ Q.tam=Object.assign({},Q.tam||{},{[t]:v}); }); }
 function tamDe(t){ const T2=Object.assign({},P.tam||{},tamGet()); if(T2[t]) return T2[t]; const L=P.els.filter(e=>e.t===t&&e.sc); if(!L.length) return undefined; const v=L.map(e=>e.sc).sort((a,b)=>a-b); return v[v.length>>1]; }
-function pintaCircs(){ pintaPasos(); $('bDeshacer').disabled=!HIST.length; $('bRehacer').disabled=!REDO.length; const cs=P.circ.find(c=>c.id===FIL); const RV=revisa(), ne=RV.filter(r=>r.g===2).length; $('circs').innerHTML='<button class="chip" data-c="rev" style="'+(ne?'border-color:#ef4444;color:#ef4444':RV.length?'border-color:#f59e0b;color:#f59e0b':'border-color:#22c55e;color:#22c55e')+'">'+(RV.length?'⚠ '+RV.length:'✓ OK')+'</button><button class="chip'+(MODO==='mueble'?' on':'')+'" data-c="mob">Mobiliario</button><button class="chip'+(MODO==='muro'||EST?' on':'')+'" data-c="est">Estructura</button><button class="chip'+(MED?' on':'')+'" data-c="med">Medidas</button><button class="chip'+(HABV?' on':'')+'" data-c="hab">Zonas</button>'+'<button class="chip'+(ELEC?' on':'')+'" data-c="elec">Electricidad</button>'; pintaElec(cs); }
+function pintaCircs(){ pintaPasos(); $('bDeshacer').disabled=!HIST.length; $('bRehacer').disabled=!REDO.length; const cs=P.circ.find(c=>c.id===FIL); const RV=revisa(), ne=RV.filter(r=>r.g===2).length; $('circs').innerHTML=(RV.length?'<button class="chip" data-c="rev" style="'+(ne?'border-color:#ef4444;color:#ef4444':'border-color:#f59e0b;color:#f59e0b')+'">⚠ '+RV.length+'</button>':'')+'<button class="chip'+(MODO==='mueble'?' on':'')+'" data-c="mob">Mobiliario</button><button class="chip'+(MODO==='muro'||EST?' on':'')+'" data-c="est">Estructura</button><button class="chip'+(MED?' on':'')+'" data-c="med">Medidas</button><button class="chip'+(HABV?' on':'')+'" data-c="hab">Zonas</button>'+'<button class="chip'+(ELEC?' on':'')+'" data-c="elec">Electricidad</button>'; pintaElec(cs); }
 function pintaHerr(){  $('herr').innerHTML=HERR.map(x=>'<button data-h="'+x[0]+'" class="'+(MODO===x[0]||(x[0]==='conectar'&&MODO==='cxs')||(x[0]==='anadir'&&PONER.includes(MODO))||(x[0]==='corr'&&CORR)?'on':'')+'">'+IC[x[0]]+'<span>'+x[1]+'</span></button>').join('');
   const av=$('aviso'); let t='';
   if(REENG) t=REENG.el?'Elige el lado de entrada':'Toca dónde conectarlo (en verde)';
@@ -1821,7 +1821,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V5.53', ROOT='../';
+  var BUILD='V5.54', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

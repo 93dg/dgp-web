@@ -38,7 +38,7 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
 .accion button{white-space:nowrap}.accion .ib{width:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem}.accion .ib svg{width:22px;height:22px}
 .aviso{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(15,17,23,.92);border:1px solid var(--bd);border-radius:12px;padding:7px 12px;font-size:.85rem;color:var(--mut);pointer-events:none;white-space:nowrap}
 .hist{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:2}.hist button{width:44px;padding:0;font-size:1.25rem;background:rgba(23,26,34,.92)}.hist button:disabled{opacity:.35}.zoom button:disabled{opacity:.35}.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-.zoom button{width:40px;padding:0;background:rgba(23,26,34,.92)}
+.zoom button{width:52px;height:52px;padding:0;background:rgba(23,26,34,.95);color:#ffb81c;border:2px solid #ffb81c;border-radius:14px;display:flex;align-items:center;justify-content:center}.zoom button:disabled{color:#6b7280;border-color:#374151;opacity:1}.zoom button[hidden]{display:none}
 .velo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
 .hoja{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;background:var(--s1);border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;border:1px solid var(--bd)}
 .hoja h3{margin:0 0 10px}
@@ -64,7 +64,7 @@ input,select,textarea{background:var(--s2);border:1px solid var(--bd);border-rad
 <div class="lienzo" id="lienzo">
   <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs><g id="vista"></g></svg>
   <div class="aviso" id="aviso" hidden></div>
-  <div class="zoom"><button id="zMas" aria-label="Acercar">+</button><button id="zMenos" aria-label="Alejar">−</button><button id="zAjustar" aria-label="Ver entero">⤢</button><button id="bDeshacer" aria-label="Deshacer" style="margin-top:8px">↶</button><button id="bRehacer" aria-label="Rehacer">↷</button></div>
+  <div class="zoom"><button id="zMas" hidden></button><button id="zMenos" hidden></button><button id="zAjustar" hidden></button><button id="bDeshacer" aria-label="Deshacer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button id="bRehacer" aria-label="Rehacer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button></div>
   <div class="accion" id="accion" hidden></div>
 </div>
 <div class="herr" id="herr"></div>
@@ -1800,7 +1800,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci�
 </script>
 <script>
 (function(){
-  var BUILD='V5.43', ROOT='../';
+  var BUILD='V5.44', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

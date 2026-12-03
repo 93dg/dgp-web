@@ -325,7 +325,7 @@ function pinta(){ { const fs=P.fondo&&P.fondo.src||null; if(fs!==MURO_SRC){ MURO
   if(HABV&&ZDIB&&ZDIB.length) h+='<polyline pointer-events="none" points="'+ZDIB.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#a855f7" stroke-width="4"/>'+ZDIB.map((p,i)=>'<circle pointer-events="none" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i?7:12)+'" fill="#a855f7"/>').join('');
   let HLAB=''; if(HABV&&ZSEL){ const hb=(P.habs||[]).find(x=>x.id===ZSEL); if(hb){ hb.pts.forEach((p,i)=>{ const q=hb.pts[(i+1)%hb.pts.length]; HLAB+='<g data-k="hm" data-id="'+hb.id+'" data-i="'+i+'"><circle cx="'+(p[0]+q[0])/2+'" cy="'+(p[1]+q[1])/2+'" r="11" fill="#a855f7" fill-opacity=".85"/><path d="M'+((p[0]+q[0])/2-6)+' '+(p[1]+q[1])/2+'h12M'+(p[0]+q[0])/2+' '+((p[1]+q[1])/2-6)+'v12" stroke="#fff" stroke-width="3"/></g>'; }); hb.pts.forEach((p,i)=>{ HLAB+='<circle data-k="hv" data-id="'+hb.id+'" data-i="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="15" fill="#fff" stroke="#a855f7" stroke-width="5"/>'; }); } }
   if(HABV) (P.habs||[]).forEach((hb,ix)=>{ const col='hsl('+((ix*67)%360)+',70%,45%)', cx=hb.pts.reduce((a,p)=>a+p[0],0)/hb.pts.length, cy=hb.pts.reduce((a,p)=>a+p[1],0)/hb.pts.length; h+='<polygon pointer-events="none" points="'+hb.pts.map(p=>p.join(',')).join(' ')+'" fill="'+col+'" fill-opacity=".10" stroke="'+col+'" stroke-width="3" stroke-dasharray="10 6"/>'; HLAB+='<text data-k="hab" data-id="'+hb.id+'" x="'+cx+'" y="'+cy+'" text-anchor="middle" font-size="30" font-weight="800" fill="'+col+'" paint-order="stroke" stroke="#fff" stroke-width="6">'+esc(hb.nom)+'</text>'; });
-  h+=P.cab.filter(c=>(!CABOFF||CORR)&&(!FIL||c.c===FIL)&&!OCC.has(c.c)&&!(PASO>=1&&PASO<=3)).map(c=>{ const col=colDe(c.c), par=c.ret&&P.cab.some(k=>!k.ret&&((k.a===c.a&&k.b===c.b)||(k.a===c.b&&k.b===c.a))), d=ptsVis(c).map(p=>(par&&!CORR?(p[0]+6)+','+(p[1]+6):p[0]+','+p[1])).join(' '); const s=SEL&&(SEL.id===c.id||(SEL.k==='e'&&(c.a===SEL.id||c.b===SEL.id)));
+  h+=P.cab.filter(c=>(!CABOFF||CORR)&&(!FIL||c.c===FIL)&&!OCC.has(c.c)&&!(OCT.size&&[c.a,c.b].some(id=>{ const e=P.els.find(x=>x.id===id); return e&&OCT.has(e.t); }))&&!(PASO>=1&&PASO<=3)).map(c=>{ const col=colDe(c.c), par=c.ret&&P.cab.some(k=>!k.ret&&((k.a===c.a&&k.b===c.b)||(k.a===c.b&&k.b===c.a))), d=ptsVis(c).map(p=>(par&&!CORR?(p[0]+6)+','+(p[1]+6):p[0]+','+p[1])).join(' '); const s=SEL&&(SEL.id===c.id||(SEL.k==='e'&&(c.a===SEL.id||c.b===SEL.id)));
     return '<g data-oc="'+c.id+'">'+(s?'<polyline points="'+d+'" fill="none" stroke="#ffb81c" stroke-width="12" opacity=".45" stroke-linejoin="round"/>':'')+
      (CORR&&!par?'<polyline points="'+d+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><polyline points="'+d+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="5" stroke-dasharray="1.2 2.4" pointer-events="none"/>':'')+
      '<polyline points="'+d+'" fill="none" stroke="transparent" stroke-width="18" data-k="c" data-id="'+c.id+'"/>'+
@@ -1800,7 +1800,7 @@ const SF=f=>()=>Promise.resolve().then(f).catch(e=>{ try{ console.warn('migraci√
 </script>
 <script>
 (function(){
-  var BUILD='V5.42', ROOT='../';
+  var BUILD='V5.43', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

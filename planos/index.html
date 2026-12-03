@@ -1706,8 +1706,8 @@ function arbolCirc(Q,cc,rootId){ const E=id=>Q.els.find(z=>z.id===id); const K=e
   return n0-Q.cab.length; }
 function nomCajas(){ let n=0; PL.forEach(Q=>{ const E=Q.els||[], H=(Q.habs||[]).filter(h=>h.pts&&h.nom); if(!H.length) return; const R=E.find(e=>e.t==='cuadro')||E.find(e=>e.t==='subida')||{x:0,y:0}; const cen=h=>[h.pts.reduce((a,p)=>a+p[0],0)/h.pts.length,h.pts.reduce((a,p)=>a+p[1],0)/h.pts.length];
   const zona=k=>H.find(h=>enPoly(k.x,k.y,h.pts))||H.slice().sort((a,b)=>{ const ca=cen(a), cb=cen(b); return Math.hypot(ca[0]-k.x,ca[1]-k.y)-Math.hypot(cb[0]-k.x,cb[1]-k.y); })[0];
-  const G={}; E.filter(e=>e.t==='caja'&&(!e.lab||e.labAuto)).forEach(k=>{ const z=zona(k); if(!z) return; (G[z.nom]=G[z.nom]||[]).push(k); });
-  const tot={}; E.filter(e=>e.t==='caja').forEach(k=>{ const z=zona(k); if(z) tot[z.nom]=(tot[z.nom]||0)+1; });
+  const esPr=k=>k.reparto||k.id==='ogtbatt'||E.some(c=>c.t==='cuadro'&&Math.hypot(k.x-c.x,k.y-c.y)<60); E.filter(e=>e.t==='caja'&&esPr(e)&&(!e.lab||e.labAuto)).forEach(k=>{ if(k.lab!=='Caja principal'){ k.lab='Caja principal'; k.labAuto=1; n++; } }); const G={}; E.filter(e=>e.t==='caja'&&!esPr(e)&&(!e.lab||e.labAuto)).forEach(k=>{ const z=zona(k); if(!z) return; (G[z.nom]=G[z.nom]||[]).push(k); });
+  const tot={}; E.filter(e=>e.t==='caja'&&!esPr(e)).forEach(k=>{ const z=zona(k); if(z) tot[z.nom]=(tot[z.nom]||0)+1; });
   Object.entries(G).forEach(([nom,L])=>{ L.sort((a,b)=>Math.hypot(a.x-R.x,a.y-R.y)-Math.hypot(b.x-R.x,b.y-R.y)); L.forEach((k,i)=>{ const lab='Caja '+nom.trim()+(tot[nom]>1?' '+(i+1):''); if(k.lab!==lab){ k.lab=lab; k.labAuto=1; n++; } }); }); if(n) Q.act=Date.now(); }); if(n){ guarda(); pinta(); } }
 function arbZona1(){ const Q=PL.find(x=>x.id==='pl-baja-v2'); if(!Q||Q.az2) return; Q.padreFijo=Object.assign({},Q.padreFijo||{},{g0003:'g0002'}); ['c1','c2'].forEach(cc=>arbolCirc(Q,cc,'ogtbatt')); Q.az2=1; Q.act=Date.now(); guarda(); pinta(); }
 function arbol1(){ const Q=PL.find(x=>x.id==='pl-baja-v2'); if(!Q||Q.ar2) return; recablea(Q); Q.cabBak2=JSON.parse(JSON.stringify(Q.cab)); ['c1','c2'].forEach(cc=>arbolCirc(Q,cc,'ogtbatt')); Q.ar2=1; guarda(); pinta(); }
@@ -1859,7 +1859,7 @@ const SF=f=>()=>SOLO?null:Promise.resolve().then(f).catch(e=>{ try{ console.warn
 </script>
 <script>
 (function(){
-  var BUILD='V5.84', ROOT='../';
+  var BUILD='V5.85', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

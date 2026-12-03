@@ -171,7 +171,7 @@ function simb(el){ const t=el.t, k='#111';
    case 'cuadro': return '<rect x="-20" y="-26" width="40" height="52" rx="3" fill="#fff" stroke="'+k+'" stroke-width="2.4"/><path d="M-12-14h24M-12-4h24M-12 6h24M-12 16h14" stroke="'+k+'" stroke-width="2"/>';
    case 'tv': return '<rect x="-13" y="-13" width="26" height="26" rx="2" fill="#fff" stroke="#e11ea8" stroke-width="3"/><rect x="-7" y="-7" width="14" height="14" fill="none" stroke="'+k+'" stroke-width="1.6"/><path d="M-4-1h8M-4 3h8" stroke="'+k+'" stroke-width="1.4"/>';
    case 'caja': { const L=cajaLin(el), b=caja2(el), w=b.w, h=b.h;
-     return '<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="3" fill="#3b3f47" stroke="#26292f" stroke-width="2"/>'+L.map((l,i)=>'<text x="0" y="'+(-h/2+21+i*20)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+l.col+'" font-family="Inter,Arial,sans-serif">'+esc(l.t)+'</text>').join('')+(el.lab?'<text x="0" y="'+(-h/2-6)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="3" font-family="Inter,Arial,sans-serif">'+esc(el.lab)+'</text>':''); }
+     return '<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="3" fill="#3b3f47" stroke="#26292f" stroke-width="2"/>'+L.map((l,i)=>'<text x="0" y="'+(-h/2+21+i*20)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+l.col+'" font-family="Inter,Arial,sans-serif">'+esc(l.t)+'</text>').join(''); }
    case 'subida': return '<circle r="15" fill="#fff" stroke="'+k+'" stroke-width="2.4"/><path d="M0 9V-8M-6-2l6-7 6 7" stroke="'+k+'" stroke-width="2.4" fill="none"/>';
    case 'texto': return '<text x="0" y="5" text-anchor="middle" font-size="'+(el.fs||18)+'" fill="'+(el.col||'#111')+'" font-family="Inter,Arial,sans-serif" font-weight="600">'+esc(el.txt||'Texto')+'</text>';
   } return ''; }
@@ -1859,7 +1859,7 @@ const SF=f=>()=>SOLO?null:Promise.resolve().then(f).catch(e=>{ try{ console.warn
 </script>
 <script>
 (function(){
-  var BUILD='V5.82', ROOT='../';
+  var BUILD='V5.83', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

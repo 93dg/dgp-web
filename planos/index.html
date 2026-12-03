@@ -252,7 +252,7 @@ function rutaHueco(c,r){ const H=hueBaja(); if(!H||c.suelo||r.length!==2) return
   const Pz=(P.habs||[]).find(h=>/^pasillo$/i.test(h.nom.trim())); const PX=Pz?Pz.pts.reduce((a,p)=>a+p[0],0)/Pz.pts.length:650; const izq=oE.x<450&&oE.y<1040; const R={x:izq?H.x0+12:H.x1-17,y:H.y1+27}; const CZ=izq?1000:920; const w=[]; if(Math.abs(oE.x-PX)>30&&oE.y>CZ) w.push([PX,oE.y]); if(oE.y>CZ) w.push([w.length?PX:oE.x,CZ]); w.push([R.x,w.length?CZ:oE.y]); w.push([R.x,R.y]);
   const mid=inH(A)?w.slice().reverse():w; return [r[0]].concat(mid,[r[1]]); }
 function ortoHueco(r){ const H=hueBaja(); if(!H||!r||r.length<2) return r; const SZ=(P.habs||[]).find(h=>/^sal[oó]n$/i.test(h.nom.trim())); const den=p=>(p[0]>H.x0-5&&p[0]<H.x1+5&&p[1]>H.y0-5&&p[1]<H.y1+40)||(SZ&&enPoly(p[0],p[1],SZ.pts)); if(!r.some(den)) return r; const o=[r[0]]; for(let i=1;i<r.length;i++){ const a=o[o.length-1], b=r[i]; if(Math.abs(a[0]-b[0])>1&&Math.abs(a[1]-b[1])>1&&(den(a)||den(b))){ const c1=[a[0],b[1]], c2=[b[0],a[1]]; const dW=p=>Math.min(p[0]-H.x0,H.x1-p[0],p[1]-H.y0); o.push(dW(c1)<=dW(c2)?c1:c2); } o.push(b); } return o; }
-function ptsVis(c){ const r0=ortoHueco(rutaHueco(c,ptsVisB(c))); if(!r0||r0.length<2) return r0; const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); const ta=A&&teclaPt(A,c), tb=B&&teclaPt(B,c); if(ta) r0[0]=ta; if(tb) r0[r0.length-1]=tb; return r0; }
+function ptsVis(c){ { const A0=P.els.find(x=>x.id===c.a), B0=P.els.find(x=>x.id===c.b); if(A0&&B0&&A0.t==='caja'&&B0.t==='caja'&&(c.pts||[]).length===2) return [[A0.x,A0.y],[B0.x,B0.y]]; } const r0=ortoHueco(rutaHueco(c,ptsVisB(c))); if(!r0||r0.length<2) return r0; const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); const ta=A&&teclaPt(A,c), tb=B&&teclaPt(B,c); if(ta) r0[0]=ta; if(tb) r0[r0.length-1]=tb; return r0; }
 function ptsVisB(c){ let r=ptsVis0(c); if(!r||r.length<2) return r; if(r.length===2&&c.a&&c.b){ const A=P.els.find(x=>x.id===c.a), B=P.els.find(x=>x.id===c.b); return r; }
   const fix=(E,i,j)=>{ if(!E) return; const p=r[i], q=r[j]; if(r.length>2){ if(Math.abs(q[0]-p[0])<Math.abs(q[1]-p[1])) q[0]=E.x; else q[1]=E.y; } p[0]=E.x; p[1]=E.y; const dx=q[0]-E.x, dy=q[1]-E.y, L=Math.hypot(dx,dy); if(L<1) return; const ux=dx/L, uy=dy/L, [w,h]=semi(E), t=(E.t==='caja'||E.t==='cuadro')?0:Math.min(Math.abs(ux)>1e-6?w/Math.abs(ux):1e9, Math.abs(uy)>1e-6?h/Math.abs(uy):1e9)*0.6; if(t<L){ p[0]=E.x+ux*t; p[1]=E.y+uy*t; } };
   fix(P.els.find(x=>x.id===c.a),0,1); fix(P.els.find(x=>x.id===c.b),r.length-1,r.length-2); return r; }
@@ -1853,7 +1853,7 @@ const SF=f=>()=>SOLO?null:Promise.resolve().then(f).catch(e=>{ try{ console.warn
 </script>
 <script>
 (function(){
-  var BUILD='V5.77', ROOT='../';
+  var BUILD='V5.78', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

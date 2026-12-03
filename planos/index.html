@@ -110,7 +110,7 @@ async function api(path,opt){ const H=await cab(); if(!H){ setNube('no'); return
 let tG=0;
 function guarda(){ if(SOLO) return; try{ subSync(); }catch(e){} P.act=Date.now(); try{ localStorage.setItem('dgp-planos',JSON.stringify(PL)); localStorage.setItem('dgp-planos-act',P.id); }catch(e){}
   setNube(NUBE==='no'?'no':'pend'); clearTimeout(tG); tG=setTimeout(()=>api('ui_estado?on_conflict=clave',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{clave:'planos_electricos',valor:PL,actualizado:new Date().toISOString()}}),1200); }
-async function cargaSrv(){ if(SOLO){ try{ const r0=await fetch(URL0+'/rest/v1/rpc/planos_publicos',{method:'POST',headers:{apikey:KEY,'Content-Profile':'personal','Content-Type':'application/json'},body:'{}'}); const v=r0.ok?await r0.json():null; if(Array.isArray(v)&&v.length){ PL=v; P=PL.find(x=>/baja-v2/.test(x.id))||PL[0]; setNube('ok'); pinta(); ajustar(); } }catch(e){} return; } const r=await api('ui_estado?clave=eq.planos_electricos&select=valor'); if(r&&r[0]&&Array.isArray(r[0].valor)&&r[0].valor.length){
+async function cargaSrv(){ if(SOLO){ try{ const r0=await fetch(URL0+'/rest/v1/rpc/planos_publicos',{method:'POST',headers:{apikey:KEY,'Content-Profile':'personal','Content-Type':'application/json'},body:'{}'}); const v=r0.ok?await r0.json():null; if(Array.isArray(v)&&v.length){ ELEC=true; PL=v; P=PL.find(x=>/baja-v2/.test(x.id))||PL[0]; setNube('ok'); pinta(); ajustar(); } }catch(e){} return; } const r=await api('ui_estado?clave=eq.planos_electricos&select=valor'); if(r&&r[0]&&Array.isArray(r[0].valor)&&r[0].valor.length){
   const srv=r[0].valor, loc=new Map(PL.map(x=>[x.id,x]));
   srv.forEach(x=>{ const l=loc.get(x.id); if(!l||(x.act||0)>(l.act||0)) loc.set(x.id,x); }); PL=[...loc.values()]; P=PL.find(x=>x.id===P.id)||PL[0]; pinta(); ajustar(); } }
 
@@ -143,7 +143,7 @@ const TIPOS=TODOS.filter(x=>PONER.includes(x[0]));
 const HERR=[['ver','Bloquear'],['mover','Mover'],['conectar','Conectar'],['ojo','Ver'],['anadir','Añadir'],['borrar','Borrar']];
 let CON=null;
 window.addEventListener('error',ev=>{ try{ const d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;bottom:110px;z-index:99999;background:#7f1d1d;color:#fff;padding:10px;border-radius:10px;font-size:13px'; d.textContent='Error: '+ev.message+' ('+(ev.lineno||'')+')'; document.body.appendChild(d); }catch(_){} });
-const SOLO=/[?&]ver=1/.test(location.search); if(SOLO){ const st=document.createElement('style'); st.textContent='#bDeshacer,#bRehacer,[data-c=mob],[data-c=est],[data-c=tam],[data-edm],[data-f="+"],#bNube{display:none!important}'; document.head.appendChild(st); } let TEDM=false; let OJS=null; const OCC=new Set(), OCT=new Set(); try{ const o=JSON.parse(localStorage.getItem('dgp-oc')||'{}'); (o.c||[]).forEach(x=>OCC.add(x)); (o.t||[]).forEach(x=>OCT.add(x)); }catch(e){} function ocGuarda(){ try{ localStorage.setItem('dgp-oc',JSON.stringify({c:[...OCC],t:[...OCT]})); }catch(e){} }
+const SOLO=/[?&]ver=1/.test(location.search); if(SOLO){ const st=document.createElement('style'); st.textContent='#bNube{display:none!important}'; document.head.appendChild(st); } let TEDM=false; let OJS=null; const OCC=new Set(), OCT=new Set(); try{ const o=JSON.parse(localStorage.getItem('dgp-oc')||'{}'); (o.c||[]).forEach(x=>OCC.add(x)); (o.t||[]).forEach(x=>OCT.add(x)); }catch(e){} function ocGuarda(){ try{ localStorage.setItem('dgp-oc',JSON.stringify({c:[...OCC],t:[...OCT]})); }catch(e){} }
 let LEDD=null, LEDF=false, LEDC=false, SUBC=false, LEDU=false, LEDX=false, LEDOFF=true, LEDOR=true, LEDOTH=true; let SELT=null, CXSNAP=null, CONMP=false, CONMT=null, CONMK=null; const esOtro=l=>/^(peldano|lateral)$/.test(l.k)||/jard/i.test(l.hab||''); let ZDEL=false, ZDIB=null, ZSEL=null, HABV=false, ELEC=false, CABOFF=false, MED=false, MURT='obra'; const MURS={obra:['Pared de obra','#6b6b6b',18],pladur:['Pladur','#6cb8e0',10],viga:['Viga de techo','#a0522d',22],baranda:['Barandilla','#475569',5],corredera:['Corredera encastrada','#1e3a8a',8]}; let PASO=0, CORR=false, VSEL=null; let MBASE=(()=>{ try{ const m=localStorage.getItem('dgp-modo'); return m==='conectar'?'conectar':'ojo'; }catch(e){ return 'ojo'; } })(); let MODO=MBASE, CIRC=P.circ[0]&&P.circ[0].id, SEL=null, DIB=null, ORTO=true, FIL=null;
 try{ ORTO=localStorage.getItem('dgp-planos-orto')!=='0'; }catch(e){}
 
@@ -455,7 +455,7 @@ function tamGet(){ try{ return JSON.parse(localStorage.getItem('dgp-planos-tam')
 function tamSet(t,v){ const T2=tamGet(); T2[t]=v; try{ localStorage.setItem('dgp-planos-tam',JSON.stringify(T2)); }catch(e){} PL.forEach(Q=>{ Q.tam=Object.assign({},Q.tam||{},{[t]:v}); }); }
 function tamDe(t){ const T2=Object.assign({},P.tam||{},tamGet()); if(T2[t]) return T2[t]; const L=P.els.filter(e=>e.t===t&&e.sc); if(!L.length) return undefined; const v=L.map(e=>e.sc).sort((a,b)=>a-b); return v[v.length>>1]; }
 function pintaCircs(){ pintaPasos(); $('bDeshacer').disabled=!HIST.length; $('bRehacer').disabled=!REDO.length; const cs=P.circ.find(c=>c.id===FIL); const RV=revisa(), ne=RV.filter(r=>r.g===2).length; $('circs').innerHTML=(RV.length?'<button class="chip" data-c="rev" style="'+(ne?'border-color:#ef4444;color:#ef4444':'border-color:#f59e0b;color:#f59e0b')+'">⚠ '+RV.length+'</button>':'')+'<button class="chip'+(MODO==='mueble'?' on':'')+'" data-c="mob">Mobiliario</button><button class="chip'+(MODO==='muro'||EST?' on':'')+'" data-c="est">Estructura</button><button class="chip'+(MED?' on':'')+'" data-c="med">Medidas</button><button class="chip'+(HABV?' on':'')+'" data-c="hab">Zonas</button>'+'<button class="chip'+(ELEC?' on':'')+'" data-c="elec">Electricidad</button>'; pintaElec(cs); }
-function pintaHerr(){  $('herr').innerHTML=HERR.filter(x=>!SOLO||x[0]==='ver'||x[0]==='ojo').map(x=>'<button data-h="'+x[0]+'" class="'+(MODO===x[0]||(x[0]==='conectar'&&MODO==='cxs')||(x[0]==='anadir'&&PONER.includes(MODO))||(x[0]==='corr'&&CORR)?'on':'')+'">'+IC[x[0]]+'<span>'+x[1]+'</span></button>').join('');
+function pintaHerr(){  $('herr').innerHTML=HERR.filter(x=>!SOLO||!['mover','conectar','anadir'].includes(x[0])).map(x=>'<button data-h="'+x[0]+'" class="'+(MODO===x[0]||(x[0]==='conectar'&&MODO==='cxs')||(x[0]==='anadir'&&PONER.includes(MODO))||(x[0]==='corr'&&CORR)?'on':'')+'">'+IC[x[0]]+'<span>'+x[1]+'</span></button>').join('');
   const av=$('aviso'); let t='';
   if(REENG) t=REENG.el?'Elige el lado de entrada':'Toca dónde conectarlo (en verde)';
 
@@ -1853,7 +1853,7 @@ const SF=f=>()=>SOLO?null:Promise.resolve().then(f).catch(e=>{ try{ console.warn
 </script>
 <script>
 (function(){
-  var BUILD='V5.76', ROOT='../';
+  var BUILD='V5.77', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

@@ -36,6 +36,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-weight:500;font-size:.72rem;padding:6px 2px;border-top:2px solid transparent;border-radius:0}
 .tabbar button.on{color:var(--tx);border-top-color:var(--ac)}
 .tabbar button.on svg{color:var(--ac)}
+.tabbar .bd{position:absolute;top:0;right:calc(50% - 20px);background:var(--warn);color:#000;font-size:.66rem;font-weight:700;border-radius:9px;padding:0 5px;min-width:16px;text-align:center}
+.tabbar button{position:relative}
+.tabbar.dd button{font-size:.66rem;padding:6px 0}
+.tabbar.dd svg{width:21px;height:21px}
+@media(max-width:899px){.tabs{display:none}}
+.rbtn.sug{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.rbtn .sg{font-size:.7rem;color:var(--ac);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sugl{margin:2px 0 4px;color:var(--mut)}
+.sugl b{color:var(--ac)}
 .mini{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 @media(min-width:900px){
  .shell{grid-template-columns:240px 1fr}
@@ -187,7 +196,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.00</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.01</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -425,7 +434,15 @@ function cuentas(){
 function pintarTabsD(){
   const cn=cuentas();
   $('dtabs').innerHTML=TABS.map(([k,t])=>`<button class="tab ${dTab()===k?'on':''}" role="tab" aria-selected="${dTab()===k}" data-dt="${k}">${t}${cn[k]?`<span class="bd">${cn[k]}</span>`:''}</button>`).join('');
+  pintarBarraD();
 }
+const TICO={r:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',g:'M3 9l1-5h16l1 5M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0',m:'M4 6h16M4 12h16M4 18h16',a:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',q:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',p:'M3 7h18v12H3zM3 11h18M7 15h3'};
+function pintarBarraD(){
+  const cn=cuentas(),tb=$('tabbar');
+  tb.className='tabbar dd';tb.style.display='';
+  tb.innerHTML=TABS.map(([k,t])=>`<button data-dt="${k}" aria-pressed="${dTab()===k}" class="${dTab()===k?'on':''}">${ic(TICO[k])}<span>${t}</span>${cn[k]?`<span class="bd">${cn[k]}</span>`:''}</button>`).join('');
+}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b){irA(b.dataset.dt);window.scrollTo(0,0)}});
 $('dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b)irA(b.dataset.dt)});
 const ORD0={g:{k:'i',d:'desc'},m:{k:'f',d:'desc'},a:{k:'f',d:'asc'}};
 const dOrd=()=>({...ORD0[dTab()],...(UI['deuda_ord_'+dTab()]||{})});
@@ -535,7 +552,7 @@ function pintarRevisar(){
     const R=resumenDeuda();
     $('dlist').innerHTML=`<div class="rev"><div class="rcard" style="border-left-color:var(--pos)"><h2>Todo revisado</h2><div class="tot num">${f0(R.total)}</div><div class="m">Es lo que debes a Diana con todos los gastos clasificados.</div>${deshacer.length?'<div class="racc" style="margin-top:12px"><button data-rv="z">Deshacer la última</button></div>':''}</div></div>`;return;
   }
-  const g=cola[0],sh=g.pr.slice(0,5);
+  const g=cola[0],sh=g.pr.slice(0,5),sug=g.pr.map(r=>r.datos.sug).find(v=>OPT_T.some(o=>o[0]===v));const sugN=sug&&OPT_T.find(o=>o[0]===sug)[1];
   $('dlist').innerHTML=`<div class="rev">
    <div class="m"><b class="num">${cola.length}</b> comercios por revisar, ${f0(cola.reduce((a,x)=>a+Math.max(0,-x.vis),0))} en gastos</div>
    <div class="rprog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${hechos}"><i style="width:${total?hechos/total*100:0}%"></i></div>
@@ -546,7 +563,8 @@ function pintarRevisar(){
     <div class="m" style="margin-bottom:8px">Últimos movimientos</div>
     ${sh.map(r=>`<div class="mv solo"><div class="lnx"><span class="l">${fesp(r.datos.f)}${r.datos.d?' · '+esc(r.datos.d):''}${ntSub(r)}</span><b class="num ${sg(Number(r.datos.i))}">${f2(Number(r.datos.i))}</b></div></div>`).join('')}
     ${g.pr.length>5?`<div class="m">y ${g.pr.length-5} más</div>`:''}
-    <div class="rbtns">${OPT_T.map(([v,t,k])=>`<button class="rbtn" data-rv="${v}"><span>${t}</span><kbd>${k}</kbd><small>${{comp:'Debes la mitad',mio:'Lo debes entero',diana:'Corresponde a Diana',ign:'No cuenta'}[v]}</small></button>`).join('')}</div>
+    ${sug?`<div class="m sugl">Como lo has clasificado antes: <b>${sugN}</b></div>`:''}
+    <div class="rbtns">${OPT_T.map(([v,t,k])=>`<button class="rbtn ${v===sug?'sug':''}" data-rv="${v}">${v===sug?'<span class="sg">Sugerido</span>':''}<span>${t}</span><kbd>${k}</kbd><small>${{comp:'Debes la mitad',mio:'Lo debes entero',diana:'Corresponde a Diana',ign:'No cuenta'}[v]}</small></button>`).join('')}</div>
     <div class="racc"><button data-rv="s">Saltar</button><button data-rv="z" ${deshacer.length?'':'disabled style="opacity:.4"'}>Deshacer la última</button><button data-rv="ver">Clasificar movimiento a movimiento</button></div>
     <div class="m hint" style="margin-top:8px">Teclas 1 a 4 para clasificar, S para saltar, Z para deshacer.</div>
    </div></div>`;
@@ -950,7 +968,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.00', ROOT='../';
+  var BUILD='V6.01', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

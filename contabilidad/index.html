@@ -210,7 +210,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.03</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.04</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -218,6 +218,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
     <header class="mhead"><h1 id="ptitle"></h1><button class="kbtn" id="kbtn" aria-label="Buscar o ir a">Buscar o ir a <b>Ctrl K</b></button></header>
 
     <section id="v-deuda" hidden>
+      <div id="aviso"></div>
       <div class="hero" id="hero"></div>
       <div class="tabs" id="dtabs" role="tablist" aria-label="Apartados"></div>
       <div id="dtools"></div>
@@ -343,7 +344,39 @@ async function cargarDeuda(){
     all=all.concat(r);if(r.length<1000)break;from+=1000;
   }
   dr=all;pintarHero();pintarTabsD();pintarToolsD();pintarLista();
+  if(!window._inf){window._inf=1;buscarInformes()}else mostrarAviso();
 }
+
+/* informes del banco: se buscan al abrir (como mucho cada 6 horas) y se avisa de lo nuevo */
+async function buscarInformes(){
+  try{
+    let ult=0;try{ult=Number(localStorage.getItem('dgp-inf')||0)}catch(_){}
+    if(Date.now()-ult>6*3600e3){
+      try{localStorage.setItem('dgp-inf',String(Date.now()))}catch(_){}
+      const {data:{session}}=await sb.auth.getSession();
+      if(session){
+        const r=await fetch(SUPABASE_URL+'/functions/v1/importar-informes',{headers:{Authorization:'Bearer '+session.access_token,apikey:ANON_KEY}});
+        const j=await r.json();
+        if((j.resultado||[]).some(x=>x.dueno==='diana'&&x.nuevos>0)){window._inf=1;await cargarDeudaDatos()}
+      }
+    }
+  }catch(_){}
+  mostrarAviso();
+}
+async function cargarDeudaDatos(){
+  let all=[],from=0;
+  while(true){const {data:r,error}=await sb.from('registros').select('*').eq('seccion_id',sec.id).range(from,from+999);if(error)return;all=all.concat(r);if(r.length<1000)break;from+=1000}
+  dr=all;pintarHero();pintarTabsD();pintarToolsD();pintarLista();
+}
+async function mostrarAviso(){
+  const el=$('aviso');if(!el)return;
+  const {data}=await sb.from('importaciones').select('*').eq('visto',false).eq('dueno','diana').order('creado',{ascending:false});
+  if(!data||!data.length){el.innerHTML='';return}
+  const n=data.reduce((a,x)=>a+(x.nuevos||0),0);
+  el.innerHTML=`<div class="cta"><div class="tx"><b>Informe nuevo de Diana</b><div class="m">${n} movimientos nuevos por revisar${data.some(x=>x.con_sugerencia)?', con sugerencia de reparto':''}.</div></div><button id="avrev">Revisar ahora</button></div>`;
+  $('avrev').onclick=async()=>{await sb.from('importaciones').update({visto:true}).in('id',data.map(x=>x.id));el.innerHTML='';irA('r');window.scrollTo(0,0)};
+}
+
 function mesesAlq(hasta){
   const c=sec.config||{},[y,m]=(c.alquiler_desde||'2025-12').split('-').map(Number),h=hasta||new Date(),L=[];
   for(let a=y,b=m;a*12+b<=h.getFullYear()*12+h.getMonth()+1;b++){if(b>12){b=1;a++}L.push([a,b])}
@@ -1011,7 +1044,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.03', ROOT='../';
+  var BUILD='V6.04', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

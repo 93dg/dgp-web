@@ -48,6 +48,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .cta{border:1px solid var(--bd);border-left:3px solid var(--warn);border-radius:20px;background:linear-gradient(155deg,var(--s2),var(--s1));padding:18px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .cta .tx{flex:1 1 200px}.cta b{font-size:1.1rem}
 .cta button{font-weight:700;padding:12px 18px;border-radius:14px;border:1px solid var(--ac);color:var(--tx)}
+.gcat{border:1px solid var(--bd);border-radius:20px;background:var(--s1);padding:16px;margin-bottom:18px}
+.gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;text-align:center}
+.gh button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--tx)}
+.gm{color:var(--mut);font-size:.9rem}.gt{font-size:1.7rem;font-weight:800}
+.gl{display:flex;align-items:center;gap:12px;padding:8px 0}
+.gr{flex:1;min-width:0}.gn{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:6px}
+.gb{height:7px;border-radius:4px;background:var(--s2);overflow:hidden}.gb i{display:block;height:100%;border-radius:4px}
 .sec-t{font-weight:700;font-size:1.05rem;margin:6px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
 .sec-t button{color:var(--ac);font-weight:600;font-size:.9rem}
 .tabbar .bd{position:absolute;top:0;right:calc(50% - 20px);background:var(--warn);color:#000;font-size:.66rem;font-weight:700;border-radius:9px;padding:0 5px;min-width:16px;text-align:center}
@@ -210,7 +217,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.04</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.05</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -218,7 +225,6 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
     <header class="mhead"><h1 id="ptitle"></h1><button class="kbtn" id="kbtn" aria-label="Buscar o ir a">Buscar o ir a <b>Ctrl K</b></button></header>
 
     <section id="v-deuda" hidden>
-      <div id="aviso"></div>
       <div class="hero" id="hero"></div>
       <div class="tabs" id="dtabs" role="tablist" aria-label="Apartados"></div>
       <div id="dtools"></div>
@@ -286,6 +292,9 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 const av=s=>`<span class="av" style="--h:${hue(s)}" aria-hidden="true">${esc((String(s).trim()[0]||'?').toUpperCase())}</span>`;
 const sb=supabase.createClient(SUPABASE_URL,ANON_KEY,{db:{schema:'personal'}});
 const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const CATIC={'Supermercado':'M3 4h2l2.4 11h10.2l2-8H6M9 20h.01M17 20h.01','Restaurante/bar':'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4.5-3 7h3v11','Farmacia':'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8 12h8','Gasolina':'M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h10M4 10h10M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3','Ropa':'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 0 1-8 0z','Suscripciones':'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5','Internet/móvil':'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2','Luz/gas':'M13 2L4 14h7l-1 8 9-12h-7z','Asesoría':'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7','Seguros':'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z','Préstamo':'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18','Bizum':'M7 7h13l-3-3M17 17H4l3 3','Transferencia':'M7 7h13l-3-3M17 17H4l3 3','Efectivo':'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'};
+const CATDEF='M3 12V4h8l10 10-8 8zM7.5 8h.01';
+const avc=(cat,nom)=>`<span class="av" style="--h:${hue(cat||nom)}" aria-hidden="true">${ic(CATIC[cat]||CATDEF)}</span>`;
 const CHEV='<span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>';
 const ICONOS={deuda:'M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9H5a2 2 0 0 1-2-2zM16 13h2',casa:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',corazon:'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z',film:'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4',tabla:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
 const icoSec=s=>ic(s.tipo==='deuda'?ICONOS.deuda:s.tipo==='imdb'?ICONOS.film:/vivir|casa|hogar/i.test(s.slug)?ICONOS.casa:/felic/i.test(s.slug)?ICONOS.corazon:ICONOS.tabla);
@@ -368,13 +377,10 @@ async function cargarDeudaDatos(){
   while(true){const {data:r,error}=await sb.from('registros').select('*').eq('seccion_id',sec.id).range(from,from+999);if(error)return;all=all.concat(r);if(r.length<1000)break;from+=1000}
   dr=all;pintarHero();pintarTabsD();pintarToolsD();pintarLista();
 }
+let avisoInf=[];
 async function mostrarAviso(){
-  const el=$('aviso');if(!el)return;
   const {data}=await sb.from('importaciones').select('*').eq('visto',false).eq('dueno','diana').order('creado',{ascending:false});
-  if(!data||!data.length){el.innerHTML='';return}
-  const n=data.reduce((a,x)=>a+(x.nuevos||0),0);
-  el.innerHTML=`<div class="cta"><div class="tx"><b>Informe nuevo de Diana</b><div class="m">${n} movimientos nuevos por revisar${data.some(x=>x.con_sugerencia)?', con sugerencia de reparto':''}.</div></div><button id="avrev">Revisar ahora</button></div>`;
-  $('avrev').onclick=async()=>{await sb.from('importaciones').update({visto:true}).in('id',data.map(x=>x.id));el.innerHTML='';irA('r');window.scrollTo(0,0)};
+  avisoInf=data||[];if(dTab()==='i')pintarLista();
 }
 
 function mesesAlq(hasta){
@@ -445,7 +451,6 @@ function pintarHero(){
   $('hero').innerHTML=`<div>
     <div class="m">Debes a Diana</div><div class="big num" id="dbig">${f0(bigPrev)}</div>
     <div class="m" id="dact">${actualizado()}</div>
-    <div class="m">${R.np?`<button data-go="r" style="padding:0;text-align:left"><span class="warn">${R.np} movimientos por revisar</span></button>, ${f0(R.pendSum)} en gastos que aún no cuentan.`:'Todo revisado.'}</div>
     <div class="stk" role="img" aria-label="Composición de la deuda">${comp.slice(0,4).map(x=>`<i style="flex:${Math.max(0,x[2])/tot};background:${x[3]}"></i>`).join('')}</div>
     <div class="lg">${lgr}</div>
   </div>
@@ -480,7 +485,7 @@ function cuentas(){
 }
 function pintarTabsD(){
   const cn=cuentas();
-  $('dtabs').innerHTML=TABS.map(([k,t])=>`<button class="tab ${dTab()===k?'on':''}" role="tab" aria-selected="${dTab()===k}" data-dt="${k}">${t}${cn[k]?`<span class="bd">${cn[k]}</span>`:''}</button>`).join('');
+  $('dtabs').innerHTML=TABS.map(([k,t])=>`<button class="tab ${dTab()===k?'on':''}" role="tab" aria-selected="${dTab()===k}" data-dt="${k}">${t}${cn[k]&&(k==='r'||k==='a')?`<span class="bd">${cn[k]}</span>`:''}</button>`).join('');
   pintarBarraD();
 }
 const TICO={i:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',mas:'M5 12h.01M12 12h.01M19 12h.01',r:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',g:'M3 9l1-5h16l1 5M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0',m:'M4 6h16M4 12h16M4 18h16',a:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',q:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',p:'M3 7h18v12H3zM3 11h18M7 15h3'};
@@ -489,7 +494,7 @@ function pintarBarraD(){
   const cn=cuentas(),tb=$('tabbar'),t=dTab(),nom=Object.fromEntries(TABS);
   tb.className='tabbar dd';tb.style.display='';
   const mas=!BARRA.includes(t);
-  tb.innerHTML=BARRA.map(k=>`<button data-dt="${k}" aria-pressed="${t===k}" class="${t===k?'on':''}">${ic(TICO[k])}<span>${nom[k]}</span>${cn[k]?`<span class="bd">${cn[k]}</span>`:''}</button>`).join('')+
+  tb.innerHTML=BARRA.map(k=>`<button data-dt="${k}" aria-pressed="${t===k}" class="${t===k?'on':''}">${ic(TICO[k])}<span>${nom[k]}</span>${cn[k]&&k==='r'?`<span class="bd">${cn[k]}</span>`:''}</button>`).join('')+
    `<button data-mas aria-pressed="${mas}" class="${mas?'on':''}">${ic(TICO.mas)}<span>Más</span></button>`;
   const h=$('hero');if(h)h.style.display=t==='i'?'':'none';
 }
@@ -511,7 +516,7 @@ function abrirMas(){
 }
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b){irA(b.dataset.dt);window.scrollTo(0,0)}});
 $('tabbar').addEventListener('click',e=>{if(e.target.closest('[data-mas]'))abrirMas()});
-$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){irA(b.dataset.goto);window.scrollTo(0,0)}});
+$('dlist').addEventListener('click',e=>{const mm=e.target.closest('[data-mes]');if(mm&&!mm.disabled){const ms=mesesG();mesG=ms[ms.indexOf(mesG)+Number(mm.dataset.mes)]||mesG;pintarLista();return}const b=e.target.closest('[data-goto]');if(b){if(b.dataset.visto&&avisoInf.length){sb.from('importaciones').update({visto:true}).in('id',avisoInf.map(x=>x.id)).then(()=>{});avisoInf=[]}irA(b.dataset.goto);window.scrollTo(0,0)}});
 $('dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b)irA(b.dataset.dt)});
 const ORD0={g:{k:'i',d:'desc'},m:{k:'f',d:'desc'},a:{k:'f',d:'asc'}};
 const dOrd=()=>({...ORD0[dTab()],...(UI['deuda_ord_'+dTab()]||{})});
@@ -562,11 +567,11 @@ function filaG(g){
   const k='g:'+g.g,ab=abiertas.has(k),at='data-g="'+encodeURIComponent(g.g)+'"';
   const uno=g.n===1,u1=uno?g.rs[0]:(g.pend&&g.pr.length===1?g.pr[0]:null);
   const sub=u1?`${uno?'1 movimiento':'1 de '+g.n+' por revisar'} · ${fesp(u1.datos.f)}${u1.datos.d?' · '+esc(u1.datos.d):''}`:`${g.pend&&g.pr.length<g.n?g.pr.length+' de '+g.n+' por revisar':g.n+' movimientos'} · ${rango({rs:g.pend?g.pr:g.rs})}`;
-  return `<article class="row ${g.pend?'pd':'ok'}" data-k="${esc(k)}">${cab(k,av(g.g),esc(cap(g.g)),`${g.pend?'<b class="st warn">Por revisar</b> · ':(g.cur==='mixto'?'<b class="st">Reparto mixto</b> · ':'')}${esc(g.cat)} · ${sub}`,f2(g.vis),sg(g.vis),ab&&!uno,!uno)}${seg(OPT_T,g.cur,at)}${u1?notaUI(u1):''}${uno?'':`<div class="rdet" ${ab?'':'hidden'}>${ab?detalleG(g):''}</div>`}</article>`;
+  return `<article class="row ${g.pend?'pd':'ok'}" data-k="${esc(k)}">${cab(k,avc(g.cat,g.g),esc(cap(g.g)),`${g.pend?'<b class="st warn">Por revisar</b> · ':(g.cur==='mixto'?'<b class="st">Reparto mixto</b> · ':'')}${esc(g.cat)} · ${sub}`,f2(g.vis),sg(g.vis),ab&&!uno,!uno)}${seg(OPT_T,g.cur,at)}${u1?notaUI(u1):''}${uno?'':`<div class="rdet" ${ab?'':'hidden'}>${ab?detalleG(g):''}</div>`}</article>`;
 }
 function filaM(r){
   const i=Number(r.datos.i),pd=r.datos.t==='pend',at='data-id="'+r.id+'"',k='m:'+r.id,ab=abiertas.has(k);
-  return `<article class="row ${pd?'pd':'ok'}" data-k="${k}">${cab(k,av(r.datos.c),esc(cap(r.datos.c)),`${pd?'<b class="st warn">Por revisar</b> · ':''}${fesp(r.datos.f)} · ${esc(r.datos.cat)}${ntSub(r)}`,f2(i),sg(i),ab)}${seg(OPT_T,r.datos.t,at)}<div class="rdet" ${ab?'':'hidden'}>${campos([['Fecha',fesp(r.datos.f)],['Concepto',esc(r.datos.c)],['Detalle del banco',esc(r.datos.d||'')],['Categoría',esc(r.datos.cat||'')],['Comercio agrupado',esc(cap(r.datos.g||''))],['Importe',f2(i),sg(i)],['Reparto',r.datos.t==='pend'?'Por revisar':NT[r.datos.t]]])}${notaUI(r)}</div></article>`;
+  return `<article class="row ${pd?'pd':'ok'}" data-k="${k}">${cab(k,avc(r.datos.cat,r.datos.c),esc(cap(r.datos.c)),`${pd?'<b class="st warn">Por revisar</b> · ':''}${fesp(r.datos.f)} · ${esc(r.datos.cat)}${ntSub(r)}`,f2(i),sg(i),ab)}${seg(OPT_T,r.datos.t,at)}<div class="rdet" ${ab?'':'hidden'}>${campos([['Fecha',fesp(r.datos.f)],['Concepto',esc(r.datos.c)],['Detalle del banco',esc(r.datos.d||'')],['Categoría',esc(r.datos.cat||'')],['Comercio agrupado',esc(cap(r.datos.g||''))],['Importe',f2(i),sg(i)],['Reparto',r.datos.t==='pend'?'Por revisar':NT[r.datos.t]]])}${notaUI(r)}</div></article>`;
 }
 function filaA(r){
   const i=Number(r.datos.i),un=r.datos.s===undefined,k='a:'+r.id,ab=abiertas.has(k);
@@ -611,10 +616,22 @@ function pintarLista(){
   $('dlist').innerHTML=h;
 }
 
+let mesG=null;
+const okG=r=>!['previo','pago','ign'].includes(r.datos.t)&&Number(r.datos.i)<0&&r.datos.f;
+const mesesG=()=>[...new Set(dr.filter(okG).map(r=>r.datos.f.slice(0,7)))].sort();
+function gastosMes(){
+  const ms=mesesG();if(!ms.length)return '';
+  if(!mesG||!ms.includes(mesG))mesG=ms[ms.length-1];
+  const ix=ms.indexOf(mesG),C={};let tot=0;
+  dr.filter(r=>okG(r)&&r.datos.f.slice(0,7)===mesG).forEach(r=>{const v=-Number(r.datos.i),c=r.datos.cat||'Otros';C[c]=(C[c]||0)+v;tot+=v});
+  const filas=Object.entries(C).sort((a,b)=>b[1]-a[1]),[y,m]=mesG.split('-').map(Number);
+  return `<div class="sec-t"><span>Gastos por categoría</span></div><div class="gcat"><div class="gh"><button data-mes="-1" ${ix<=0?'disabled style="opacity:.3"':''} aria-label="Mes anterior">${ic('M15 6l-6 6 6 6')}</button><div><div class="gm">${mes([y,m])}</div><div class="num gt">${f0(tot)}</div></div><button data-mes="1" ${ix>=ms.length-1?'disabled style="opacity:.3"':''} aria-label="Mes siguiente">${ic('M9 6l6 6-6 6')}</button></div>`+
+   filas.map(([c,v])=>`<div class="gl">${avc(c,c)}<div class="gr"><div class="gn"><span>${esc(c)}</span><b class="num">${f0(v)}</b></div><div class="gb"><i style="width:${Math.max(3,v/filas[0][1]*100)}%;background:hsl(${hue(c)} 60% 55%)"></i></div></div></div>`).join('')+`</div>`;
+}
 function pintarInicio(){
   const cn=cuentas(),ult=dr.filter(r=>!['previo','pago'].includes(r.datos.t)).sort((a,b)=>String(b.datos.f).localeCompare(String(a.datos.f))).slice(0,8);
-  $('dlist').innerHTML=(cn.r?`<div class="cta"><div class="tx"><b>${cn.r} ${cn.r===1?'comercio':'comercios'} por revisar</b><div class="m">${cn.m} movimientos nuevos. Te sugiero el reparto según lo que has hecho antes.</div></div><button data-goto="r">Revisar ahora</button></div>`:'<div class="cta" style="border-left-color:var(--pos)"><div class="tx"><b>Todo al día</b><div class="m">No hay nada por revisar.</div></div></div>')+
-   `<div class="sec-t"><span>Últimos movimientos</span><button data-goto="m">Ver todos</button></div>`+ult.map(filaM).join('');
+  $('dlist').innerHTML=(cn.r?`<div class="cta"><div class="tx"><b>${avisoInf.length?'Informe nuevo de Diana':cn.r+(cn.r===1?' comercio por revisar':' comercios por revisar')}</b><div class="m">${cn.m} movimientos por revisar, con el reparto que sueles usar ya sugerido.</div></div><button data-goto="r" data-visto="1">Revisar ahora</button></div>`:'<div class="cta" style="border-left-color:var(--pos)"><div class="tx"><b>Todo al día</b><div class="m">No hay nada por revisar.</div></div></div>')+
+   gastosMes()+`<div class="sec-t"><span>Últimos movimientos</span><button data-goto="m">Ver todos</button></div>`+ult.map(filaM).join('');
 }
 
 /* revisar: una tarjeta cada vez, con teclado */
@@ -634,7 +651,7 @@ function pintarRevisar(){
    <div class="rprog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${hechos}"><i style="width:${total?hechos/total*100:0}%"></i></div>
    <div class="m">${hechos} de ${total} revisados</div>
    <div class="rcard">
-    <div class="rmain" style="cursor:default">${av(g.g)}<div class="rt"><h2>${esc(cap(g.g))}</h2><div class="rs">${esc(g.cat)} · ${g.pr.length} ${g.pr.length===1?'movimiento':'movimientos'}${g.pr.length<g.n?' por revisar de '+g.n:''} · ${rango({rs:g.pr})}</div></div></div>
+    <div class="rmain" style="cursor:default">${avc(g.cat,g.g)}<div class="rt"><h2>${esc(cap(g.g))}</h2><div class="rs">${esc(g.cat)} · ${g.pr.length} ${g.pr.length===1?'movimiento':'movimientos'}${g.pr.length<g.n?' por revisar de '+g.n:''} · ${rango({rs:g.pr})}</div></div></div>
     <div class="tot num ${sg(g.vis)}">${f2(g.vis)}</div>
     <div class="m" style="margin-bottom:8px">Últimos movimientos</div>
     ${sh.map(r=>`<div class="mv solo"><div class="lnx"><span class="l">${fesp(r.datos.f)}${r.datos.d?' · '+esc(r.datos.d):''}${ntSub(r)}</span><b class="num ${sg(Number(r.datos.i))}">${f2(Number(r.datos.i))}</b></div></div>`).join('')}
@@ -1044,7 +1061,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.04', ROOT='../';
+  var BUILD='V6.05', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

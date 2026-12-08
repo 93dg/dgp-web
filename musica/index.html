@@ -1278,6 +1278,7 @@ if(!window.storage){
       <button class="view-btn" id="viewPromptsBtn">Prompts</button>
       <button class="view-btn" id="viewComposeBtn">Prompts compositor</button>
       <button class="view-btn" id="viewLyricsBtn">Letra</button>
+      <a class="view-btn" href="medios/" style="text-decoration:none;display:inline-flex;align-items:center">Medios</a>
       <button class="view-btn" id="viewRefsBtn">Referencias</button>
       <button class="view-btn" id="viewAntiBtn">Antiprompts</button>
     </div>
@@ -5635,7 +5636,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V5.96', ROOT='../';
+  var BUILD='V5.97', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

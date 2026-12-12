@@ -28,6 +28,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .shell{display:grid;grid-template-columns:1fr;min-height:100vh}
 .side{display:none}
 .main{padding:16px 16px 96px;max-width:1180px;width:100%;margin:0 auto}
+.rfb{display:inline-flex;align-items:center;gap:8px;margin-left:auto;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-weight:600;padding:9px 14px;border-radius:12px}
+.rfb svg{width:20px;height:20px}
+.rfb:disabled{opacity:.6}
+@keyframes gira{to{transform:rotate(360deg)}}
+.rfb.gira svg{animation:gira .9s linear infinite}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .mhead h1{font-size:1.5rem}
 .kbtn{display:none;border:1px solid var(--bd);color:var(--mut);font-weight:500;padding:8px 14px;border-radius:12px;background:var(--s1)}
@@ -231,12 +236,13 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.07</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.08</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
     <div class="mini"><b>DGP</b><button id="out2">Salir</button></div>
-    <header class="mhead"><h1 id="ptitle"></h1><button class="kbtn" id="kbtn" aria-label="Buscar o ir a">Buscar o ir a <b>Ctrl K</b></button></header>
+    <header class="mhead"><h1 id="ptitle"></h1><button id="refrescar" class="rfb" aria-label="Actualizar todo"></button><button class="kbtn" id="kbtn" aria-label="Buscar o ir a">Buscar o ir a <b>Ctrl K</b></button></header>
+    <div class="m" id="rfmsg" aria-live="polite" style="margin:-8px 0 12px;min-height:1.2em"></div>
 
     <section id="v-deuda" hidden>
       <div class="hero" id="hero"></div>
@@ -489,6 +495,36 @@ $('v-balance').addEventListener('submit',async e=>{
   }
   pintarBalance();
 });
+
+/* actualizar todo: informes del banco, precios, balance y deuda */
+$('refrescar').innerHTML=ic('M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5')+'<span>Actualizar</span>';
+async function actualizarTodo(){
+  const b=$('refrescar'),m=$('rfmsg');if(b.disabled)return;
+  b.disabled=true;b.classList.add('gira');m.textContent='Actualizando…';
+  let nd=0,ndan=0,ok=true;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(session){
+      try{
+        const r=await fetch(SUPABASE_URL+'/functions/v1/importar-informes',{headers:{Authorization:'Bearer '+session.access_token,apikey:ANON_KEY}});
+        const j=await r.json();
+        if(!j.ok)ok=false;
+        (j.resultado||[]).forEach(x=>{if(x.nuevos>0){x.dueno==='diana'?nd+=x.nuevos:ndan+=x.nuevos}});
+        try{localStorage.setItem('dgp-inf',String(Date.now()))}catch(_){}
+      }catch(_){ok=false}
+    }
+    if(!sec)sec=secs[0];
+    const {data:bd}=await sb.from('balance').select('*').order('orden');if(bd)bal=bd;
+    await precioCripto();
+    if(sec)await cargarDeudaDatos();
+    await mostrarAviso();
+    if(!$('v-balance').hidden)pintarBalance();
+  }catch(_){ok=false}
+  const h=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  m.textContent=ok?`Actualizado a las ${h}. ${nd?nd+' movimientos nuevos de Diana por revisar. ':''}${ndan?ndan+' movimientos nuevos de tu cuenta. ':''}${(!nd&&!ndan)?'Sin informes nuevos.':''}`:'No se pudo actualizar todo. Inténtalo otra vez.';
+  b.disabled=false;b.classList.remove('gira');
+}
+$('refrescar').addEventListener('click',actualizarTodo);
 
 /* informes del banco: se buscan al abrir (como mucho cada 6 horas) y se avisa de lo nuevo */
 async function buscarInformes(){
@@ -1186,7 +1222,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.07', ROOT='../';
+  var BUILD='V6.08', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

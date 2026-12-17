@@ -1336,12 +1336,26 @@
   #navVelo.abierto{display:block;}
 }
 @media not all and (max-width:700px){ @media not all and (max-width:900px) and (pointer:coarse){ #navAbajo,#navLado,#navVelo{display:none;} } }
+
+.fin-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px;}
+#finalList{max-width:640px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;}
+.fin-line{position:relative;display:flex;align-items:center;gap:6px;padding:2px 0;border-radius:8px;}
+.fin-line.drag{opacity:.4;} .fin-line.sobre{box-shadow:0 -2px 0 var(--amber);}
+.fin-line .fin-grip{color:var(--muted);cursor:grab;padding:6px;user-select:none;touch-action:none;}
+.fin-line .fin-txt{flex:1;text-align:center;font-size:18px;line-height:1.55;color:var(--text);outline:none;padding:4px 6px;border-radius:6px;}
+.fin-line .fin-txt:focus{background:var(--card);}
+.fin-line.hueco .fin-txt{height:22px;border-top:1px dashed var(--line);border-radius:0;}
+.fin-line .fin-x{background:none;border:0;color:var(--muted);padding:6px 8px;cursor:pointer;font-size:16px;opacity:.5;}
+.fin-line:hover .fin-x{opacity:1;}
+.p2-llevar{background:var(--card);border:1px solid var(--line);color:var(--amber);border-radius:8px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
+.p2-llevar.hecho{background:var(--amber-dim);border-color:var(--amber);}
+.p2-llevar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.24</div>
+<div id="verBadge">V6.25</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -1516,6 +1530,7 @@
       <button class="view-btn active" id="lyricModeVersions">Versiones</button>
       <button class="view-btn" id="lyricModeUnified">Unificada</button>
       <button class="view-btn" id="lyricModePhase2">Fase 2</button>
+      <button class="view-btn" id="lyricModeFinal">Letra final</button>
     </div>
 
     <div id="lyricVersionsPane">
@@ -1568,6 +1583,14 @@
       <div id="unifiedList"></div>
     </div>
 
+    <div id="lyricFinalPane" style="display:none;">
+      <div class="fin-tools">
+        <button class="tool" id="finEspacio" title="Añadir un hueco entre estrofas">+ Hueco</button>
+        <button class="tool" id="finCopiar">Copiar</button>
+        <button class="tool" id="finVaciar">Vaciar</button>
+      </div>
+      <div id="finalList"></div>
+    </div>
     <div id="lyricPhase2Pane" style="display:none;">
       <p class="lyric-sub">Lo que ha sobrevivido a la criba. Arrastra para ordenar y vuelve a afinar.</p>
       <div class="uni-head">
@@ -5084,6 +5107,9 @@ function setLyricMode(m){
   document.getElementById("lyricModeVersions").classList.toggle("active", m === "versiones");
   document.getElementById("lyricModeUnified").classList.toggle("active", m === "unificada");
   document.getElementById("lyricModePhase2").classList.toggle("active", m === "fase2");
+  document.getElementById("lyricFinalPane").style.display = m === "final" ? "" : "none";
+  document.getElementById("lyricModeFinal").classList.toggle("active", m === "final");
+  if(m === "final" && window.renderFinal) renderFinal();
   saveDB();
   renderLyrics();
 }
@@ -5725,7 +5751,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.24', ROOT='../';
+  var BUILD='V6.25', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5854,6 +5880,62 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
   b.onclick=function(){ p.classList.toggle('abierto'); };
   document.addEventListener('click',function(e){ if(!p.contains(e.target)&&!b.contains(e.target)) p.classList.remove('abierto'); });
   pinta();
+})();
+</script>
+<script>
+/* Letra final: las líneas que llevas desde Fase 2, centradas, para ordenarlas. */
+(function(){
+  function fin(){ const cs=currentState(); if(!cs.finalLines) cs.finalLines=[]; return cs.finalLines; }
+  const ICO='<svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6"/></svg>';
+  function norm(t){ return (t||"").trim().toLowerCase(); }
+  window.renderFinal=function(){
+    const list=document.getElementById("finalList"); if(!list) return;
+    const L=fin(); list.innerHTML="";
+    if(!L.length){ list.innerHTML='<p style="text-align:center;color:var(--muted)">Lleva líneas desde Fase 2 con la flecha.</p>'; return; }
+    let dragI=null;
+    L.forEach((x,i)=>{
+      const row=document.createElement("div"); row.className="fin-line"+(x.hueco?" hueco":"");
+      const g=document.createElement("span"); g.className="fin-grip"; g.textContent="⠿"; g.draggable=true;
+      g.addEventListener("dragstart",e=>{ dragI=i; row.classList.add("drag"); e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain","f");}catch(_){ } });
+      g.addEventListener("dragend",()=>row.classList.remove("drag"));
+      /* móvil: arrastrar con el dedo */
+      g.addEventListener("touchstart",e=>{ dragI=i; row.classList.add("drag"); },{passive:true});
+      g.addEventListener("touchmove",e=>{ e.preventDefault(); const t=e.touches[0]; const el=document.elementFromPoint(t.clientX,t.clientY); list.querySelectorAll(".sobre").forEach(n=>n.classList.remove("sobre")); const r=el&&el.closest(".fin-line"); if(r) r.classList.add("sobre"); },{passive:false});
+      g.addEventListener("touchend",e=>{ const t=e.changedTouches[0]; const el=document.elementFromPoint(t.clientX,t.clientY); const r=el&&el.closest(".fin-line"); if(r){ mover(dragI,[...list.children].indexOf(r)); } else renderFinal(); });
+      row.addEventListener("dragover",e=>{ e.preventDefault(); row.classList.add("sobre"); });
+      row.addEventListener("dragleave",()=>row.classList.remove("sobre"));
+      row.addEventListener("drop",e=>{ e.preventDefault(); mover(dragI,i); });
+      const t=document.createElement("div"); t.className="fin-txt";
+      if(!x.hueco){ t.contentEditable="true"; t.textContent=x.text; t.addEventListener("blur",()=>{ const v=t.textContent.trim(); if(v!==x.text){ x.text=v; saveDB(); } }); }
+      const del=document.createElement("button"); del.className="fin-x"; del.textContent="✕"; del.title="Quitar";
+      del.onclick=()=>{ L.splice(i,1); saveDB(); renderFinal(); if(document.getElementById("phase2List")) renderPhase2(); };
+      row.append(g,t,del); list.appendChild(row);
+    });
+    function mover(a,b){ if(a==null||b==null||a===b){ renderFinal(); return; } const [it]=L.splice(a,1); L.splice(b,0,it); saveDB(); renderFinal(); }
+  };
+  document.getElementById("lyricModeFinal").addEventListener("click",()=>setLyricMode("final"));
+  document.getElementById("finEspacio").onclick=()=>{ fin().push({hueco:true}); saveDB(); renderFinal(); };
+  document.getElementById("finCopiar").onclick=(e)=>{ const t=fin().map(x=>x.hueco?"":x.text).join("\n"); copyText(t); flashBtn(e.currentTarget,"Copiado","Copiar"); };
+  document.getElementById("finVaciar").onclick=(e)=>{ const b=e.currentTarget; if(b.dataset.armed==="1"){ currentState().finalLines=[]; saveDB(); renderFinal(); renderPhase2(); b.dataset.armed=""; b.textContent="Vaciar"; return; } b.dataset.armed="1"; b.textContent="¿Seguro?"; setTimeout(()=>{ b.dataset.armed=""; b.textContent="Vaciar"; },3000); };
+  /* Botón flecha en cada línea de Fase 2 */
+  const _rp=renderPhase2;
+  renderPhase2=function(){
+    _rp.apply(this,arguments);
+    const L=fin(), ya=new Set(L.filter(x=>!x.hueco).map(x=>norm(x.text)));
+    document.querySelectorAll("#phase2List .uni-line").forEach(row=>{
+      if(row.querySelector(".p2-llevar")) return;
+      const tx=row.querySelector(".uni-text"); if(!tx) return;
+      const b=document.createElement("button"); b.className="p2-llevar"; b.innerHTML=ICO; b.title="";
+      const txt=()=>tx.textContent.trim();
+      if(ya.has(norm(txt()))) b.classList.add("hecho");
+      b.onclick=(e)=>{ e.stopPropagation(); const v=txt(); if(!v) return;
+        const k=L.findIndex(x=>!x.hueco&&norm(x.text)===norm(v));
+        if(k>=0) L.splice(k,1); else L.push({text:v});
+        b.classList.toggle("hecho",k<0); saveDB(); };
+      const body=row.querySelector(".uni-body"); row.insertBefore(b, body||null);
+    });
+  };
+  if(db.lastLyricMode==="final") setLyricMode("final");
 })();
 </script>
 </body>

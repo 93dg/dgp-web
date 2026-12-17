@@ -1311,12 +1311,19 @@
   #songSelect{max-width:calc(100% - 60px);}
   .controls,.tool-row,.uni-tools{flex-wrap:wrap;}
 }
+
+.mic-btn,.mic-warn{display:none!important;}
+#micFlota{position:fixed;right:22px;bottom:22px;z-index:9000;width:56px;height:56px;border-radius:50%;border:1px solid var(--amber);background:var(--amber-dim);color:var(--amber);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);}
+#micFlota svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+#micFlota.rec{background:#7a2020;border-color:#e05a5a;color:#fff;animation:micPulso 1.2s infinite;}
+@keyframes micPulso{50%{box-shadow:0 0 0 10px rgba(224,90,90,.15);}}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){ #micFlota.ok{display:flex;} }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.18</div>
+<div id="verBadge">V6.19</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5700,7 +5707,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.18', ROOT='../';
+  var BUILD='V6.19', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5730,6 +5737,37 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
   comprobar();
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') comprobar(); });
   setInterval(comprobar,300000);
+})();
+</script>
+<script>
+/* Un solo micrófono flotante (solo ordenador): dicta en el último campo de texto donde estabas. */
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  var b=document.createElement('button'); b.id='micFlota'; b.className='ok'; b.title='Dictar en el campo donde estás';
+  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  document.body.appendChild(b);
+  var ult=null, rec=null;
+  function esTexto(el){ return el && (el.tagName==='TEXTAREA' || (el.tagName==='INPUT' && /^(text|search|)$/.test(el.type)) || el.isContentEditable); }
+  document.addEventListener('focusin',function(e){ if(esTexto(e.target)) ult=e.target; });
+  b.addEventListener('mousedown',function(e){ e.preventDefault(); });
+  function mete(el,txt){
+    if(!el) return; txt=txt.trim(); if(!txt) return;
+    if(el.isContentEditable){ el.focus(); document.execCommand('insertText',false,(el.textContent&&!/\s$/.test(el.textContent)?' ':'')+txt); }
+    else{ var a=el.selectionStart!=null?el.selectionStart:el.value.length, z=el.selectionEnd!=null?el.selectionEnd:a, pre=el.value.slice(0,a);
+      var add=(pre&&!/\s$/.test(pre)?' ':'')+txt; el.value=pre+add+el.value.slice(z); var c=a+add.length; try{el.setSelectionRange(c,c);}catch(e){}
+      el.dispatchEvent(new Event('input',{bubbles:true})); }
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  b.addEventListener('click',function(){
+    if(rec){ rec.stop(); return; }
+    var dest=ult&&document.contains(ult)?ult:null;
+    if(!dest){ b.title='Pincha primero en un campo de texto'; b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:250}); return; }
+    rec=new SR(); rec.lang='es-ES'; rec.continuous=true; rec.interimResults=false;
+    rec.onresult=function(ev){ for(var i=ev.resultIndex;i<ev.results.length;i++) if(ev.results[i].isFinal) mete(dest,ev.results[i][0].transcript); };
+    rec.onend=function(){ rec=null; b.classList.remove('rec'); };
+    rec.onerror=function(){ rec=null; b.classList.remove('rec'); };
+    try{ rec.start(); b.classList.add('rec'); dest.focus(); }catch(e){ rec=null; }
+  });
 })();
 </script>
 </body>

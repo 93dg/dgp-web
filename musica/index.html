@@ -1372,7 +1372,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.29</div>
+<div id="verBadge">V6.30</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -1919,6 +1919,9 @@ async function loadDB(){
   try{
     const res = await window.storage.get(STORAGE_KEY, false);
     if(res && res.value){ db = JSON.parse(res.value); }
+    /* El sitio donde estabas en ESTE aparato manda sobre lo que venga de la nube */
+    try{ const st=JSON.parse(localStorage.getItem("musica-sitio")||"null");
+      if(st){ ["currentSong","lastView","lastLyricMode","lastUniSort"].forEach(k=>{ if(st[k]!==undefined) db[k]=st[k]; }); window.__sitioY=st.y||0; } }catch(e){}
   }catch(e){ /* usa valores por defecto */ }
   if(!db.songs) db.songs = {};
   if(!db.notes) db.notes = {};
@@ -1945,6 +1948,7 @@ async function loadDB(){
   }
   if(db.lastLyricMode && db.lastLyricMode !== "versiones") setLyricMode(db.lastLyricMode);
   if(db.lastView && db.lastView !== "estilos") switchView(db.lastView);
+  if(window.__sitioY) setTimeout(()=>window.scrollTo(0,window.__sitioY),350);
 }
 
 let saveTimer = null;
@@ -5772,7 +5776,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.29', ROOT='../';
+  var BUILD='V6.30', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -6009,6 +6013,16 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
     });
   };
   if(db.lastLyricMode==="final") setLyricMode("final");
+})();
+</script>
+<script>
+/* Recordar dónde estabas (pestaña, modo de letra, canción y altura) en este aparato. */
+(function(){
+  function guarda(){ try{ localStorage.setItem("musica-sitio",JSON.stringify({currentSong:db.currentSong,lastView:db.lastView,lastLyricMode:db.lastLyricMode,lastUniSort:db.lastUniSort,y:window.scrollY})); }catch(e){} }
+  let t=null; addEventListener("scroll",()=>{ clearTimeout(t); t=setTimeout(guarda,300); },{passive:true});
+  addEventListener("click",()=>setTimeout(guarda,50),true);
+  addEventListener("change",()=>setTimeout(guarda,50),true);
+  addEventListener("pagehide",guarda); document.addEventListener("visibilitychange",()=>{ if(document.hidden) guarda(); });
 })();
 </script>
 </body>

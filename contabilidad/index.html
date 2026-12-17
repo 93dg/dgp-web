@@ -238,7 +238,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.11</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.12</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -466,7 +466,7 @@ function pintarBalance(){
 
 /* ---- piso (vivienda / negocio) ---- */
 const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['explotacion','Explotación'],['cuentas','Cuentas'],['cambiar','Cambiar hipoteca'],['docs','Documentos'],['pendientes','Pendientes']];
-let pisoF=[],pisoD=[],pisoM=[],pisoTab='menu',pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
+let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 async function montarPiso(){
   const el=$('v-piso');el.innerHTML='<div class="m">Cargando</div>';
   const [a,b,c]=await Promise.all([sb.from('fichas').select('*').eq('ficha','piso').order('apartado').order('orden'),sb.from('documentos').select('*').eq('ficha','piso').order('orden'),sb.from('piso_movs').select('*').eq('ficha','piso').order('f')]);
@@ -479,33 +479,35 @@ function pFilas(ap,grupos){
   const gs=[...new Set(L.map(x=>x.grupo))];
   return gs.map(g=>`<div class="bg"><div class="gt2"><span>${esc(g)}</span></div>`+L.filter(x=>x.grupo===g).map(x=>`<div class="bi" style="cursor:default;align-items:flex-start"><div class="bt"><div class="bn">${esc(x.etiqueta)}</div>${x.nota?`<div class="bs">${esc(x.nota)}</div>`:''}</div><div class="bv ${x.estado==='pendiente'?'warn':x.estado==='revisar'?'warn':''}" style="max-width:55%;overflow-wrap:anywhere">${esc(x.valor)}${x.estado==='revisar'?'<div class="bs warn">Por revisar</div>':''}</div></div>`).join('')+`</div>`).join('');
 }
-function pintarPiso(){
-  const nP=pisoF.filter(x=>x.estado!=='confirmado').length;
-  const PIC={resumen:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',hipoteca:'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18',seguros:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',propietarios:'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0',inmueble:'M4 21V5l8-2 8 2v16M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4',compra:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',explotacion:'M3 3v18h18M7 15l4-4 3 3 5-6',cuentas:'M3 7h18v12H3zM3 11h18M7 15h3',cambiar:'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',docs:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',pendientes:'M12 8v5M12 16.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'};
+function pisoCont(K,nP){
   let h='';
-  if(pisoTab==='menu'){
-    $('v-piso').innerHTML=`<div class="bg" style="padding:6px 6px">`+PTABS.map(([k,t],n)=>`<div class="bi" data-pt="${k}" role="button" tabindex="0" style="${n?'':'border-top:0;'}padding:16px 10px"><span class="av" style="--h:${(n*37)%360}" aria-hidden="true">${ic(PIC[k])}</span><div class="bt"><div class="bn" style="font-size:1.05rem">${t}</div></div>${k==='pendientes'&&nP?`<span class="warn" style="font-weight:700">${nP}</span>`:''}<span class="m" aria-hidden="true">›</span></div>`).join('')+`</div>`;
-    return;
-  }
-  h=`<button data-pt="menu" style="display:flex;align-items:center;gap:8px;padding:12px 14px;margin:0 0 12px -6px;font-weight:700;font-size:1rem;border-radius:14px">‹ Piso</button><h2 style="margin:0 0 12px;font-size:1.25rem">${esc(PTABS.find(x=>x[0]===pisoTab)[1])}</h2>`;
-  if(pisoTab==='resumen'){
+  if(K==='resumen'){
     h+=`<div class="bnet"><div class="m">Piso de la calle Federico Ruiz Vertedor, Fuengirola</div><div class="big num">${esc(pF('cuota_mes').valor)}<span class="m"> al mes</span></div>
       <div class="m">Cuota de la hipoteca de Sabadell al ${esc(pF('tin').valor)}. Con los seguros, ${esc(pF('tot_hip_seg').valor)}.</div>
       <div class="dos"><div><span class="m">Capital pendiente</span><b class="num neg">${esc(pF('pend_fin_2026').valor)}</b></div><div><span class="m">Último precio anunciado</span><b class="num pos">${esc(pF('anunc').valor)}</b></div></div></div>
       <div class="bg"><div class="gt2"><span>Lo esencial</span></div>`+
       [['Propietarios','DG 50 % y DC 50 %'],['Compra','130.000 € en enero de 2024'],['Puesto por los dos','55.499 €'],['Deuda sobre valor',pF('deuda_val').valor],['Beneficio máximo estimado','10.000 € al año']].map(([a,b])=>`<div class="bi" style="cursor:default"><div class="bt"><div class="bn">${a}</div></div><div class="bv">${esc(b)}</div></div>`).join('')+
-      `</div><button data-pt="pendientes" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);font-weight:600">${nP} cosas por confirmar o revisar</button>`;
-  }else if(pisoTab==='cuentas'){
+      `</div><button data-pto="pendientes" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);font-weight:600">${nP} cosas por confirmar o revisar</button>`;
+  }else if(K==='cuentas'){
     h+=pintarCuentas();
-  }else if(pisoTab==='docs'){
+  }else if(K==='docs'){
     h+=pisoD.map(d=>{const ab=pisoDoc===d.id;return `<div class="bg"><div class="bi" style="border-top:0;cursor:pointer" data-pd="${d.id}" role="button" tabindex="0"><div class="bt"><div class="bn">${esc(d.titulo)}</div><div class="bs">${esc(d.tipo)} · ${esc(d.fecha)}</div><div class="bs">${esc(d.resumen)}</div></div><div class="bv">${ab?'Cerrar':'Abrir'}</div></div>${ab?`<div style="white-space:pre-wrap;line-height:1.5;font-size:.92rem;padding:10px 0 6px;border-top:1px solid var(--bd)">${esc(d.texto)}</div>`:''}</div>`}).join('')+`<div class="m">Aquí irán los demás documentos que me vayas pasando.</div>`;
-  }else if(pisoTab==='pendientes'){
+  }else if(K==='pendientes'){
     h+=pFilas('pendientes')+(()=>{const R=pisoF.filter(x=>x.estado==='revisar'&&x.apartado!=='pendientes');return R.length?`<div class="bg"><div class="gt2"><span>Cifras que no cuadran entre documentos</span></div>`+R.map(x=>`<div class="bi" style="cursor:default;align-items:flex-start"><div class="bt"><div class="bn">${esc(x.etiqueta)}</div><div class="bs">${esc(x.nota||'')}</div></div><div class="bv" style="max-width:50%;overflow-wrap:anywhere">${esc(x.valor)}</div></div>`).join('')+`</div>`:''})();
-  }else h+=pFilas(pisoTab);
-  $('v-piso').innerHTML=h;
+  }else h+=pFilas(K);
+  return h;
+}
+function pintarPiso(){
+  const nP=pisoF.filter(x=>x.estado!=='confirmado').length;
+  const PIC={resumen:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',hipoteca:'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18',seguros:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',propietarios:'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0',inmueble:'M4 21V5l8-2 8 2v16M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4',compra:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',explotacion:'M3 3v18h18M7 15l4-4 3 3 5-6',cuentas:'M3 7h18v12H3zM3 11h18M7 15h3',cambiar:'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',docs:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',pendientes:'M12 8v5M12 16.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'};
+  $('v-piso').innerHTML=PTABS.map(([k,t],n)=>{
+    const ab=pisoAb.has(k);
+    return `<div class="bg" style="padding:2px 6px;margin-bottom:${ab?8:12}px"><div class="bi" data-pt="${k}" role="button" tabindex="0" aria-expanded="${ab}" style="border-top:0;padding:16px 10px"><span class="av" style="--h:${(n*37)%360}" aria-hidden="true">${ic(PIC[k])}</span><div class="bt"><div class="bn" style="font-size:1.05rem">${t}</div></div>${k==='pendientes'&&nP?`<span class="warn" style="font-weight:700">${nP}</span>`:''}<span class="m" aria-hidden="true" style="font-size:1.3rem;transform:rotate(${ab?90:0}deg);transition:transform .15s">›</span></div></div>`+(ab?`<div style="margin:0 0 16px">${pisoCont(k,nP)}</div>`:'');
+  }).join('');
 }
 $('v-piso').addEventListener('click',e=>{
-  const t=e.target.closest('[data-pt]');if(t){pisoTab=t.dataset.pt;pintarPiso();window.scrollTo(0,0);return}
+  const to=e.target.closest('[data-pto]');if(to){pisoAb.add(to.dataset.pto);pintarPiso();return}
+  const t=e.target.closest('[data-pt]');if(t){const k=t.dataset.pt;pisoAb.has(k)?pisoAb.delete(k):pisoAb.add(k);pintarPiso();return}
   const d=e.target.closest('[data-pd]');if(d){pisoDoc=pisoDoc===d.dataset.pd?null:d.dataset.pd;pintarPiso()}
 });
 
@@ -1320,7 +1322,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.11', ROOT='../';
+  var BUILD='V6.12', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

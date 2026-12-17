@@ -1344,7 +1344,9 @@
 .fin-line .fin-grip{color:var(--muted);cursor:grab;padding:6px;user-select:none;touch-action:none;}
 .fin-line .fin-txt{flex:1;text-align:center;font-size:18px;line-height:1.55;color:var(--text);outline:none;padding:4px 6px;border-radius:6px;}
 .fin-line .fin-txt:focus{background:var(--card);}
-.fin-line.hueco .fin-txt{height:22px;border-top:1px dashed var(--line);border-radius:0;}
+.fin-line.hueco .fin-txt{min-height:28px;}
+.fin-line.hueco .fin-grip,.fin-line.hueco .fin-x{opacity:0;}
+.fin-line.hueco:hover .fin-grip,.fin-line.hueco:hover .fin-x,.fin-line.hueco:focus-within .fin-x{opacity:.6;}
 .fin-line .fin-x{background:none;border:0;color:var(--muted);padding:6px 8px;cursor:pointer;font-size:16px;opacity:.5;}
 .fin-line:hover .fin-x{opacity:1;}
 .p2-llevar{background:var(--card);border:1px solid var(--line);color:var(--amber);border-radius:8px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
@@ -1369,7 +1371,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.27</div>
+<div id="verBadge">V6.28</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5769,7 +5771,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.27', ROOT='../';
+  var BUILD='V6.28', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5930,12 +5932,17 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
       row.addEventListener("dragleave",()=>row.classList.remove("sobre"));
       row.addEventListener("drop",e=>{ e.preventDefault(); mover(dragI,i); });
       const t=document.createElement("div"); t.className="fin-txt";
-      if(!x.hueco){ t.contentEditable="true"; t.textContent=x.text; t.addEventListener("blur",()=>{ const v=t.textContent.trim(); if(!v){ const k=L.indexOf(x); if(k>=0){ L.splice(k,1); saveDB(); setTimeout(renderFinal,0); } return; } if(v!==x.text){ x.text=v; saveDB(); } }); }
+      t.contentEditable="true"; t.textContent=x.hueco?"":x.text;
+      t.addEventListener("blur",()=>{ const v=t.textContent.trim();
+        if(x.hueco){ if(v){ delete x.hueco; x.text=v; saveDB(); setTimeout(renderFinal,0); } return; }
+        if(!v){ const k=L.indexOf(x); if(k>=0){ L.splice(k,1); saveDB(); setTimeout(renderFinal,0); } return; }
+        if(v!==x.text){ x.text=v; saveDB(); } });
       const del=document.createElement("button"); del.className="fin-x"; del.textContent="✕"; del.title="Quitar";
       del.onclick=()=>{ L.splice(i,1); saveDB(); renderFinal(); if(document.getElementById("phase2List")) renderPhase2(); };
       const sg=document.createElement("button"); sg.className="fin-sug"; sg.title="Sugerir";
       sg.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>';
       if(x.hueco) sg.style.visibility="hidden";
+      if(x.hueco) del.title="Quitar este hueco";
       sg.onclick=()=>{ const ab=list.querySelector(".fin-opc"); if(ab){ const era=ab.dataset.i==i; ab.remove(); if(era) return; }
         const box=document.createElement("div"); box.className="fin-opc"; box.dataset.i=i;
         const ops=finSugerir(i);

@@ -1359,12 +1359,17 @@
 .fin-opc{max-width:600px;margin:2px auto 10px;display:flex;flex-direction:column;gap:4px;}
 .fin-opc button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:10px;border-radius:8px;text-align:center;cursor:pointer;}
 .fin-opc button small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+
+.fin-mas{height:14px;display:flex;align-items:center;justify-content:center;position:relative;}
+.fin-mas button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--amber);font-size:15px;line-height:1;padding:0;cursor:pointer;opacity:.35;}
+.fin-mas:hover button,.fin-mas button:focus{opacity:1;}
+@media (pointer:coarse){ .fin-mas{height:22px;} .fin-mas button{opacity:.6;width:26px;height:26px;} }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.26</div>
+<div id="verBadge">V6.27</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5764,7 +5769,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.26', ROOT='../';
+  var BUILD='V6.27', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5906,7 +5911,13 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
     const L=fin(); list.innerHTML="";
     if(!L.length){ list.innerHTML='<p style="text-align:center;color:var(--muted)">Lleva líneas desde Fase 2 con la flecha.</p>'; return; }
     let dragI=null;
+    const mas=(pos)=>{ const d=document.createElement("div"); d.className="fin-mas";
+      const b=document.createElement("button"); b.textContent="+"; b.title="Añadir línea aquí";
+      b.onclick=()=>{ L.splice(pos,0,{text:""}); saveDB(); renderFinal();
+        const t=list.querySelectorAll(".fin-line")[pos]; const e=t&&t.querySelector(".fin-txt"); if(e) e.focus(); };
+      d.appendChild(b); return d; };
     L.forEach((x,i)=>{
+      list.appendChild(mas(i));
       const row=document.createElement("div"); row.className="fin-line"+(x.hueco?" hueco":"");
       const g=document.createElement("span"); g.className="fin-grip"; g.textContent="⠿"; g.draggable=true;
       g.addEventListener("dragstart",e=>{ dragI=i; row.classList.add("drag"); e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain","f");}catch(_){ } });
@@ -5914,12 +5925,12 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
       /* móvil: arrastrar con el dedo */
       g.addEventListener("touchstart",e=>{ dragI=i; row.classList.add("drag"); },{passive:true});
       g.addEventListener("touchmove",e=>{ e.preventDefault(); const t=e.touches[0]; const el=document.elementFromPoint(t.clientX,t.clientY); list.querySelectorAll(".sobre").forEach(n=>n.classList.remove("sobre")); const r=el&&el.closest(".fin-line"); if(r) r.classList.add("sobre"); },{passive:false});
-      g.addEventListener("touchend",e=>{ const t=e.changedTouches[0]; const el=document.elementFromPoint(t.clientX,t.clientY); const r=el&&el.closest(".fin-line"); if(r){ mover(dragI,[...list.children].indexOf(r)); } else renderFinal(); });
+      g.addEventListener("touchend",e=>{ const t=e.changedTouches[0]; const el=document.elementFromPoint(t.clientX,t.clientY); const r=el&&el.closest(".fin-line"); if(r){ mover(dragI,[...list.querySelectorAll(".fin-line")].indexOf(r)); } else renderFinal(); });
       row.addEventListener("dragover",e=>{ e.preventDefault(); row.classList.add("sobre"); });
       row.addEventListener("dragleave",()=>row.classList.remove("sobre"));
       row.addEventListener("drop",e=>{ e.preventDefault(); mover(dragI,i); });
       const t=document.createElement("div"); t.className="fin-txt";
-      if(!x.hueco){ t.contentEditable="true"; t.textContent=x.text; t.addEventListener("blur",()=>{ const v=t.textContent.trim(); if(v!==x.text){ x.text=v; saveDB(); } }); }
+      if(!x.hueco){ t.contentEditable="true"; t.textContent=x.text; t.addEventListener("blur",()=>{ const v=t.textContent.trim(); if(!v){ const k=L.indexOf(x); if(k>=0){ L.splice(k,1); saveDB(); setTimeout(renderFinal,0); } return; } if(v!==x.text){ x.text=v; saveDB(); } }); }
       const del=document.createElement("button"); del.className="fin-x"; del.textContent="✕"; del.title="Quitar";
       del.onclick=()=>{ L.splice(i,1); saveDB(); renderFinal(); if(document.getElementById("phase2List")) renderPhase2(); };
       const sg=document.createElement("button"); sg.className="fin-sug"; sg.title="Sugerir";
@@ -5934,6 +5945,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
         row.after(box); };
       row.append(g,t,sg,del); list.appendChild(row);
     });
+    list.appendChild(mas(L.length));
     function mover(a,b){ if(a==null||b==null||a===b){ renderFinal(); return; } const [it]=L.splice(a,1); L.splice(b,0,it); saveDB(); renderFinal(); }
   };
   document.getElementById("lyricModeFinal").addEventListener("click",()=>setLyricMode("final"));

@@ -1350,12 +1350,21 @@
 .p2-llevar{background:var(--card);border:1px solid var(--line);color:var(--amber);border-radius:8px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
 .p2-llevar.hecho{background:var(--amber-dim);border-color:var(--amber);}
 .p2-llevar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+.fin-pegar{max-width:640px;margin:10px auto 0;display:flex;gap:8px;align-items:stretch;}
+.fin-pegar textarea{flex:1;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);resize:vertical;}
+.fin-pegar button{font-size:22px;min-width:48px;}
+.fin-sug{background:none;border:0;color:var(--amber);padding:6px;cursor:pointer;opacity:.7;}
+.fin-sug:hover{opacity:1;} .fin-sug svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.fin-opc{max-width:600px;margin:2px auto 10px;display:flex;flex-direction:column;gap:4px;}
+.fin-opc button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:10px;border-radius:8px;text-align:center;cursor:pointer;}
+.fin-opc button small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.25</div>
+<div id="verBadge">V6.26</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -1584,6 +1593,10 @@
     </div>
 
     <div id="lyricFinalPane" style="display:none;">
+      <div class="fin-pegar">
+        <textarea id="finPegar" rows="3" placeholder="Pega aquí tu letra y se separa línea por línea"></textarea>
+        <button class="tool primary" id="finPegarBtn" title="Añadir">+</button>
+      </div>
       <div class="fin-tools">
         <button class="tool" id="finEspacio" title="Añadir un hueco entre estrofas">+ Hueco</button>
         <button class="tool" id="finCopiar">Copiar</button>
@@ -5751,7 +5764,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.25', ROOT='../';
+  var BUILD='V6.26', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5909,11 +5922,49 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
       if(!x.hueco){ t.contentEditable="true"; t.textContent=x.text; t.addEventListener("blur",()=>{ const v=t.textContent.trim(); if(v!==x.text){ x.text=v; saveDB(); } }); }
       const del=document.createElement("button"); del.className="fin-x"; del.textContent="✕"; del.title="Quitar";
       del.onclick=()=>{ L.splice(i,1); saveDB(); renderFinal(); if(document.getElementById("phase2List")) renderPhase2(); };
-      row.append(g,t,del); list.appendChild(row);
+      const sg=document.createElement("button"); sg.className="fin-sug"; sg.title="Sugerir";
+      sg.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>';
+      if(x.hueco) sg.style.visibility="hidden";
+      sg.onclick=()=>{ const ab=list.querySelector(".fin-opc"); if(ab){ const era=ab.dataset.i==i; ab.remove(); if(era) return; }
+        const box=document.createElement("div"); box.className="fin-opc"; box.dataset.i=i;
+        const ops=finSugerir(i);
+        if(!ops.length) box.innerHTML='<div style="text-align:center;color:var(--muted)">No encuentro ninguna de las tuyas que encaje aquí.</div>';
+        ops.forEach(o=>{ const b=document.createElement("button"); b.innerHTML=o.text.replace(/</g,"&lt;")+(o.por?"<small>"+o.por+"</small>":"");
+          b.onclick=()=>{ x.text=o.text; saveDB(); renderFinal(); }; box.appendChild(b); });
+        row.after(box); };
+      row.append(g,t,sg,del); list.appendChild(row);
     });
     function mover(a,b){ if(a==null||b==null||a===b){ renderFinal(); return; } const [it]=L.splice(a,1); L.splice(b,0,it); saveDB(); renderFinal(); }
   };
   document.getElementById("lyricModeFinal").addEventListener("click",()=>setLyricMode("final"));
+  document.getElementById("finPegarBtn").onclick=()=>{
+    const ta=document.getElementById("finPegar"), L=fin(); let antesHueco=false;
+    ta.value.split(/\r?\n/).forEach(l=>{ const t=l.trim();
+      if(!t){ if(L.length && !antesHueco){ L.push({hueco:true}); antesHueco=true; } return; }
+      L.push({text:t}); antesHueco=false; });
+    ta.value=""; saveDB(); renderFinal(); if(document.getElementById("phase2List")) renderPhase2();
+  };
+  /* Sugerir: busca entre TUS líneas (todas las versiones) las que mejor encajan en ese hueco:
+     que rimen con la de antes o la de después, largo parecido, y primero las que marcaste mejor. */
+  const PESO={love:3,like:2,meh:0.5,no:-5};
+  window.finSugerir=function(i){
+    const L=fin(), x=L[i]; if(!x) return [];
+    const vecino=k=>{ for(let j=k;j>=0&&j<L.length;j+=(k<i?-1:1)){ if(!L[j].hueco) return L[j].text; } return ""; };
+    const ant=vecino(i-1), sig=vecino(i+1);
+    const rA=ant?rimaDe(ant):"", rS=sig?rimaDe(sig):"", sil=silabasDe(x.text||ant||sig||"");
+    const usadas=new Set(L.filter(y=>!y.hueco).map(y=>norm(y.text)));
+    const m1=marksBag(), m2=(typeof marks2Bag==="function")?marks2Bag():{};
+    const pal=new Set(norm(x.text).split(/\W+/).filter(w=>w.length>3));
+    return unifiedLines().filter(l=>!usadas.has(norm(l.text))).map(l=>{
+      const mk=(m2[l.key]||{}).mark||(m1[l.key]||{}).mark||"", r=rimaDe(l.text);
+      let sc=(PESO[mk]||1);
+      if(r&&(r===rA||r===rS)) sc+=4;
+      sc-=Math.abs(silabasDe(l.text)-sil)*0.25;
+      norm(l.text).split(/\W+/).forEach(w=>{ if(pal.has(w)) sc+=1; });
+      const por=[]; if(r&&r===rA) por.push("rima con la de antes"); if(r&&r===rS) por.push("rima con la de después"); if(mk==="love") por.push("te encanta"); else if(mk==="like") por.push("te gusta");
+      return {text:l.text,sc,por:por.join(" · ")};
+    }).filter(o=>o.sc>-3).sort((a,b)=>b.sc-a.sc).slice(0,5);
+  };
   document.getElementById("finEspacio").onclick=()=>{ fin().push({hueco:true}); saveDB(); renderFinal(); };
   document.getElementById("finCopiar").onclick=(e)=>{ const t=fin().map(x=>x.hueco?"":x.text).join("\n"); copyText(t); flashBtn(e.currentTarget,"Copiado","Copiar"); };
   document.getElementById("finVaciar").onclick=(e)=>{ const b=e.currentTarget; if(b.dataset.armed==="1"){ currentState().finalLines=[]; saveDB(); renderFinal(); renderPhase2(); b.dataset.armed=""; b.textContent="Vaciar"; return; } b.dataset.armed="1"; b.textContent="¿Seguro?"; setTimeout(()=>{ b.dataset.armed=""; b.textContent="Vaciar"; },3000); };

@@ -101,6 +101,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
  .kbtn{display:inline-flex;align-items:center}
  .mini{display:none}
 }
+.shell>*{min-width:0}
+#v-piso{min-width:0;max-width:100%}
 .tabs{display:flex;flex-wrap:wrap;gap:2px 6px;border-bottom:1px solid var(--bd);margin:0 0 14px}
 .tab{color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px}
 .tab.on{color:var(--tx);border-bottom-color:var(--ac)}
@@ -236,7 +238,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.08</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.09</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -252,6 +254,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
     </section>
 
     <section id="v-balance" hidden></section>
+    <section id="v-piso" hidden></section>
 
     <section id="v-tabla" hidden>
       <div class="tools">
@@ -334,8 +337,8 @@ async function cargarSecciones(){
   const {data:r,error}=await sb.from('secciones').select('*').order('orden');
   if(error){$('ptitle').textContent='No se pudieron cargar las secciones';return}
   secs=r.filter(s=>s.tipo==='deuda');
-  APP=[{slug:'balance',nombre:'Balance',tipo:'balance'},...secs];
-  const items=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):icoSec(s)}<span>${esc(s.nombre)}</span></button>`).join('');
+  APP=[{slug:'balance',nombre:'Balance',tipo:'balance'},{slug:'piso',nombre:'Piso',tipo:'piso'},...secs];
+  const items=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):s.tipo==='piso'?ic(TICO.i):icoSec(s)}<span>${esc(s.nombre)}</span></button>`).join('');
   $('nav').innerHTML=items;
   const tb=$('tabbar');tb.className='tabbar';tb.style.display='';
   tb.innerHTML=items+`<button data-mas aria-pressed="false">${ic(TICO.mas)}<span>Más</span></button>`;
@@ -347,11 +350,19 @@ async function abrir(slug){
     if(UI.seccion!==slug)setUI('seccion',slug);
     document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('ptitle').textContent='Balance';
-    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=false;
+    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-piso').hidden=true;$('v-balance').hidden=false;
     window.scrollTo(0,0);
     return montarBalance();
   }
-  $('v-balance').hidden=true;
+  if(slug==='piso'){
+    if(UI.seccion!==slug)setUI('seccion',slug);
+    document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    $('ptitle').textContent='Piso';
+    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=true;$('v-piso').hidden=false;
+    window.scrollTo(0,0);
+    return montarPiso();
+  }
+  $('v-balance').hidden=true;$('v-piso').hidden=true;
   sec=secs.find(s=>s.slug===slug);if(!sec)return;
   if(UI.seccion!==slug)setUI('seccion',slug);
   document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -452,6 +463,43 @@ function pintarBalance(){
   h+=`<div id="bnuevo">${abiertas.has('b:nuevo')?formBal(null):'<button data-bnuevo style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);font-weight:600">Añadir algo al balance</button>'}</div>`;
   $('v-balance').innerHTML=h;
 }
+
+/* ---- piso (vivienda / negocio) ---- */
+const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['explotacion','Explotación'],['cambiar','Cambiar hipoteca'],['docs','Documentos'],['pendientes','Pendientes']];
+let pisoF=[],pisoD=[],pisoTab='resumen',pisoDoc=null;
+async function montarPiso(){
+  const el=$('v-piso');el.innerHTML='<div class="m">Cargando</div>';
+  const [a,b]=await Promise.all([sb.from('fichas').select('*').eq('ficha','piso').order('apartado').order('orden'),sb.from('documentos').select('*').eq('ficha','piso').order('orden')]);
+  if(a.error||b.error){el.innerHTML='<div class="m">Error: '+esc((a.error||b.error).message)+'</div>';return}
+  pisoF=a.data||[];pisoD=b.data||[];pintarPiso();
+}
+const pF=k=>pisoF.find(x=>x.clave===k)||{};
+function pFilas(ap,grupos){
+  const L=pisoF.filter(x=>x.apartado===ap).sort((x,y)=>x.orden-y.orden);
+  const gs=[...new Set(L.map(x=>x.grupo))];
+  return gs.map(g=>`<div class="bg"><div class="gt2"><span>${esc(g)}</span></div>`+L.filter(x=>x.grupo===g).map(x=>`<div class="bi" style="cursor:default;align-items:flex-start"><div class="bt"><div class="bn">${esc(x.etiqueta)}</div>${x.nota?`<div class="bs">${esc(x.nota)}</div>`:''}</div><div class="bv ${x.estado==='pendiente'?'warn':x.estado==='revisar'?'warn':''}" style="max-width:55%;overflow-wrap:anywhere">${esc(x.valor)}${x.estado==='revisar'?'<div class="bs warn">Por revisar</div>':''}</div></div>`).join('')+`</div>`).join('');
+}
+function pintarPiso(){
+  const nP=pisoF.filter(x=>x.estado!=='confirmado').length;
+  let h=`<div class="tabs" role="tablist" aria-label="Apartados del piso" style="flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none">`+PTABS.map(([k,t])=>`<button class="tab ${pisoTab===k?'on':''}" role="tab" aria-selected="${pisoTab===k}" data-pt="${k}">${t}${k==='pendientes'&&nP?`<span class="bd">${nP}</span>`:''}</button>`).join('')+`</div>`;
+  if(pisoTab==='resumen'){
+    h+=`<div class="bnet"><div class="m">Piso de la calle Federico Ruiz Vertedor, Fuengirola</div><div class="big num">${esc(pF('cuota_mes').valor)}<span class="m"> al mes</span></div>
+      <div class="m">Cuota de la hipoteca de Sabadell al ${esc(pF('tin').valor)}. Con los seguros, ${esc(pF('tot_hip_seg').valor)}.</div>
+      <div class="dos"><div><span class="m">Capital pendiente</span><b class="num neg">${esc(pF('pend_fin_2026').valor)}</b></div><div><span class="m">Último precio anunciado</span><b class="num pos">${esc(pF('anunc').valor)}</b></div></div></div>
+      <div class="bg"><div class="gt2"><span>Lo esencial</span></div>`+
+      [['Propietarios','DG 50 % y DC 50 %'],['Compra','130.000 € en enero de 2024'],['Puesto por los dos','55.499 €'],['Deuda sobre valor',pF('deuda_val').valor],['Beneficio máximo estimado','10.000 € al año']].map(([a,b])=>`<div class="bi" style="cursor:default"><div class="bt"><div class="bn">${a}</div></div><div class="bv">${esc(b)}</div></div>`).join('')+
+      `</div><button data-pt="pendientes" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);font-weight:600">${nP} cosas por confirmar o revisar</button>`;
+  }else if(pisoTab==='docs'){
+    h+=pisoD.map(d=>{const ab=pisoDoc===d.id;return `<div class="bg"><div class="bi" style="border-top:0;cursor:pointer" data-pd="${d.id}" role="button" tabindex="0"><div class="bt"><div class="bn">${esc(d.titulo)}</div><div class="bs">${esc(d.tipo)} · ${esc(d.fecha)}</div><div class="bs">${esc(d.resumen)}</div></div><div class="bv">${ab?'Cerrar':'Abrir'}</div></div>${ab?`<div style="white-space:pre-wrap;line-height:1.5;font-size:.92rem;padding:10px 0 6px;border-top:1px solid var(--bd)">${esc(d.texto)}</div>`:''}</div>`}).join('')+`<div class="m">Aquí irán los demás documentos que me vayas pasando.</div>`;
+  }else if(pisoTab==='pendientes'){
+    h+=pFilas('pendientes')+(()=>{const R=pisoF.filter(x=>x.estado==='revisar'&&x.apartado!=='pendientes');return R.length?`<div class="bg"><div class="gt2"><span>Cifras que no cuadran entre documentos</span></div>`+R.map(x=>`<div class="bi" style="cursor:default;align-items:flex-start"><div class="bt"><div class="bn">${esc(x.etiqueta)}</div><div class="bs">${esc(x.nota||'')}</div></div><div class="bv" style="max-width:50%;overflow-wrap:anywhere">${esc(x.valor)}</div></div>`).join('')+`</div>`:''})();
+  }else h+=pFilas(pisoTab);
+  $('v-piso').innerHTML=h;
+}
+$('v-piso').addEventListener('click',e=>{
+  const t=e.target.closest('[data-pt]');if(t){pisoTab=t.dataset.pt;pintarPiso();window.scrollTo(0,0);return}
+  const d=e.target.closest('[data-pd]');if(d){pisoDoc=pisoDoc===d.dataset.pd?null:d.dataset.pd;pintarPiso()}
+});
 function formBal(it){
   const n=!it,op=it&&it.datos&&it.datos.tipo==='opcion_compra',cr=it&&it.simbolo;
   return `<form class="bf" data-bform="${n?'nuevo':it.id}">
@@ -1222,7 +1270,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.08', ROOT='../';
+  var BUILD='V6.09', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

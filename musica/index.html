@@ -29,7 +29,7 @@
     return out;
   }
   var t=null, pend=null;
-  window.musicaNube={estado:'sin conectar'};
+  window.musicaNube={estado:'sin conectar', sbc:sbc};
   window.storage={
     async get(k){
       var loc=null; try{ var v=localStorage.getItem(k); loc=v?JSON.parse(v):null; }catch(e){}
@@ -1341,7 +1341,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.21</div>
+<div id="verBadge">V6.22</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5725,7 +5725,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.21', ROOT='../';
+  var BUILD='V6.22', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5816,6 +5816,26 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
     mas.classList.toggle('on',enResto); }
   var sw=document.querySelector('.view-switch'); if(sw) new MutationObserver(sync).observe(sw,{subtree:true,attributes:true,attributeFilter:['class']});
   sync();
+})();
+</script>
+<script>
+/* Si este aparato no tiene la sesión iniciada, pide entrar para usar las letras de la nube. */
+(async function(){
+  var n=window.musicaNube; if(!n||!n.sbc) return;
+  var r=await n.sbc.auth.getSession(); if(r&&r.data&&r.data.session) return;
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,8,6,.92);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<form style="width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px">'+
+    '<div style="font-size:17px;color:var(--text)">Entra para ver tus letras</div>'+
+    '<input id="mnEm" type="email" autocomplete="username" placeholder="Correo" style="font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)">'+
+    '<input id="mnPw" type="password" autocomplete="current-password" placeholder="Contraseña" style="font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)">'+
+    '<button style="font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--amber);background:var(--amber-dim);color:var(--amber)">Entrar</button>'+
+    '<div id="mnErr" style="color:#e05a5a;font-size:14px"></div></form>';
+  document.body.appendChild(d);
+  d.querySelector('form').onsubmit=async function(e){ e.preventDefault();
+    var x=await n.sbc.auth.signInWithPassword({email:document.getElementById('mnEm').value.trim(),password:document.getElementById('mnPw').value});
+    if(x.error){ document.getElementById('mnErr').textContent='No ha entrado: revisa correo y contraseña'; return; }
+    location.reload(); };
 })();
 </script>
 </body>

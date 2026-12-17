@@ -238,7 +238,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.09</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.10</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -465,13 +465,13 @@ function pintarBalance(){
 }
 
 /* ---- piso (vivienda / negocio) ---- */
-const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['explotacion','Explotación'],['cambiar','Cambiar hipoteca'],['docs','Documentos'],['pendientes','Pendientes']];
-let pisoF=[],pisoD=[],pisoTab='resumen',pisoDoc=null;
+const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['explotacion','Explotación'],['cuentas','Cuentas'],['cambiar','Cambiar hipoteca'],['docs','Documentos'],['pendientes','Pendientes']];
+let pisoF=[],pisoD=[],pisoM=[],pisoTab='resumen',pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 async function montarPiso(){
   const el=$('v-piso');el.innerHTML='<div class="m">Cargando</div>';
-  const [a,b]=await Promise.all([sb.from('fichas').select('*').eq('ficha','piso').order('apartado').order('orden'),sb.from('documentos').select('*').eq('ficha','piso').order('orden')]);
-  if(a.error||b.error){el.innerHTML='<div class="m">Error: '+esc((a.error||b.error).message)+'</div>';return}
-  pisoF=a.data||[];pisoD=b.data||[];pintarPiso();
+  const [a,b,c]=await Promise.all([sb.from('fichas').select('*').eq('ficha','piso').order('apartado').order('orden'),sb.from('documentos').select('*').eq('ficha','piso').order('orden'),sb.from('piso_movs').select('*').eq('ficha','piso').order('f')]);
+  if(a.error||b.error||c.error){el.innerHTML='<div class="m">Error: '+esc((a.error||b.error||c.error).message)+'</div>';return}
+  pisoF=a.data||[];pisoD=b.data||[];pisoM=c.data||[];pintarPiso();
 }
 const pF=k=>pisoF.find(x=>x.clave===k)||{};
 function pFilas(ap,grupos){
@@ -489,6 +489,8 @@ function pintarPiso(){
       <div class="bg"><div class="gt2"><span>Lo esencial</span></div>`+
       [['Propietarios','DG 50 % y DC 50 %'],['Compra','130.000 € en enero de 2024'],['Puesto por los dos','55.499 €'],['Deuda sobre valor',pF('deuda_val').valor],['Beneficio máximo estimado','10.000 € al año']].map(([a,b])=>`<div class="bi" style="cursor:default"><div class="bt"><div class="bn">${a}</div></div><div class="bv">${esc(b)}</div></div>`).join('')+
       `</div><button data-pt="pendientes" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);font-weight:600">${nP} cosas por confirmar o revisar</button>`;
+  }else if(pisoTab==='cuentas'){
+    h+=pintarCuentas();
   }else if(pisoTab==='docs'){
     h+=pisoD.map(d=>{const ab=pisoDoc===d.id;return `<div class="bg"><div class="bi" style="border-top:0;cursor:pointer" data-pd="${d.id}" role="button" tabindex="0"><div class="bt"><div class="bn">${esc(d.titulo)}</div><div class="bs">${esc(d.tipo)} · ${esc(d.fecha)}</div><div class="bs">${esc(d.resumen)}</div></div><div class="bv">${ab?'Cerrar':'Abrir'}</div></div>${ab?`<div style="white-space:pre-wrap;line-height:1.5;font-size:.92rem;padding:10px 0 6px;border-top:1px solid var(--bd)">${esc(d.texto)}</div>`:''}</div>`}).join('')+`<div class="m">Aquí irán los demás documentos que me vayas pasando.</div>`;
   }else if(pisoTab==='pendientes'){
@@ -499,6 +501,48 @@ function pintarPiso(){
 $('v-piso').addEventListener('click',e=>{
   const t=e.target.closest('[data-pt]');if(t){pisoTab=t.dataset.pt;pintarPiso();window.scrollTo(0,0);return}
   const d=e.target.closest('[data-pd]');if(d){pisoDoc=pisoDoc===d.dataset.pd?null:d.dataset.pd;pintarPiso()}
+});
+
+const MESN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const CGAS=['Hipoteca','Vida DG','Vida DC','Salud DG','Salud DC','Hogar','Luz','Agua','Fibra','IBI','Basura','Comunidad','Mantenimiento','Gestor','Limpieza','Reparaciones','Parking','Préstamo Leroy','Préstamo cocina'];
+const CING=['Reservas','Alquiler'];
+function pintarCuentas(){
+  const A=pisoAnio,Y=pisoM.filter(x=>String(x.f).slice(0,4)==A);
+  const mm=n=>Y.filter(x=>Number(String(x.f).slice(5,7))===n);
+  const res=n=>{const L=mm(n),i=L.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+Number(x.importe),0),g=L.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+Number(x.importe),0);return{L,i,g,n:i-g,v:L.length>0}};
+  const R=[...Array(12)].map((_,k)=>res(k+1));
+  const I=R.reduce((a,r)=>a+r.i,0),G=R.reduce((a,r)=>a+r.g,0),N=I-G,mx=Math.max(1,...R.map(r=>Math.abs(r.n)));
+  let h=`<div class="seg2" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;width:100%"><button data-ca="-1" aria-label="Año anterior">‹</button><b>${A}</b><button data-ca="1" aria-label="Año siguiente">›</button></div>
+   <div class="bnet"><div class="m">Resultado de ${A}</div><div class="big num ${sg(N)}">${f0(N)}</div><div class="dos"><div><span class="m">Ingresos</span><b class="num pos">${f0(I)}</b></div><div><span class="m">Gastos</span><b class="num neg">${f0(G)}</b></div></div>
+   <div style="display:flex;align-items:center;gap:4px;height:84px;margin-top:14px" aria-hidden="true">`+R.map(r=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:${r.n>=0?'flex-end':'flex-start'};height:100%"><div style="height:${r.v?Math.max(3,Math.round(Math.abs(r.n)/mx*40)):0}px;background:var(--${r.n>=0?'pos':'neg'});border-radius:3px;${r.n>=0?'margin-bottom:42px':'margin-top:42px'}"></div></div>`).join('')+`</div>
+   <div style="display:flex;gap:4px;font-size:.66rem;color:var(--mut)">`+MESN.map(x=>`<span style="flex:1;text-align:center">${x[0]}</span>`).join('')+`</div></div>`;
+  h+=`<div class="bg">`+R.map((r,k)=>{
+    const n=k+1,ab=pisoMes===n;
+    return `<div><div class="bi" data-cm="${n}" role="button" tabindex="0" style="${k?'':'border-top:0'}"><div class="bt"><div class="bn">${MESN[k]}</div><div class="bs">${r.v?`Ingresos ${f0(r.i)} · Gastos ${f0(r.g)}`:'Sin apuntes'}</div></div><div class="bv num ${r.v?sg(r.n):''}">${r.v?f0(r.n):'—'}</div></div>${ab?cuentaMes(n,r):''}</div>`}).join('')+`</div>
+   <div class="m">Cada apunte lo añades tú aquí. Cuando Sabadell mande el informe mensual lo podremos cargar solo.</div>`;
+  return h;
+}
+function cuentaMes(n,r){
+  const fila=x=>`<div class="bi" style="cursor:default;padding:8px 0"><div class="bt"><div class="bn" style="font-weight:500">${esc(x.concepto)}</div>${x.nota?`<div class="bs">${esc(x.nota)}</div>`:''}</div><div class="bv num ${x.tipo==='ingreso'?'pos':'neg'}">${x.tipo==='ingreso'?'':'-'}${f2(Number(x.importe))}</div><button data-cdel="${x.id}" aria-label="Quitar" style="color:var(--neg);padding:6px 10px">Quitar</button></div>`;
+  return `<div style="padding:0 0 12px">${r.L.map(fila).join('')}
+   <form class="bf" data-cform="${n}"><label>Qué es<input name="concepto" list="cdl" required placeholder="Luz, Hipoteca, Reservas…"></label><datalist id="cdl">${[...CGAS,...CING].map(c=>`<option value="${c}">`).join('')}</datalist>
+   <label>Tipo<select name="tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
+   <label>Importe en euros<input name="importe" inputmode="decimal" required></label><label>Nota<input name="nota"></label>
+   <div class="acc"><button class="rbtn" style="padding:12px 18px">Añadir</button></div></form></div>`;
+}
+$('v-piso').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-ca]');if(a){pisoAnio+=Number(a.dataset.ca);pisoMes=null;pintarPiso();return}
+  const m=e.target.closest('[data-cm]');if(m){const n=Number(m.dataset.cm);pisoMes=pisoMes===n?null:n;pintarPiso();return}
+  const d=e.target.closest('[data-cdel]');if(d){if(!confirm('¿Quitar este apunte?'))return;const {error}=await sb.from('piso_movs').delete().eq('id',d.dataset.cdel);if(error){alert(error.message);return}pisoM=pisoM.filter(x=>x.id!==d.dataset.cdel);pintarPiso()}
+});
+$('v-piso').addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-cform]');if(!f)return;e.preventDefault();
+  const fd=new FormData(f),n=Number(f.dataset.cform),imp=numES(fd.get('importe'));
+  if(imp==null||isNaN(imp))return;
+  const row={ficha:'piso',f:`${pisoAnio}-${String(n).padStart(2,'0')}-01`,concepto:String(fd.get('concepto')).trim(),tipo:fd.get('tipo'),importe:Math.abs(imp),nota:String(fd.get('nota')||'').trim()||null,src:'manual'};
+  const {data,error}=await sb.from('piso_movs').insert(row).select();
+  if(error){alert(error.message);return}
+  pisoM.push(...(data||[]));pintarPiso();
 });
 function formBal(it){
   const n=!it,op=it&&it.datos&&it.datos.tipo==='opcion_compra',cr=it&&it.simbolo;
@@ -1270,7 +1314,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.09', ROOT='../';
+  var BUILD='V6.10', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

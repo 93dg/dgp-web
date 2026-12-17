@@ -238,7 +238,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.12</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.13</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -465,7 +465,7 @@ function pintarBalance(){
 }
 
 /* ---- piso (vivienda / negocio) ---- */
-const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['explotacion','Explotación'],['cuentas','Cuentas'],['cambiar','Cambiar hipoteca'],['docs','Documentos'],['pendientes','Pendientes']];
+const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['explotacion','Explotación'],['cuentas','Cuentas'],['docs','Documentos'],['pendientes','Pendientes']];
 let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 async function montarPiso(){
   const el=$('v-piso');el.innerHTML='<div class="m">Cargando</div>';
@@ -494,6 +494,8 @@ function pisoCont(K,nP){
     h+=pisoD.map(d=>{const ab=pisoDoc===d.id;return `<div class="bg"><div class="bi" style="border-top:0;cursor:pointer" data-pd="${d.id}" role="button" tabindex="0"><div class="bt"><div class="bn">${esc(d.titulo)}</div><div class="bs">${esc(d.tipo)} · ${esc(d.fecha)}</div><div class="bs">${esc(d.resumen)}</div></div><div class="bv">${ab?'Cerrar':'Abrir'}</div></div>${ab?`<div style="white-space:pre-wrap;line-height:1.5;font-size:.92rem;padding:10px 0 6px;border-top:1px solid var(--bd)">${esc(d.texto)}</div>`:''}</div>`}).join('')+`<div class="m">Aquí irán los demás documentos que me vayas pasando.</div>`;
   }else if(K==='pendientes'){
     h+=pFilas('pendientes')+(()=>{const R=pisoF.filter(x=>x.estado==='revisar'&&x.apartado!=='pendientes');return R.length?`<div class="bg"><div class="gt2"><span>Cifras que no cuadran entre documentos</span></div>`+R.map(x=>`<div class="bi" style="cursor:default;align-items:flex-start"><div class="bt"><div class="bn">${esc(x.etiqueta)}</div><div class="bs">${esc(x.nota||'')}</div></div><div class="bv" style="max-width:50%;overflow-wrap:anywhere">${esc(x.valor)}</div></div>`).join('')+`</div>`:''})();
+  }else if(K==='hipoteca'){
+    h+=pFilas('hipoteca')+`<h3 style="margin:18px 0 10px;font-size:1.05rem">Cambiar de hipoteca</h3>`+pFilas('cambiar');
   }else h+=pFilas(K);
   return h;
 }
@@ -1322,7 +1324,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.12', ROOT='../';
+  var BUILD='V6.13', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

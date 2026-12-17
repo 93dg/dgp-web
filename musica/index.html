@@ -3,6 +3,17 @@
 <head>
 <meta name="robots" content="noindex">
 <script>
+/* Una sola página de música: si este navegador no tiene letras propias, abre la página de Claude donde están. */
+(function(){
+  try{
+    if(window.storage || /[?&]local=1/.test(location.search)) return;
+    var raw=localStorage.getItem("estilos-musicales-db"), tiene=false;
+    if(raw){ var d=JSON.parse(raw); Object.keys(d.songs||{}).forEach(function(k){ var s=d.songs[k]||{}; if((s.lyricVersions||[]).some(function(v){return (v.text||"").trim();})) tiene=true; }); }
+    if(!tiene) location.replace("https://claude.ai/artifact/2UExpsdFD59jBzVbLbSLTP");
+  }catch(e){}
+})();
+</script>
+<script>
 /* Fuera de Claude no existe window.storage: se guarda en este navegador (localStorage). */
 if(!window.storage){
   window.storage={
@@ -5636,7 +5647,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.14', ROOT='../';
+  var BUILD='V6.15', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -1349,6 +1349,7 @@
 .fin-line.hueco:hover .fin-grip,.fin-line.hueco:hover .fin-x,.fin-line.hueco:focus-within .fin-x{opacity:.6;}
 .fin-line .fin-x{background:none;border:0;color:var(--muted);padding:6px 8px;cursor:pointer;font-size:16px;opacity:.5;}
 .fin-line:hover .fin-x{opacity:1;}
+.fin-line .fin-add{color:var(--amber);font-size:20px;}
 .p2-llevar{background:var(--card);border:1px solid var(--line);color:var(--amber);border-radius:8px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
 .p2-llevar.hecho{background:var(--amber-dim);border-color:var(--amber);}
 .p2-llevar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
@@ -1371,7 +1372,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.28</div>
+<div id="verBadge">V6.29</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5771,7 +5772,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.28', ROOT='../';
+  var BUILD='V6.29', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
@@ -5919,7 +5920,6 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
         const t=list.querySelectorAll(".fin-line")[pos]; const e=t&&t.querySelector(".fin-txt"); if(e) e.focus(); };
       d.appendChild(b); return d; };
     L.forEach((x,i)=>{
-      list.appendChild(mas(i));
       const row=document.createElement("div"); row.className="fin-line"+(x.hueco?" hueco":"");
       const g=document.createElement("span"); g.className="fin-grip"; g.textContent="⠿"; g.draggable=true;
       g.addEventListener("dragstart",e=>{ dragI=i; row.classList.add("drag"); e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain","f");}catch(_){ } });
@@ -5950,9 +5950,12 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
         ops.forEach(o=>{ const b=document.createElement("button"); b.innerHTML=o.text.replace(/</g,"&lt;")+(o.por?"<small>"+o.por+"</small>":"");
           b.onclick=()=>{ x.text=o.text; saveDB(); renderFinal(); }; box.appendChild(b); });
         row.after(box); };
-      row.append(g,t,sg,del); list.appendChild(row);
+      const ad=document.createElement("button"); ad.className="fin-x fin-add"; ad.textContent="+"; ad.title="Añadir una línea debajo";
+      ad.onclick=()=>{ L.splice(i+1,0,{text:""}); saveDB(); renderFinal();
+        const r=list.querySelectorAll(".fin-line")[i+1]; const e=r&&r.querySelector(".fin-txt"); if(e) e.focus(); };
+      row.append(g,t,sg,ad,del); list.appendChild(row);
     });
-    list.appendChild(mas(L.length));
+
     function mover(a,b){ if(a==null||b==null||a===b){ renderFinal(); return; } const [it]=L.splice(a,1); L.splice(b,0,it); saveDB(); renderFinal(); }
   };
   document.getElementById("lyricModeFinal").addEventListener("click",()=>setLyricMode("final"));

@@ -3,17 +3,6 @@
 <head>
 <meta name="robots" content="noindex">
 <script>
-/* Una sola página de música: si este navegador no tiene letras propias, abre la página de Claude donde están. */
-(function(){
-  try{
-    if(window.storage || /[?&]local=1/.test(location.search)) return;
-    var raw=localStorage.getItem("estilos-musicales-db"), tiene=false;
-    if(raw){ var d=JSON.parse(raw); Object.keys(d.songs||{}).forEach(function(k){ var s=d.songs[k]||{}; if((s.lyricVersions||[]).some(function(v){return (v.text||"").trim();})) tiene=true; }); }
-    if(!tiene) location.replace("https://claude.ai/artifact/2UExpsdFD59jBzVbLbSLTP");
-  }catch(e){}
-})();
-</script>
-<script>
 /* Fuera de Claude no existe window.storage: se guarda en este navegador (localStorage). */
 if(!window.storage){
   window.storage={
@@ -1268,12 +1257,21 @@ if(!window.storage){
     pointer-events:none;
     backdrop-filter:blur(6px);
   }
+
+@media (max-width:700px){
+  body{padding:12px 12px 60px;}
+  .view-switch{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:4px;width:100%;}
+  .view-switch .view-btn{flex:1 1 30%;min-width:0;padding:10px 6px;font-size:14px;line-height:1.2;text-align:center;justify-content:center;white-space:normal;}
+  #verBadge{position:static!important;display:inline-block;margin:0 0 8px auto;}
+  #songSelect{max-width:calc(100% - 60px);}
+  .controls,.tool-row,.uni-tools{flex-wrap:wrap;}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V2.29</div>
+<div id="verBadge">V6.16</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5647,7 +5645,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.15', ROOT='../';
+  var BUILD='V6.16', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

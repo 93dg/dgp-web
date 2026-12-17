@@ -1328,7 +1328,7 @@
   #navAbajo button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;}
   #navAbajo button.on{color:var(--amber);}
   #navAbajo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-  #navLado{position:fixed;top:0;bottom:0;right:0;width:72%;max-width:300px;z-index:8100;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;display:flex;flex-direction:column;gap:6px;}
+  #navLado{position:fixed;top:0;bottom:0;right:0;width:72%;max-width:300px;z-index:8100;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s;padding:20px 14px calc(90px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;gap:6px;}
   #navLado.abierto{transform:none;}
   #navLado button{background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;font-size:16px;text-align:left;padding:14px;border-radius:10px;}
   #navLado button.on{border-color:var(--amber);color:var(--amber);}
@@ -1341,7 +1341,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.20</div>
+<div id="verBadge">V6.21</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5725,7 +5725,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.20', ROOT='../';
+  var BUILD='V6.21', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

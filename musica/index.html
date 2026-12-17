@@ -2,14 +2,59 @@
 <html lang="es">
 <head>
 <meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script>
-/* Fuera de Claude no existe window.storage: se guarda en este navegador (localStorage). */
-if(!window.storage){
+/* Guardado en la nube (Supabase DGP, personal.ui_estado clave musica_db) + copia en este navegador.
+   Al abrir: junta lo de la nube y lo de este aparato sin perder nada (por canción se queda la más completa;
+   lo que solo exista en un lado se conserva). Antes de juntar, guarda un respaldo de lo de este aparato. */
+(function(){
+  if(window.storage) return;
+  var URL0='https://qtnqupcfgooazjzkpmtx.supabase.co', KEY='sb_publishable_brvDWgh8e_IrS8NWDvt7xg_rbL2dqcd', CLAVE='musica_db';
+  var sbc=null; try{ sbc=window.supabase.createClient(URL0,KEY); }catch(e){}
+  async function cab(){ try{ if(!sbc) return null; var r=await sbc.auth.getSession(); var se=r&&r.data&&r.data.session; return se?{apikey:KEY,Authorization:'Bearer '+se.access_token}:null; }catch(e){ return null; } }
+  async function api(path,m,body){ var H=await cab(); if(!H) return null;
+    var h=Object.assign({'Accept-Profile':'personal','Content-Profile':'personal','Content-Type':'application/json'},H);
+    if(m==='POST') h.Prefer='resolution=merge-duplicates,return=minimal';
+    var r=await fetch(URL0+'/rest/v1/'+path,{method:m||'GET',headers:h,body:body?JSON.stringify(body):undefined});
+    if(!r.ok) throw new Error('nube '+r.status); var t=await r.text(); return t?JSON.parse(t):[]; }
+  function sube(clave,valor){ return api('ui_estado?on_conflict=clave','POST',{clave:clave,valor:valor,actualizado:new Date().toISOString()}); }
+  function peso(x){ try{ return JSON.stringify(x||{}).length; }catch(e){ return 0; } }
+  function junta(nube,local){
+    if(!nube||!nube.songs) return local; if(!local||!local.songs) return nube;
+    var out=JSON.parse(JSON.stringify(nube));
+    Object.keys(local.songs).forEach(function(k){
+      if(!out.songs[k] || peso(local.songs[k])>peso(out.songs[k])) out.songs[k]=local.songs[k];
+    });
+    Object.keys(local).forEach(function(k){ if(k!=='songs' && out[k]===undefined) out[k]=local[k]; });
+    return out;
+  }
+  var t=null, pend=null;
+  window.musicaNube={estado:'sin conectar'};
   window.storage={
-    async get(k){try{var v=localStorage.getItem(k);return v===null?null:{key:k,value:v};}catch(e){return null;}},
-    async set(k,v){try{localStorage.setItem(k,v);return {key:k,value:v};}catch(e){throw e;}}
+    async get(k){
+      var loc=null; try{ var v=localStorage.getItem(k); loc=v?JSON.parse(v):null; }catch(e){}
+      try{
+        var r=await api('ui_estado?clave=eq.'+CLAVE+'&select=valor');
+        if(r){
+          var nube=r[0]?r[0].valor:null, res=junta(nube,loc);
+          if(loc && loc.songs && peso(loc)>200) await sube('musica_respaldo_'+Date.now(),loc);
+          if(peso(res)!==peso(nube)) await sube(CLAVE,res);
+          try{ localStorage.setItem(k,JSON.stringify(res)); }catch(e){}
+          window.musicaNube.estado='nube';
+          return res?{key:k,value:JSON.stringify(res)}:null;
+        }
+      }catch(e){ window.musicaNube.estado='error'; }
+      return loc?{key:k,value:JSON.stringify(loc)}:null;
+    },
+    async set(k,v){
+      try{ localStorage.setItem(k,v); }catch(e){}
+      pend=v; clearTimeout(t);
+      t=setTimeout(function(){ var x=pend; pend=null; try{ sube(CLAVE,JSON.parse(x)).catch(function(){}); }catch(e){} },800);
+      return {key:k,value:v};
+    }
   };
-}
+  addEventListener('pagehide',function(){ if(pend){ try{ sube(CLAVE,JSON.parse(pend)); }catch(e){} } });
+})();
 </script>
 
 <meta charset="UTF-8">
@@ -1271,7 +1316,7 @@ if(!window.storage){
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="verBadge">V6.17</div>
+<div id="verBadge">V6.18</div>
 <div class="wrap">
   <header>
     <div class="song-bar">
@@ -5655,7 +5700,7 @@ document.getElementById("importFile").addEventListener("change", (e)=>{
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.17', ROOT='../';
+  var BUILD='V6.18', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

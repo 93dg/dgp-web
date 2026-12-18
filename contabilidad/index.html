@@ -238,7 +238,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.14</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.15</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -619,7 +619,7 @@ $('refrescar').innerHTML=ic('M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0
 async function actualizarTodo(){
   const b=$('refrescar'),m=$('rfmsg');if(b.disabled)return;
   b.disabled=true;b.classList.add('gira');m.textContent='Actualizando…';
-  let nd=0,ndan=0,ok=true;
+  let nd=0,ndan=0,nsab=0,ok=true;
   try{
     const {data:{session}}=await sb.auth.getSession();
     if(session){
@@ -630,6 +630,11 @@ async function actualizarTodo(){
         (j.resultado||[]).forEach(x=>{if(x.nuevos>0){x.dueno==='diana'?nd+=x.nuevos:ndan+=x.nuevos}});
         try{localStorage.setItem('dgp-inf',String(Date.now()))}catch(_){}
       }catch(_){ok=false}
+      try{
+        const r2=await fetch(SUPABASE_URL+'/functions/v1/importar-sabadell',{headers:{Authorization:'Bearer '+session.access_token,apikey:ANON_KEY}});
+        const j2=await r2.json();
+        nsab=(j2.resultado||[]).filter(x=>x.estado==='guardado').length;
+      }catch(_){}
     }
     if(!sec)sec=secs[0];
     const {data:bd}=await sb.from('balance').select('*').order('orden');if(bd)bal=bd;
@@ -639,7 +644,7 @@ async function actualizarTodo(){
     if(!$('v-balance').hidden)pintarBalance();
   }catch(_){ok=false}
   const h=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-  m.textContent=ok?`Actualizado a las ${h}. ${nd?nd+' movimientos nuevos de Diana por revisar. ':''}${ndan?ndan+' movimientos nuevos de tu cuenta. ':''}${(!nd&&!ndan)?'Sin informes nuevos.':''}`:'No se pudo actualizar todo. Inténtalo otra vez.';
+  m.textContent=ok?`Actualizado a las ${h}. ${nd?nd+' movimientos nuevos de Diana por revisar. ':''}${ndan?ndan+' movimientos nuevos de tu cuenta. ':''}${nsab?nsab+' extractos de Sabadell recibidos. ':''}${(!nd&&!ndan&&!nsab)?'Sin informes nuevos.':''}`:'No se pudo actualizar todo. Inténtalo otra vez.';
   b.disabled=false;b.classList.remove('gira');
 }
 $('refrescar').addEventListener('click',actualizarTodo);
@@ -1340,7 +1345,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.30', ROOT='../';
+  var BUILD='V6.15', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -46,7 +46,8 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>GTA 6</summary><div class="cuerpo">
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
-<div class="fila"><span class="n">Ahora</span><span class="v ac">Sin elegir</span></div>
+<div class="fila"><span class="n">Ahora</span><span class="v ac">Cuerpo a tierra</span></div>
+<div class="fila"><span class="n">21/12 tarde</span><span class="v">Cuerpo a tierra: quitado el bot&oacute;n B y F3; un toque de R3. Solo en el c&oacute;digo, sin compilar. Los dos fallos reales son apuntar sin gesto y disparar de lado.</span></div>
 <div class="fila"><span class="n">21/12 tarde</span><span class="v">Se subieron las fichas de Cuerpo a tierra y Tr&aacute;fico ES. Falta decidir con cu&aacute;l seguimos.</span></div>
 <div class="fila"><span class="n">21/12 mediod&iacute;a</span><span class="v">RIMS apagado para probar tirones. Siguen con RIMS apagado, as&iacute; que no son de RIMS. Se sospecha de otro mod o de la gr&aacute;fica.</span></div>
 <div class="fila"><span class="n">21/12 ma&ntilde;ana</span><span class="v">RIMS: arreglada la orden de vida, barras apagadas, zona del golpe por hueso (V6.21).</span></div>
@@ -90,28 +91,26 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 
 <details><summary>Cuerpo a tierra (Prone Firing)</summary><div class="cuerpo">
 <p class="nota">Plugin .asi, adaptaci&oacute;n del mod de Zyder99 (GPL-3.0). Tumbarse, arrastrarse y disparar tumbado.</p>
-<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">S&iacute;, beta 1</span></div>
+<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">S&iacute;, beta 1 (con el bot&oacute;n B)</span></div>
+<div class="fila"><span class="n">Beta 2 (R3)</span><span class="v ac">C&oacute;digo cambiado, sin compilar</span></div>
 <div class="fila"><span class="n">Probado en el juego</span><span class="v mal">No</span></div>
-<div class="fila"><span class="n">C&oacute;digo fuente</span><span class="v">Lo tenemos (Rust, unas 5.900 l&iacute;neas)</span></div>
 <div class="fila"><span class="n">Compilar desde aqu&iacute;</span><span class="v mal">No se puede por ahora</span></div>
-<details><summary>Controles ahora</summary><div class="cuerpo">
-<div class="fila"><span class="n">Bot&oacute;n B</span><span class="v">Toque: agacharse o levantarse. Mantener 0,45 s: tumbarse</span></div>
-<div class="fila"><span class="n">Tecla F3</span><span class="v">Tumbarse y levantarse (original)</span></div>
+<details><summary>Controles</summary><div class="cuerpo">
+<div class="fila"><span class="n">Beta 1 (instalada)</span><span class="v">Bot&oacute;n B: toque agacha, mantener tumba. Choca con descansar sentado</span></div>
+<div class="fila"><span class="n">Beta 2 (en el c&oacute;digo)</span><span class="v">B sin tocar. Un toque de R3 tumba o levanta. Teclado F3 apagado</span></div>
+<div class="fila"><span class="n">R3 no act&uacute;a</span><span class="v">Con L3 pulsado (concentraci&oacute;n) ni mientras apuntas (zoom del juego)</span></div>
 <div class="fila"><span class="n">Apuntar y disparar</span><span class="v">LT y RT, arrastrarse con el stick izquierdo</span></div>
-<p class="nota">Problema: el bot&oacute;n B choca con descansar sentado.</p>
 </div></details>
-<details><summary>Lo que quieres cambiar</summary><div class="cuerpo">
-<div class="fila"><span class="n">Quitar el bot&oacute;n B</span><span class="v ac">Pendiente</span></div>
-<div class="fila"><span class="n">Un toque de R3 para tumbarse, otro para levantarse</span><span class="v ac">Pendiente</span></div>
-<div class="fila"><span class="n">Arma baja y desfase con la mirilla</span><span class="v ac">Pendiente, hay que investigar en el juego</span></div>
-<div class="fila"><span class="n">Cuerpo inclinado al disparar</span><span class="v ac">Pendiente, hay que investigar en el juego</span></div>
-<div class="fila"><span class="n">Fallo de los 20 s tras disparar</span><span class="v ac">Pendiente, conocido por el autor</span></div>
-<div class="fila"><span class="n">Posturas de pistola y arma larga</span><span class="v ac">Pendiente</span></div>
+<details><summary>Fallos que tienes tumbado</summary><div class="cuerpo">
+<div class="fila"><span class="n">Al apuntar</span><span class="v ac">Sale el indicador pero el mu&ntilde;eco no hace el gesto de apuntar</span></div>
+<div class="fila"><span class="n">Al disparar</span><span class="v ac">El mu&ntilde;eco se gira y dispara de lado</span></div>
+<p class="nota">Hay que investigarlos dentro del juego. Siguen sin resolver.</p>
 </div></details>
 <details><summary>Qu&eacute; falta</summary><div class="cuerpo">
-<div class="fila"><span class="n">Compilar el .asi</span><span class="v">En tu PC, o permitiendo el sitio del compilador</span></div>
-<div class="fila"><span class="n">Probar en el juego</span><span class="v">Todo</span></div>
-<div class="fila"><span class="n">Conservar la versi&oacute;n anterior</span><span class="v">Hay copia del ZIP beta 1</span></div>
+<div class="fila"><span class="n">Compilar el .asi de la beta 2</span><span class="v">En tu PC, o permitiendo el sitio del compilador</span></div>
+<div class="fila"><span class="n">Probar R3 en el juego</span><span class="v">Pendiente</span></div>
+<div class="fila"><span class="n">Diagnosticar apuntar y disparar tumbado</span><span class="v">Pendiente</span></div>
+<div class="fila"><span class="n">Volver atr&aacute;s</span><span class="v">Copia: ZIP de la beta 1</span></div>
 </div></details>
 </div></details>
 
@@ -136,7 +135,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.22</span></p>
+<p class="pie"><span id="version">V6.23</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -153,7 +152,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.22', ROOT='../';
+  var BUILD='V6.23', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

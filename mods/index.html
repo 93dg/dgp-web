@@ -46,7 +46,8 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>GTA 6</summary><div class="cuerpo">
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
-<div class="fila"><span class="n">Ahora</span><span class="v ac">Cuerpo a tierra: probar la beta 3</span></div>
+<div class="fila"><span class="n">Ahora</span><span class="v ac">Cuerpo a tierra: decidir c&oacute;mo seguir con el gesto de apuntar tumbado</span></div>
+<div class="fila"><span class="n">21/12 tarde (3)</span><span class="v">Apuntar tumbado: el juego no trae ese gesto (ni pistola ni escopeta). Tres pruebas sin &eacute;xito: con una animaci&oacute;n propia el juego levanta al personaje; colocando los huesos del brazo a mano, el VISE instalado contesta &laquo;no encontrado&raquo;. Beta 5 del mod instalada (avisa al guion de que est&aacute;s tumbado, eso s&iacute; funciona). Guion del gesto apagado.</span></div>
 <div class="fila"><span class="n">21/12 tarde (2)</span><span class="v">Cuerpo a tierra beta 2 instalada: R3 funciona. Quedan apuntar tumbado, tirarse corriendo y levantarse. Beta 3 de prueba para localizar la tirada nativa.</span></div>
 <div class="fila"><span class="n">21/12 tarde</span><span class="v">Cuerpo a tierra: quitado el bot&oacute;n B y F3; un toque de R3. Solo en el c&oacute;digo, sin compilar. Los dos fallos reales son apuntar sin gesto y disparar de lado.</span></div>
 <div class="fila"><span class="n">21/12 tarde</span><span class="v">Se subieron las fichas de Cuerpo a tierra y Tr&aacute;fico ES. Falta decidir con cu&aacute;l seguimos.</span></div>
@@ -108,7 +109,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <p class="nota">El giro al disparar ya no es un problema.</p>
 </div></details>
 <details><summary>Siguiente paso</summary><div class="cuerpo">
-<div class="fila"><span class="n">Probar la beta 3</span><span class="v">Hacer la tirada del juego varias veces y pasar el registro</span></div>
+<div class="fila"><span class="n">Gesto de apuntar tumbado</span><span class="v">Sin resolver. Probado de tres formas el 21/12; ninguna vale con el VISE instalado</span></div>
 <div class="fila"><span class="n">Despu&eacute;s</span><span class="v">Con ese nombre, que R3 corriendo use la tirada nativa</span></div>
 <div class="fila"><span class="n">Volver atr&aacute;s</span><span class="v">Copia: ZIP de la beta 1 y de la beta 2</span></div>
 </div></details>
@@ -135,7 +136,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.24</span></p>
+<p class="pie"><span id="version">V6.25</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -152,7 +153,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.24', ROOT='../';
+  var BUILD='V6.25', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

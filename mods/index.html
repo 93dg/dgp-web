@@ -46,7 +46,8 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>GTA 6</summary><div class="cuerpo">
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
-<div class="fila"><span class="n">Ahora</span><span class="v ac">Cuerpo a tierra: agarre del arma y cabeza al apuntar tumbado</span></div>
+<div class="fila"><span class="n">Ahora</span><span class="v ac">Elegir el siguiente mod. Cuerpo a tierra queda aparcado</span></div>
+<div class="fila"><span class="n">21/12 tarde (5)</span><span class="v">Cuerpo a tierra aparcado por decisi&oacute;n de Daniel. El gesto de apuntar tumbado se apaga: los brazos siguen la mirilla, pero sin girar la mu&ntilde;eca ni el cuerpo se ve falso. Queda todo apuntado en la ficha del mod y en &laquo;Apuntes para futuros mods&raquo;.</span></div>
 <div class="fila"><span class="n">21/12 tarde (4)</span><span class="v">Apuntar tumbado: el brazo derecho ya sigue la mirilla sin levantar al personaje. Lo mueve el propio juego (su funci&oacute;n para dirigir un brazo) y la direcci&oacute;n sale de una medici&oacute;n de 48 puntos hecha en el juego; desv&iacute;o medido de 1 a 4 grados. Se puede disparar. Faltan: la mu&ntilde;eca no agarra bien el arma, la cabeza no gira y el cuerpo no gira con la c&aacute;mara.</span></div>
 <div class="fila"><span class="n">21/12 tarde (3)</span><span class="v">Apuntar tumbado: el juego no trae ese gesto (ni pistola ni escopeta). Tres pruebas sin &eacute;xito: con una animaci&oacute;n propia el juego levanta al personaje; colocando los huesos del brazo a mano, el VISE instalado contesta &laquo;no encontrado&raquo;. Beta 5 del mod instalada (avisa al guion de que est&aacute;s tumbado, eso s&iacute; funciona). Guion del gesto apagado.</span></div>
 <div class="fila"><span class="n">21/12 tarde (2)</span><span class="v">Cuerpo a tierra beta 2 instalada: R3 funciona. Quedan apuntar tumbado, tirarse corriendo y levantarse. Beta 3 de prueba para localizar la tirada nativa.</span></div>
@@ -92,27 +93,65 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 
 </div></details>
 
+<details><summary>Apuntes para futuros mods</summary><div class="cuerpo">
+<p class="nota">Lo aprendido en GTA VI 1.0.2.1 con VISE 0.9.1. Comprobado en el juego salvo que se diga otra cosa.</p>
+<details><summary>C&oacute;mo trabajar</summary><div class="cuerpo">
+<div class="fila"><span class="n">Medir, no adivinar</span><span class="v">Si una funci&oacute;n del juego no hace lo esperado, se le pide una rejilla de puntos y se mide el resultado. Tres pruebas a ciegas fallaron y una medici&oacute;n de 30 segundos lo resolvi&oacute;</span></div>
+<div class="fila"><span class="n">Una cosa por prueba</span><span class="v">Cada vez que se mezclaron dos cambios, la prueba sali&oacute; peor y no se supo por cu&aacute;l</span></div>
+<div class="fila"><span class="n">Registros</span><span class="v">Claude lee vise.log y los registros de plugins directamente del PC; no hace falta enviarlos</span></div>
+<div class="fila"><span class="n">Reinicio</span><span class="v">Los guiones se leen al arrancar el juego: hay que cerrarlo y abrirlo tras cada cambio</span></div>
+<div class="fila"><span class="n">Copias</span><span class="v">Antes de sustituir un archivo se deja la versi&oacute;n anterior al lado con otro nombre</span></div>
+</div></details>
+<details><summary>Qu&eacute; se puede hacer y qu&eacute; no</summary><div class="cuerpo">
+<div class="fila"><span class="n">Mover un brazo sin animaci&oacute;n</span><span class="v bien">S&iacute;, con la funci&oacute;n del juego que dirige un brazo. No rompe la postura del personaje</span></div>
+<div class="fila"><span class="n">Leer d&oacute;nde est&aacute; un hueso</span><span class="v bien">S&iacute;: mano, hombro, cabeza. Sirve para medir</span></div>
+<div class="fila"><span class="n">Leer c&aacute;mara y rumbo</span><span class="v bien">S&iacute;. El juego los da en radianes, no en grados</span></div>
+<div class="fila"><span class="n">Girar al personaje</span><span class="v ac">S&iacute;, pero en bloque y la c&aacute;mara gira con &eacute;l</span></div>
+<div class="fila"><span class="n">Reproducir una animaci&oacute;n propia</span><span class="v ac">S&iacute; de pie (RIMS). Tumbado, el juego levanta al personaje</span></div>
+<div class="fila"><span class="n">Colocar huesos a mano</span><span class="v mal">No con VISE 0.9.1</span></div>
+<div class="fila"><span class="n">Girar la mu&ntilde;eca</span><span class="v mal">No se encontr&oacute; forma</span></div>
+<div class="fila"><span class="n">Saber si apunta</span><span class="v">S&iacute;, pero la lectura va a saltos: hay que mantenerla unas d&eacute;cimas</span></div>
+<div class="fila"><span class="n">Que un plugin avise a un guion</span><span class="v">S&iacute;: el plugin deja un dato en memoria y el guion lo lee. Funcion&oacute; a la primera</span></div>
+</div></details>
+<details><summary>Datos exactos</summary><div class="cuerpo">
+<p class="nota">Firmas, f&oacute;rmulas y nombres de funciones est&aacute;n en NOTAS.txt, dentro de packages\prone_aim en la carpeta del juego.</p>
+<div class="fila"><span class="n">Brazo dirigido</span><span class="v">Brazo derecho 4, izquierdo 3, cabeza 1. Se llama cada fotograma con el propio personaje como referencia</span></div>
+<div class="fila"><span class="n">C&oacute;mo lo interpreta el juego</span><span class="v">Estira el brazo entero, unos 55 cm, en la direcci&oacute;n que marcan los dos primeros n&uacute;meros. El tercero no influye, y con 1,2 el brazo se cae</span></div>
+<div class="fila"><span class="n">Huesos</span><span class="v">Se nombran por el hash de su nombre: skel_r_hand, skel_r_upperarm, skel_head</span></div>
+<div class="fila"><span class="n">Posici&oacute;n del personaje tumbado</span><span class="v">Queda unos 75 cm por encima del hombro</span></div>
+</div></details>
+</div></details>
+
 <details><summary>Cuerpo a tierra (Prone Firing)</summary><div class="cuerpo">
-<p class="nota">Plugin .asi, adaptaci&oacute;n del mod de Zyder99 (GPL-3.0). Tumbarse, arrastrarse y disparar tumbado.</p>
-<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">Beta 2 (R3, sin la B)</span></div>
-<div class="fila"><span class="n">R3 un toque</span><span class="v bien">Funciona seg&uacute;n el registro del juego</span></div>
-<div class="fila"><span class="n">Beta 3 (prueba)</span><span class="v ac">Compilada, por probar. No cambia nada, solo apunta acciones en el registro</span></div>
+<p class="nota">Plugin .asi, adaptaci&oacute;n del mod de Zyder99 (GPL-3.0). Tumbarse, arrastrarse y disparar tumbado. Aparcado el 21/12/2026.</p>
+<div class="fila"><span class="n">Estado</span><span class="v ac">Aparcado. Se puede retomar desde aqu&iacute;</span></div>
+<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">Beta 5: un toque de R3 tumba o levanta, sin la B ni teclas F</span></div>
+<div class="fila"><span class="n">Gesto de apuntar tumbado</span><span class="v ac">Apagado (guion prone_aim)</span></div>
 <details><summary>Controles</summary><div class="cuerpo">
 <div class="fila"><span class="n">R3, un toque</span><span class="v">Tumba o levanta</span></div>
 <div class="fila"><span class="n">R3 no act&uacute;a</span><span class="v">Con L3 pulsado ni mientras apuntas</span></div>
 <div class="fila"><span class="n">Bot&oacute;n B y teclas F</span><span class="v">Sin tocar</span></div>
 <div class="fila"><span class="n">Apuntar y disparar</span><span class="v">LT y RT, arrastrarse con el stick izquierdo</span></div>
 </div></details>
-<details><summary>Pendiente</summary><div class="cuerpo">
-<div class="fila"><span class="n">Gesto de apuntar tumbado</span><span class="v ac">Con pistola el mod deja el apuntar como el juego, y el juego no lo anima</span></div>
-<div class="fila"><span class="n">Tirarse corriendo al pulsar R3</span><span class="v ac">Hoy tarda unos 1,6 s sin animaci&oacute;n. El juego tiene su propia tirada (Ctrl), se quiere usar esa</span></div>
-<div class="fila"><span class="n">Levantarse m&aacute;s natural</span><span class="v ac">Una vez tard&oacute; 4 s y hubo que pedirlo dos veces</span></div>
-<p class="nota">El giro al disparar ya no es un problema.</p>
+<details><summary>D&oacute;nde lo dejamos</summary><div class="cuerpo">
+<div class="fila"><span class="n">Funciona</span><span class="v bien">Al apuntar tumbado el juego ya no levanta al personaje. El brazo derecho sigue la mirilla con un desv&iacute;o medido de 1 a 4 grados, la mano izquierda va junto a la derecha y se puede disparar</span></div>
+<div class="fila"><span class="n">No conseguido</span><span class="v mal">La mu&ntilde;eca: el arma no apunta al frente. La cabeza no gira. El cuerpo no se recoloca. No hay postura de cuerpo entero</span></div>
+<div class="fila"><span class="n">Por qu&eacute; se aparca</span><span class="v">Solo se pueden estirar los brazos hacia un punto. Sin mu&ntilde;eca, torso ni giro del cuerpo no parece una postura real</span></div>
+<div class="fila"><span class="n">Sin tocar</span><span class="v">Tirarse corriendo con R3 y levantarse m&aacute;s natural</span></div>
 </div></details>
-<details><summary>Siguiente paso</summary><div class="cuerpo">
-<div class="fila"><span class="n">Gesto de apuntar tumbado</span><span class="v">Brazo derecho hacia la mirilla: funciona (prueba 4j, guion prone_aim m&aacute;s beta 5 del mod). Pendiente agarre, cabeza y giro del cuerpo</span></div>
-<div class="fila"><span class="n">Despu&eacute;s</span><span class="v">Con ese nombre, que R3 corriendo use la tirada nativa</span></div>
-<div class="fila"><span class="n">Volver atr&aacute;s</span><span class="v">Copia: ZIP de la beta 1 y de la beta 2</span></div>
+<details><summary>Para retomarlo</summary><div class="cuerpo">
+<div class="fila"><span class="n">Carpeta del gesto</span><span class="v">packages\prone_aim en la carpeta del juego. Dentro est&aacute;n NOTAS.txt, la &uacute;ltima versi&oacute;n (main_prueba4l), la medici&oacute;n (main_calibracion) y las fuentes de la beta 5</span></div>
+<div class="fila"><span class="n">Encender el gesto</span><span class="v">Copiar main_prueba4l sobre main.luau y reiniciar el juego</span></div>
+<div class="fila"><span class="n">Volver a betas anteriores</span><span class="v">En plugins quedan prone-firing.asi.beta2.bak, beta3.bak y beta4.bak</span></div>
+<div class="fila"><span class="n">Primera idea a probar</span><span class="v">La mu&ntilde;eca: el arma se agarra bien justo al soltar el apuntar, as&iacute; que la tuerce la postura de apuntar del juego. Un VISE m&aacute;s nuevo podr&iacute;a dejar colocar huesos a mano</span></div>
+<div class="fila"><span class="n">Referencia real</span><span class="v">Con pistola, la polic&iacute;a usa la postura girada sobre un costado con la cabeza apoyada en el brazo; la militar es plana. En ambas el cuerpo entero se alinea con el arma</span></div>
+</div></details>
+<details><summary>Lo que se prob&oacute; el 21/12</summary><div class="cuerpo">
+<div class="fila"><span class="n">Animaci&oacute;n propia</span><span class="v mal">El juego termina el tumbado en cuanto se reproduce, tambi&eacute;n como capa secundaria</span></div>
+<div class="fila"><span class="n">Colocar huesos a mano</span><span class="v mal">El VISE 0.9.1 responde &laquo;no encontrado&raquo; para cualquier hueso</span></div>
+<div class="fila"><span class="n">Brazo dirigido por el juego</span><span class="v bien">Funciona. Hubo que medir 48 puntos para saber c&oacute;mo interpreta el juego la orden</span></div>
+<div class="fila"><span class="n">Punto suelto del mundo</span><span class="v mal">El juego acepta la orden y no mueve el brazo</span></div>
+<div class="fila"><span class="n">Girar el cuerpo hacia la mirilla</span><span class="v mal">Gira en bloque, como un tocadiscos, y arrastra la c&aacute;mara: no para de girar</span></div>
 </div></details>
 </div></details>
 
@@ -137,7 +176,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.26</span></p>
+<p class="pie"><span id="version">V6.27</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -154,7 +193,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.26', ROOT='../';
+  var BUILD='V6.27', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

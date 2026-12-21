@@ -47,21 +47,13 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>RIMS · Lesiones y sistema médico</summary><div class="cuerpo">
 
 <details open><summary>Estado actual</summary><div class="cuerpo">
-<div class="fila"><span class="n">Versión</span><span class="v">0.1.0-alpha</span></div><div class="fila"><span class="n">Probado en el juego</span><span class="v">No</span></div><div class="fila"><span class="n">Probado en simulación</span><span class="v">77 pruebas</span></div><div class="fila"><span class="n">Cómo se carga</span><span class="v">VISE, build 1.0.2.1</span></div>
+<div class="fila"><span class="n">Versión</span><span class="v">0.1.0-alpha</span></div><div class="fila"><span class="n">Probado en el juego</span><span class="v">No</span></div><div class="fila"><span class="n">Probado en simulación</span><span class="v">79 pruebas</span></div><div class="fila"><span class="n">Cómo se carga</span><span class="v">VISE, build 1.0.2.1</span></div>
 <p class="nota">Todo lo de esta página está programado y probado fuera del juego. Hasta que lo carguemos en tu PC, nada está confirmado en el juego real.</p>
 </div></details>
 
 <details open><summary>Animaciones por caso</summary><div class="cuerpo">
-<p class="nota">Hoy el mod no usa ninguna animación propia. El juego tiene las suyas, pero todavía no he comprobado cómo lanzarlas desde un mod y no voy a inventar nombres. Lo que ves abajo es la idea de cada caso, no algo ya hecho. Tampoco hay tiempos de aplicación: los objetos hacen efecto al instante.</p>
-<div class="caso"><div class="fila"><span class="n">Vendar</span><span class="v mal">Sin animación</span></div><p>Agacharse y vendar unos segundos. El sangrado se para al terminar, no antes.</p></div>
-<div class="caso"><div class="fila"><span class="n">Torniquete</span><span class="v mal">Sin animación</span></div><p>Apretar en la extremidad unos segundos. Solo vale en brazos y piernas.</p></div>
-<div class="caso"><div class="fila"><span class="n">Analgésico y antiinflamatorio</span><span class="v mal">Sin animación</span></div><p>Tomar la pastilla, un par de segundos. Quita dolor pero no cura.</p></div>
-<div class="caso"><div class="fila"><span class="n">Desinfectar</span><span class="v mal">Sin animación</span></div><p>Aplicar sobre la herida. Evita infecciones.</p></div>
-<div class="caso"><div class="fila"><span class="n">Botiquín</span><span class="v mal">Sin animación</span></div><p>Parado y más largo que una venda. Sostiene heridas graves, no las cura.</p></div>
-<div class="caso"><div class="fila"><span class="n">Hospital</span><span class="v mal">Sin animación</span></div><p>Fundido a negro con aviso de las horas de ingreso. El tiempo cuenta para tu recuperación, no para el reloj del juego.</p></div>
-<div class="caso"><div class="fila"><span class="n">Médico clandestino</span><span class="v mal">Sin animación</span></div><p>Lo mismo que el hospital, con un tono más sucio y riesgo de complicaciones.</p></div>
-<div class="caso"><div class="fila"><span class="n">Cojera y dolor</span><span class="v mal">Solo velocidad</span></div><p>Hoy solo baja la velocidad de movimiento. La forma de andar herido no cambia.</p></div>
-<div class="caso"><div class="fila"><span class="n">Morir</span><span class="v mal">La del juego</span></div><p>No se toca. Al reaparecer, el estado médico vuelve al último momento estable.</p></div>
+<p class="nota">Son animaciones propias del mod, creadas desde cero con la herramienta de VISE. Mueven solo el brazo derecho y no usan nada del juego. Están comprobadas en formato y en simulación, pero todavía no se han visto en el juego, así que el gesto puede necesitar ajustes. El objeto hace efecto al terminar el tiempo. Un golpe, una misión o la muerte interrumpen la aplicación.</p>
+<div class="caso"><div class="fila"><span class="n">Vendar</span><span class="v ac">4 s</span></div><p>La mano trabaja sobre el antebrazo izquierdo con movimiento envolvente. El sangrado se para al terminar.</p></div><div class="caso"><div class="fila"><span class="n">Torniquete</span><span class="v ac">5 s</span></div><p>Tirones cortos a la altura del pecho. Solo vale en brazos y piernas.</p></div><div class="caso"><div class="fila"><span class="n">Analgésico y antiinflamatorio</span><span class="v ac">2 s</span></div><p>La mano sube a la boca. Quita dolor pero no cura.</p></div><div class="caso"><div class="fila"><span class="n">Desinfectar</span><span class="v ac">3 s</span></div><p>Vaivén de la mano por delante del cuerpo. Evita infecciones.</p></div><div class="caso"><div class="fila"><span class="n">Botiquín</span><span class="v ac">9 s</span></div><p>Manipulación larga con la mano baja, delante. Sostiene heridas graves, no las cura.</p></div><div class="caso"><div class="fila"><span class="n">Hospital y médico clandestino</span><span class="v ac">Sin animación</span></div><p>Hoy el ingreso no tiene animación ni fundido propio. Está pendiente.</p></div><div class="caso"><div class="fila"><span class="n">Cojera y dolor</span><span class="v ac">Solo velocidad</span></div><p>Hoy solo baja la velocidad de movimiento. La forma de andar herido no cambia.</p></div><div class="caso"><div class="fila"><span class="n">Morir</span><span class="v ac">La del juego</span></div><p>No se toca. Al reaparecer, el estado médico vuelve al último momento estable.</p></div>
 </div></details>
 
 <details><summary>Cómo se cura</summary><div class="cuerpo">
@@ -77,13 +69,13 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 <details><summary>Qué falta</summary><div class="cuerpo">
-<div class="fila"><span class="n">Coordenadas de hospitales</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Iconos en el mapa</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Animaciones y tiempos de uso</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Cicatrices visibles</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Zona real del impacto</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Aviso a la policía</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Silueta del historial</span><span class="v">Sin hacer</span></div>
+<div class="fila"><span class="n">Coordenadas de hospitales</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Iconos en el mapa</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Ver las animaciones en el juego</span><span class="v">Pendiente</span></div><div class="fila"><span class="n">Cicatrices visibles</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Zona real del impacto</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Aviso a la policía</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Silueta del historial</span><span class="v">Sin hacer</span></div>
 </div></details>
 
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.16</span></p>
+<p class="pie"><span id="version">V6.17</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -100,7 +92,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.16', ROOT='../';
+  var BUILD='V6.17', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

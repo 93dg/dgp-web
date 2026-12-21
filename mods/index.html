@@ -44,6 +44,13 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <h1>Mods</h1>
 
 <details open><summary>GTA 6</summary><div class="cuerpo">
+<details open><summary>Registro de trabajo</summary><div class="cuerpo">
+<p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
+<div class="fila"><span class="n">Ahora</span><span class="v ac">Sin elegir</span></div>
+<div class="fila"><span class="n">21/12 tarde</span><span class="v">Se subieron las fichas de Cuerpo a tierra y Tr&aacute;fico ES. Falta decidir con cu&aacute;l seguimos.</span></div>
+<div class="fila"><span class="n">21/12 mediod&iacute;a</span><span class="v">RIMS apagado para probar tirones. Siguen con RIMS apagado, as&iacute; que no son de RIMS. Se sospecha de otro mod o de la gr&aacute;fica.</span></div>
+<div class="fila"><span class="n">21/12 ma&ntilde;ana</span><span class="v">RIMS: arreglada la orden de vida, barras apagadas, zona del golpe por hueso (V6.21).</span></div>
+</div></details>
 
 <details open><summary>RIMS · Lesiones y sistema médico</summary><div class="cuerpo">
 
@@ -81,8 +88,55 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 
 </div></details>
 
+<details><summary>Cuerpo a tierra (Prone Firing)</summary><div class="cuerpo">
+<p class="nota">Plugin .asi, adaptaci&oacute;n del mod de Zyder99 (GPL-3.0). Tumbarse, arrastrarse y disparar tumbado.</p>
+<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">S&iacute;, beta 1</span></div>
+<div class="fila"><span class="n">Probado en el juego</span><span class="v mal">No</span></div>
+<div class="fila"><span class="n">C&oacute;digo fuente</span><span class="v">Lo tenemos (Rust, unas 5.900 l&iacute;neas)</span></div>
+<div class="fila"><span class="n">Compilar desde aqu&iacute;</span><span class="v mal">No se puede por ahora</span></div>
+<details><summary>Controles ahora</summary><div class="cuerpo">
+<div class="fila"><span class="n">Bot&oacute;n B</span><span class="v">Toque: agacharse o levantarse. Mantener 0,45 s: tumbarse</span></div>
+<div class="fila"><span class="n">Tecla F3</span><span class="v">Tumbarse y levantarse (original)</span></div>
+<div class="fila"><span class="n">Apuntar y disparar</span><span class="v">LT y RT, arrastrarse con el stick izquierdo</span></div>
+<p class="nota">Problema: el bot&oacute;n B choca con descansar sentado.</p>
 </div></details>
-<p class="pie"><span id="version">V6.21</span></p>
+<details><summary>Lo que quieres cambiar</summary><div class="cuerpo">
+<div class="fila"><span class="n">Quitar el bot&oacute;n B</span><span class="v ac">Pendiente</span></div>
+<div class="fila"><span class="n">Un toque de R3 para tumbarse, otro para levantarse</span><span class="v ac">Pendiente</span></div>
+<div class="fila"><span class="n">Arma baja y desfase con la mirilla</span><span class="v ac">Pendiente, hay que investigar en el juego</span></div>
+<div class="fila"><span class="n">Cuerpo inclinado al disparar</span><span class="v ac">Pendiente, hay que investigar en el juego</span></div>
+<div class="fila"><span class="n">Fallo de los 20 s tras disparar</span><span class="v ac">Pendiente, conocido por el autor</span></div>
+<div class="fila"><span class="n">Posturas de pistola y arma larga</span><span class="v ac">Pendiente</span></div>
+</div></details>
+<details><summary>Qu&eacute; falta</summary><div class="cuerpo">
+<div class="fila"><span class="n">Compilar el .asi</span><span class="v">En tu PC, o permitiendo el sitio del compilador</span></div>
+<div class="fila"><span class="n">Probar en el juego</span><span class="v">Todo</span></div>
+<div class="fila"><span class="n">Conservar la versi&oacute;n anterior</span><span class="v">Hay copia del ZIP beta 1</span></div>
+</div></details>
+</div></details>
+
+<details><summary>Tr&aacute;fico ES (Sorry Officer)</summary><div class="cuerpo">
+<p class="nota">Script de VISE. La polic&iacute;a te para por exceso de velocidad o por saltarte un sem&aacute;foro y te multa.</p>
+<div class="fila"><span class="n">En tu PC ahora</span><span class="v">El original en ingl&eacute;s, 'Sorry Officer!'</span></div>
+<div class="fila"><span class="n">Versi&oacute;n Tr&aacute;fico ES beta 2</span><span class="v mal">No la tengo; solo su LEEME</span></div>
+<div class="fila"><span class="n">Probado en el juego</span><span class="v mal">No</span></div>
+<details><summary>Lo que dice su LEEME</summary><div class="cuerpo">
+<div class="fila"><span class="n">Control</span><span class="v">Tecla &lt; &gt;, sin atajos de mando</span></div>
+<div class="fila"><span class="n">Vigilancia</span><span class="v">Polic&iacute;as existentes, a 50 m, campo de 120 grados</span></div>
+<div class="fila"><span class="n">Plazo para parar</span><span class="v">35 segundos</span></div>
+<div class="fila"><span class="n">Multas</span><span class="v">Se cobra en efectivo y luego del banco; historial de 40</span></div>
+<div class="fila"><span class="n">Desactivados de inicio</span><span class="v">Borde de calzada y objetos da&ntilde;ados</span></div>
+</div></details>
+<details><summary>Qu&eacute; falta</summary><div class="cuerpo">
+<div class="fila"><span class="n">Conseguir el .luau de Tr&aacute;fico ES</span><span class="v ac">Pendiente</span></div>
+<div class="fila"><span class="n">Explicar su configuraci&oacute;n y proponer mejoras</span><span class="v ac">Pendiente, antes de tocar nada</span></div>
+<div class="fila"><span class="n">Patrullas extra</span><span class="v">El original a&ntilde;ade; puede cargar el juego, por comprobar</span></div>
+<div class="fila"><span class="n">Choques con Cuerpo a tierra</span><span class="v">Sin comprobar</span></div>
+</div></details>
+</div></details>
+
+</div></details>
+<p class="pie"><span id="version">V6.22</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -99,7 +153,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.21', ROOT='../';
+  var BUILD='V6.22', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

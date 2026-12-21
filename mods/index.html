@@ -48,7 +48,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>RIMS · Lesiones y sistema médico</summary><div class="cuerpo">
 
 <details open><summary>Estado actual</summary><div class="cuerpo">
-<div class="fila"><span class="n">Versión</span><span class="v">0.1.0-alpha</span></div><div class="fila"><span class="n">Probado en el juego</span><span class="v">No</span></div><div class="fila"><span class="n">Probado en simulación</span><span class="v">93 pruebas</span></div><div class="fila"><span class="n">Cómo se carga</span><span class="v">VISE, build 1.0.2.1</span></div>
+<div class="fila"><span class="n">Versión</span><span class="v">0.1.0-alpha</span></div><div class="fila"><span class="n">Probado en el juego</span><span class="v">Solo el arranque</span></div><div class="fila"><span class="n">Probado en simulación</span><span class="v">93 pruebas</span></div><div class="fila"><span class="n">Cómo se carga</span><span class="v">VISE, build 1.0.2.1</span></div>
 <p class="nota">Todo lo de esta página está programado y probado fuera del juego. Hasta que lo carguemos en tu PC, nada está confirmado en el juego real.</p>
 </div></details>
 
@@ -73,7 +73,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <div class="fila"><span class="n">Curar</span><span class="v">Un toque</span></div><p>Teclado: mantener NUMPAD0 y pulsar NUMPAD1. Mando: mantener LB, RB y los dos sticks a la vez. El mod elige solo el objeto según tus heridas: torniquete, botiquín, venda, desinfectante, analgésico o antiinflamatorio.</p>
 <div class="fila"><span class="n">Menú</span><span class="v">Mantener 1 s</span></div><p>La misma combinación mantenida un segundo abre o cierra el menú. No hay botón de emergencia.</p>
 <div class="fila"><span class="n">Comida, adrenalina y regeneración</span><span class="v">No curan</span></div><p>Tus heridas abiertas fijan un techo de vida. El mod rellena la vida hasta ese techo con el reloj del juego y deshace lo que el juego suba por encima. En misiones no actúa. Sin verificar en el juego.</p>
-<div class="fila"><span class="n">Zona del impacto</span><span class="v">Prueba</span></div><p>El mod intenta leer el hueso del último daño y anota cada uno en el registro. Si falla, la zona es al azar. Los números de hueso son los de GTA V y hay que comprobarlos en el juego.</p>
+<div class="fila"><span class="n">Zona del impacto</span><span class="v">Funciona en parte</span></div><p>La lectura del hueso responde en el juego: el número es el código del nombre del hueso (la cabeza coincide). Los huesos que el mod no conoce dan zona al azar y se anotan en el registro. Falta comprobar que cada zona coincide con dónde te dan.</p><div class="fila"><span class="n">Barras en pantalla</span><span class="v">Apagadas</span></div><p>Las barras de sangre y dolor se solapaban con las del juego y vienen apagadas. El estado se mira en el menú.</p>
 </div></details>
 <details><summary>Qué falta</summary><div class="cuerpo">
 <div class="fila"><span class="n">Coordenadas de hospitales</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Iconos en el mapa</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Ver las animaciones en el juego</span><span class="v">Pendiente</span></div><div class="fila"><span class="n">Cicatrices visibles</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Zona real del impacto</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Aviso a la policía</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Silueta del historial</span><span class="v">Sin hacer</span></div>
@@ -82,7 +82,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.20</span></p>
+<p class="pie"><span id="version">V6.21</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -99,7 +99,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.20', ROOT='../';
+  var BUILD='V6.21', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

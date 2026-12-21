@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mods">
+<title>Mods</title>
+<script>try{localStorage.setItem('dgp-ultimo','mods/')}catch(e){}</script>
+<style>
+:root{--bg:#111318;--s1:#1b1e26;--s2:#232733;--bd:#2b2f3a;--tx:#eef0f4;--mut:#9aa1ad;--ac:#f5b800;--pos:#35d39a;--neg:#ff7070}
+@media(prefers-color-scheme:light){:root{--bg:#f3f4f8;--s1:#fff;--s2:#eef0f6;--bd:#d5d9e3;--tx:#10131a;--mut:#58627a;--ac:#946100;--pos:#0e7c57;--neg:#c42b2b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));overflow-x:hidden}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.5rem;margin:8px 4px 16px}
+details{background:var(--s1);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px}
+details details{background:var(--s2);margin:8px 0 0}
+summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--mut);font-weight:400}
+details[open]>summary::after{content:"\2212"}
+.cuerpo{padding:0 16px 14px}
+.fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--bd)}
+.fila:first-child{border-top:0}
+.n{font-weight:600}
+.v{color:var(--mut);text-align:right;max-width:62%}
+.v.bien{color:var(--pos)}.v.mal{color:var(--neg)}.v.ac{color:var(--ac)}
+.caso p{margin:0 0 10px;color:var(--mut);font-size:.92rem}
+.caso .fila{padding-bottom:4px}
+p.nota{color:var(--mut);font-size:.92rem;margin:4px 0 12px}
+ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
+.pie{color:var(--mut);font-size:.75rem;margin-top:24px}
+.atras{display:inline-block;color:var(--ac);font-weight:600;margin:0 4px 6px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="atras" href="../">DGP</a>
+<h1>Mods</h1>
+
+<details open><summary>GTA 6</summary><div class="cuerpo">
+
+<details open><summary>RIMS · Lesiones y sistema médico</summary><div class="cuerpo">
+
+<details open><summary>Estado actual</summary><div class="cuerpo">
+<div class="fila"><span class="n">Versión</span><span class="v">0.1.0-alpha</span></div><div class="fila"><span class="n">Probado en el juego</span><span class="v">No</span></div><div class="fila"><span class="n">Probado en simulación</span><span class="v">77 pruebas</span></div><div class="fila"><span class="n">Cómo se carga</span><span class="v">VISE, build 1.0.2.1</span></div>
+<p class="nota">Todo lo de esta página está programado y probado fuera del juego. Hasta que lo carguemos en tu PC, nada está confirmado en el juego real.</p>
+</div></details>
+
+<details open><summary>Animaciones por caso</summary><div class="cuerpo">
+<p class="nota">Hoy el mod no usa ninguna animación propia. El juego tiene las suyas, pero todavía no he comprobado cómo lanzarlas desde un mod y no voy a inventar nombres. Lo que ves abajo es la idea de cada caso, no algo ya hecho. Tampoco hay tiempos de aplicación: los objetos hacen efecto al instante.</p>
+<div class="caso"><div class="fila"><span class="n">Vendar</span><span class="v mal">Sin animación</span></div><p>Agacharse y vendar unos segundos. El sangrado se para al terminar, no antes.</p></div>
+<div class="caso"><div class="fila"><span class="n">Torniquete</span><span class="v mal">Sin animación</span></div><p>Apretar en la extremidad unos segundos. Solo vale en brazos y piernas.</p></div>
+<div class="caso"><div class="fila"><span class="n">Analgésico y antiinflamatorio</span><span class="v mal">Sin animación</span></div><p>Tomar la pastilla, un par de segundos. Quita dolor pero no cura.</p></div>
+<div class="caso"><div class="fila"><span class="n">Desinfectar</span><span class="v mal">Sin animación</span></div><p>Aplicar sobre la herida. Evita infecciones.</p></div>
+<div class="caso"><div class="fila"><span class="n">Botiquín</span><span class="v mal">Sin animación</span></div><p>Parado y más largo que una venda. Sostiene heridas graves, no las cura.</p></div>
+<div class="caso"><div class="fila"><span class="n">Hospital</span><span class="v mal">Sin animación</span></div><p>Fundido a negro con aviso de las horas de ingreso. El tiempo cuenta para tu recuperación, no para el reloj del juego.</p></div>
+<div class="caso"><div class="fila"><span class="n">Médico clandestino</span><span class="v mal">Sin animación</span></div><p>Lo mismo que el hospital, con un tono más sucio y riesgo de complicaciones.</p></div>
+<div class="caso"><div class="fila"><span class="n">Cojera y dolor</span><span class="v mal">Solo velocidad</span></div><p>Hoy solo baja la velocidad de movimiento. La forma de andar herido no cambia.</p></div>
+<div class="caso"><div class="fila"><span class="n">Morir</span><span class="v mal">La del juego</span></div><p>No se toca. Al reaparecer, el estado médico vuelve al último momento estable.</p></div>
+</div></details>
+
+<details><summary>Cómo se cura</summary><div class="cuerpo">
+<p class="nota">Tienes que ir tú al sitio. No hay traslado ni ambulancia.</p>
+<ol>
+<li>Vas al hospital o al médico y abres el menú del mod.</li>
+<li>Te dan un diagnóstico y un presupuesto con cada herida.</li>
+<li>Si aceptas, se cobra y quedas ingresado unas horas.</li>
+<li>Se tratan las heridas. Lo grave puede dejar secuelas o cicatrices.</li>
+<li>La reconstrucción completa quita todas las lesiones y secuelas. Solo existe en hospital.</li>
+</ol>
+<div class="fila"><span class="n">Hospital</span><span class="v">Caro y fiable, puede avisar a la policía</span></div><div class="fila"><span class="n">Médico clandestino</span><span class="v">Sin policía, más caro, con complicaciones</span></div><div class="fila"><span class="n">Reconstrucción</span><span class="v">Solo hospital</span></div>
+</div></details>
+
+<details><summary>Qué falta</summary><div class="cuerpo">
+<div class="fila"><span class="n">Coordenadas de hospitales</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Iconos en el mapa</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Animaciones y tiempos de uso</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Cicatrices visibles</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Zona real del impacto</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Aviso a la policía</span><span class="v">Sin hacer</span></div><div class="fila"><span class="n">Silueta del historial</span><span class="v">Sin hacer</span></div>
+</div></details>
+
+</div></details>
+
+</div></details>
+<p class="pie"><span id="version">V6.16</span></p>
+</main>
+<script>
+/* Cada apartado recuerda si estaba abierto o cerrado */
+(function(){
+  var K='dgp-mods-abiertos', est={};
+  try{ est=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
+  document.querySelectorAll('details').forEach(function(d,i){
+    var id=(d.querySelector('summary')||{}).textContent||('d'+i);
+    if(id in est) d.open=!!est[id];
+    d.addEventListener('toggle',function(){ est[id]=d.open; try{ localStorage.setItem(K,JSON.stringify(est)); }catch(e){} });
+  });
+})();
+</script>
+<script>
+/* Actualización automática: compara con version.json y recarga si hay versión nueva */
+(function(){
+  var BUILD='V6.16', ROOT='../';
+  if(/[?&]embed=1/.test(location.search)) return;
+  var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
+  function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
+  async function recargar(){
+    intentos(intentos()+1);
+    try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){}
+    location.reload();
+  }
+  function aviso(v){
+    if(document.getElementById('dgpUpd')) return;
+    var d=document.createElement('div'); d.id='dgpUpd'; d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:520px;z-index:99999;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;border:1px solid #e8a33d;background:#1b1815;color:#efe7db;font:600 15px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+    d.innerHTML='<span>Hay una versión nueva ('+v+')</span><button style="background:none;border:0;color:#e8a33d;font:inherit;font-weight:700;padding:8px 4px;cursor:pointer">Actualizar</button>';
+    d.querySelector('button').onclick=function(){ intentos(0); recargar(); };
+    document.body.appendChild(d);
+  }
+  async function comprobar(){
+    if(busy) return; busy=true;
+    try{
+      var r=await fetch(VJ+'?t='+Date.now(),{cache:'no-store'}); var j=await r.json();
+      if(j&&j.v&&j.v!==BUILD){
+        if(Date.now()-t0<8000 && intentos()<2) recargar(); else aviso(j.v);
+      } else intentos(0);
+    }catch(e){}
+    busy=false;
+  }
+  comprobar();
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') comprobar(); });
+  setInterval(comprobar,300000);
+})();
+</script>
+</body>
+</html>

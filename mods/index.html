@@ -35,6 +35,10 @@ details[open]>summary::after{content:"\2212"}
 p.nota{color:var(--mut);font-size:.92rem;margin:4px 0 12px}
 ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 .pie{color:var(--mut);font-size:.75rem;margin-top:24px}
+.obj{margin:0 0 10px;color:var(--tx)}
+.copiar{display:block;width:100%;min-height:48px;margin:6px 0 4px;padding:12px 16px;border:1px solid var(--ac);border-radius:10px;background:transparent;color:var(--ac);font:inherit;font-weight:700;cursor:pointer}
+.copiar.todos{margin:0 0 14px}
+.copiar.hecho{background:var(--ac);color:var(--bg)}
 .atras{display:inline-block;color:var(--ac);font-weight:600;margin:0 4px 6px;text-decoration:none}
 </style>
 </head>
@@ -42,11 +46,13 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <main>
 <a class="atras" href="../">DGP</a>
 <h1>Mods</h1>
+<button type="button" class="copiar todos" data-t="txt-rims txt-cat txt-tes">Copiar todos los mods para ChatGPT</button>
 
 <details open><summary>GTA 6</summary><div class="cuerpo">
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
-<div class="fila"><span class="n">Ahora</span><span class="v ac">Tr&aacute;fico ES: probar la beta 27</span></div>
+<div class="fila"><span class="n">Ahora</span><span class="v ac">Tr&aacute;fico ES: probar la beta 28b (velocímetro propio)</span></div>
+<div class="fila"><span class="n">22/12 mediodía</span><span class="v">VISE actualizado a la 0.9.7. Tráfico ES beta 28 con velocímetro propio. La beta 28 no arrancaba en el juego (el guion tenía demasiadas piezas sueltas y el juego lo rechazó entero, por eso no salía nada); arreglado en la 28b y ahora se comprueba antes con el compilador oficial. Cada mod tiene ya su apartado Objetivo y un botón para copiarlo y pegarlo en ChatGPT</span></div>
 <div class="fila"><span class="n">21/12 noche</span><span class="v">Tr&aacute;fico ES instalado y en marcha. Arreglados sem&aacute;foros, pausa, cartel y l&iacute;mites falsos. A&ntilde;adidos cartel nuevo, vigilancia m&aacute;s realista, te libras, gesto del agente y carn&eacute; por puntos. Los tirones vienen de la memoria de la gr&aacute;fica (aviso del propio lanzador), no de los mods.</span></div>
 <div class="fila"><span class="n">21/12 tarde (5)</span><span class="v">Cuerpo a tierra aparcado por decisi&oacute;n de Daniel. El gesto de apuntar tumbado se apaga: los brazos siguen la mirilla, pero sin girar la mu&ntilde;eca ni el cuerpo se ve falso. Queda todo apuntado en la ficha del mod y en &laquo;Apuntes para futuros mods&raquo;.</span></div>
 <div class="fila"><span class="n">21/12 tarde (4)</span><span class="v">Apuntar tumbado: el brazo derecho ya sigue la mirilla sin levantar al personaje. Lo mueve el propio juego (su funci&oacute;n para dirigir un brazo) y la direcci&oacute;n sale de una medici&oacute;n de 48 puntos hecha en el juego; desv&iacute;o medido de 1 a 4 grados. Se puede disparar. Faltan: la mu&ntilde;eca no agarra bien el arma, la cabeza no gira y el cuerpo no gira con la c&aacute;mara.</span></div>
@@ -59,6 +65,28 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 <details open><summary>RIMS · Lesiones y sistema médico</summary><div class="cuerpo">
+<details open><summary>Objetivo</summary><div class="cuerpo"><p class="obj">Que las heridas sean de verdad. Cada disparo, golpe o caída deja una lesión en la zona real del cuerpo donde te han dado, con sangrado, dolor e infección, y no se cura sola.</p><p class="obj">El personaje lo nota: se lleva la mano a la herida y cojea si es en la pierna.</p><p class="obj">Para curarte hay una sola acción, «curar», y el mod elige solo lo que toca: torniquete, venda, desinfectante, analgésico o botiquín. Lo grave solo se arregla en el hospital o con un médico clandestino.</p><p class="obj">Tus reglas: nadie te lleva al hospital, tienes que ir tú; morir es morir (vuelves a la última partida guardada); comer o la adrenalina no curan heridas; una sola combinación de teclas y una de mando que el juego no use.</p><button type="button" class="copiar" data-t="txt-rims">Copiar para ChatGPT</button><template id="txt-rims">MOD: RIMS (Realistic Injuries &amp; Medical System) — lesiones realistas y sistema médico para GTA VI
+
+Contexto general: son mods para GTA VI en PC (modo historia, versión 1.0.2.1), que se cargan con VISE 0.9.7 sobre el lanzador Vodka. Reglas que sigo en todos mis mods: lo más realista posible; nada de teclas F (todos los mods las usan), controles por mando o por teclas raras que no choquen con el juego; mi PC va al límite de memoria de la gráfica, así que nada pesado; todo lo que se ve en pantalla tiene que tener el estilo del propio GTA VI, con márgenes, que nada toque con nada, y aparecer y desaparecer con animaciones suaves.
+
+OBJETIVO
+- Que las heridas sean de verdad. Cada disparo, golpe o caída deja una lesión en la zona real del cuerpo donde te han dado, con sangrado, dolor e infección, y no se cura sola.
+- El personaje lo nota: se lleva la mano a la herida y cojea si es en la pierna.
+- Para curarte hay una sola acción, «curar», y el mod elige solo lo que toca: torniquete, venda, desinfectante, analgésico o botiquín. Lo grave solo se arregla en el hospital o con un médico clandestino.
+- Tus reglas: nadie te lleva al hospital, tienes que ir tú; morir es morir (vuelves a la última partida guardada); comer o la adrenalina no curan heridas; una sola combinación de teclas y una de mando que el juego no use.
+
+CÓMO FUNCIONA HOY (versión 0.1.0-alpha; en el juego solo se ha probado que arranca)
+- Zona del impacto: el mod lee qué hueso recibe el golpe (cabeza, pecho, vientre, brazos, piernas).
+- Curar: teclado, mantener NUMPAD0 y pulsar NUMPAD1; mando, mantener LB, RB y los dos sticks. Mantener la combinación 1 segundo abre el menú.
+- Objetos y su gesto: vendar 4 s (para el sangrado), torniquete 5 s (solo brazos y piernas), analgésico 2 s (quita dolor, no cura), desinfectar 3 s (evita infecciones), botiquín 9 s (sostiene heridas graves, no las cura).
+- Gestos de herida: la mano va al muslo, al vientre o al pecho al recibir la herida. Cojera suave con herida de pierna.
+- Vida: las heridas abiertas ponen un techo a la vida; lo que el juego regenere por encima se deshace.
+- Hospital: caro y fiable, puede avisar a la policía. Médico clandestino: sin policía, más caro y con complicaciones. Te dan diagnóstico y presupuesto, pagas y quedas ingresado unas horas. Lo grave puede dejar secuelas o cicatrices; la reconstrucción completa solo en hospital.
+
+LO QUE FALTA
+- Ver las animaciones en el juego y comprobar que cada zona coincide con dónde te dan.
+- Hospitales en el mapa (sitios e iconos), aviso a la policía, cicatrices visibles, animación del ingreso, gestos para cabeza, espalda y brazos.
+</template></div></details>
 
 <details open><summary>Estado actual</summary><div class="cuerpo">
 <div class="fila"><span class="n">Versión</span><span class="v">0.1.0-alpha</span></div><div class="fila"><span class="n">Probado en el juego</span><span class="v">Solo el arranque</span></div><div class="fila"><span class="n">Probado en simulación</span><span class="v">93 pruebas</span></div><div class="fila"><span class="n">Cómo se carga</span><span class="v">VISE, build 1.0.2.1</span></div>
@@ -124,6 +152,26 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 <details><summary>Cuerpo a tierra (Prone Firing)</summary><div class="cuerpo">
+<details open><summary>Objetivo</summary><div class="cuerpo"><p class="obj">Poder tumbarte en el suelo, arrastrarte y disparar tumbado, como hacen policías y militares de verdad.</p><p class="obj">Partiendo del mod Prone Firing de Zyder99, cambiado a tu gusto: un toque de R3 para tumbarte y otro para levantarte, sin el botón B ni teclas F.</p><p class="obj">Está aparcado desde el 21/12/2026: tumbarse y levantarse funciona, pero el gesto de apuntar tumbado se veía falso y se apagó.</p><button type="button" class="copiar" data-t="txt-cat">Copiar para ChatGPT</button><template id="txt-cat">MOD: Cuerpo a tierra (adaptación de Prone Firing, de Zyder99) para GTA VI
+
+Contexto general: son mods para GTA VI en PC (modo historia, versión 1.0.2.1), que se cargan con VISE 0.9.7 sobre el lanzador Vodka. Reglas que sigo en todos mis mods: lo más realista posible; nada de teclas F (todos los mods las usan), controles por mando o por teclas raras que no choquen con el juego; mi PC va al límite de memoria de la gráfica, así que nada pesado; todo lo que se ve en pantalla tiene que tener el estilo del propio GTA VI, con márgenes, que nada toque con nada, y aparecer y desaparecer con animaciones suaves.
+
+OBJETIVO
+- Poder tumbarte en el suelo, arrastrarte y disparar tumbado, como hacen policías y militares de verdad.
+- Partiendo del mod Prone Firing de Zyder99, cambiado a tu gusto: un toque de R3 para tumbarte y otro para levantarte, sin el botón B ni teclas F.
+- Está aparcado desde el 21/12/2026: tumbarse y levantarse funciona, pero el gesto de apuntar tumbado se veía falso y se apagó.
+
+CÓMO FUNCIONA HOY
+- R3, un toque: te tumbas o te levantas. No actúa con L3 pulsado ni mientras apuntas.
+- Tumbado: LT apunta, RT dispara, el stick izquierdo te arrastra.
+- Gesto de apuntar tumbado: apagado. El juego no trae ese gesto; se consiguió que el brazo derecho siga la mirilla, pero la muñeca no gira, la cabeza no gira y el cuerpo no se alinea con el arma, así que no parecía una postura real.
+
+REFERENCIA REAL
+- Con pistola, la policía se tumba girada sobre un costado con la cabeza apoyada en el brazo; la militar es plana. En las dos, el cuerpo entero se alinea con el arma.
+
+LO QUE FALTA
+- Apuntar tumbado con una postura creíble (muñeca, cabeza y cuerpo), tirarse al suelo corriendo y levantarse de forma más natural.
+</template></div></details>
 <p class="nota">Plugin .asi, adaptaci&oacute;n del mod de Zyder99 (GPL-3.0). Tumbarse, arrastrarse y disparar tumbado. Aparcado el 21/12/2026.</p>
 <div class="fila"><span class="n">Estado</span><span class="v ac">Aparcado. Se puede retomar desde aqu&iacute;</span></div>
 <div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">Beta 5: un toque de R3 tumba o levanta, sin la B ni teclas F</span></div>
@@ -157,20 +205,50 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 <details><summary>Tr&aacute;fico ES (Sorry Officer)</summary><div class="cuerpo">
+<details open><summary>Objetivo</summary><div class="cuerpo"><p class="obj">Que conducir por Vice City tenga consecuencias como en España: la policía que circula, en coche o a pie, te ve si haces algo mal, te da el alto, aparca detrás de ti, viene a la ventanilla, te habla de usted y te pone la multa.</p><p class="obj">Carné por puntos al estilo español, con sus puntos, su recuperación por buena conducta y sus consecuencias si te quedas sin ellos.</p><p class="obj">Solo se multa lo que el mod detecta siempre bien: si una detección no acierta siempre, no se usa.</p><p class="obj">Todo lo que sale en pantalla (señal del límite, iconos, carné, ticket de multa, velocímetro) va junto abajo a la derecha y con el estilo del juego.</p><button type="button" class="copiar" data-t="txt-tes">Copiar para ChatGPT</button><template id="txt-tes">MOD: Tráfico ES (adaptación del guion Sorry Officer) — policía de tráfico realista para GTA VI
+
+Contexto general: son mods para GTA VI en PC (modo historia, versión 1.0.2.1), que se cargan con VISE 0.9.7 sobre el lanzador Vodka. Reglas que sigo en todos mis mods: lo más realista posible; nada de teclas F (todos los mods las usan), controles por mando o por teclas raras que no choquen con el juego; mi PC va al límite de memoria de la gráfica, así que nada pesado; todo lo que se ve en pantalla tiene que tener el estilo del propio GTA VI, con márgenes, que nada toque con nada, y aparecer y desaparecer con animaciones suaves.
+
+OBJETIVO
+- Que conducir por Vice City tenga consecuencias como en España: la policía que circula, en coche o a pie, te ve si haces algo mal, te da el alto, aparca detrás de ti, viene a la ventanilla, te habla de usted y te pone la multa.
+- Carné por puntos al estilo español, con sus puntos, su recuperación por buena conducta y sus consecuencias si te quedas sin ellos.
+- Solo se multa lo que el mod detecta siempre bien: si una detección no acierta siempre, no se usa.
+- Todo lo que sale en pantalla (señal del límite, iconos, carné, ticket de multa, velocímetro) va junto abajo a la derecha y con el estilo del juego.
+
+CÓMO FUNCIONA HOY (beta 28)
+- Te ven: agentes a 100 m o menos, en coche o a pie, delante y a los lados (180 grados), con vista libre. Por detrás no.
+- Velocidad: con el margen real del radar (7 km/h hasta 100 y el 7 % por encima) durante 2 segundos. Multa de 75 a 450 $ según el exceso.
+- Otras infracciones: semáforo en rojo 200 $ (de momento solo lo detecta si hay coches esperando en ese semáforo), golpe a otro vehículo 250 $ (cualquier golpe tuyo, de frente, de lado o rozando, salvo si estabas parado), atropello 600 $, derrape, trompos o quemar rueda 150 $ (desde 0,3 segundos), no detenerse a la primera 350 $.
+- El control: sale «ALTO POLICÍA. Apártese y deténgase en un lugar seguro»; la patrulla aparca unos 6 m detrás; el agente viene a la ventanilla, te mira, te dice la infracción, pide la documentación, rellena la multa y te la entrega con el brazo. La multa sale como un ticket estrecho de la Vice City P.D. con cada infracción, el total y los puntos.
+- Te libras: a veces la patrulla se va a un aviso urgente, o no consigue llegar hasta ti.
+- Avisos sin multa: a veces el agente solo te avisa si es poca cosa.
+- Colaborar con 1 estrella: si te paras, apagas el motor y te quedas en el coche siguiendo las órdenes del agente (salen en pantalla y parpadean cuando se acaba el tiempo, sin cuenta atrás), no te detienen: te quitan la estrella y te multan.
+- Carné por puntos: 12 puntos. Velocidad quita 2, 4 o 6 según el exceso; rojo 4, atropello 6, derrape 2, huida 4. Se recuperan 2 por cada hora sin multas hasta 12, y con buena conducta sube a 14 y 15, como en España. Jason y Lucía tienen cada uno su carné (en inglés, de Leonida), que aparece unos segundos al subir al coche.
+- Sin puntos: la primera vez que te paran, multa de 2.000 $ por delito y aviso de que la próxima vez quedarás detenido; la segunda, detenido (2 estrellas).
+- Señal del límite: cuadrada como las de EE. UU., aparece cerca del límite y se va poniendo más roja y parpadea más cuanto más te pasas. Encima, iconos de lo que estás haciendo mal (rojo, choque, atropello, derrape).
+- Velocímetro propio: una esfera con la velocidad por fuera (y la gasolina en el hueco de abajo), las revoluciones por dentro con zona roja, la velocidad y la marcha en el centro, y el nitro aparte a la derecha solo en coches que lo llevan.
+
+LO QUE FALTA
+- Probar en el juego el velocímetro, colaborar con 1 estrella, quedarse sin puntos, la mirada del agente y las animaciones.
+- Detectar mejor los semáforos en rojo (también sin coches esperando).
+- Multa por ir de noche sin luces o con un faro roto.
+- Que el velocímetro se aparte cuando llegan notificaciones del teléfono.
+- Para el final, algo de azar: que colaborar con 1 estrella te salve el 80 % de las veces y que, cuando te rindes fuera del coche, a veces el agente sea compasivo.
+- Descartado o apagado por no ser fiable: sentido contrario, adelantar, carreras, conducción temeraria, coche dañado.
+</template></div></details>
 <p class="nota">Guion de VISE (scripts\sorryofficer.luau). La polic&iacute;a que circula te ve, te da el alto y te multa. No a&ntilde;ade patrullas ni carga la gr&aacute;fica.</p>
-<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">Beta 27 y sus im&aacute;genes (scripts\trafico_es\trafico_es_atlas.png, trafico_es_ordenes.png y trafico_es_ui.png), m&aacute;s el gesto del agente (mods\stream\addon\trafico_es.zcd). Copia de la beta 11 en copias_trafico</span></div>
+<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">Beta 28b (con el veloc&iacute;metro propio) y sus im&aacute;genes (scripts\trafico_es\trafico_es_atlas.png, trafico_es_ordenes.png y trafico_es_ui.png), m&aacute;s el gesto del agente (mods\stream\addon\trafico_es.zcd). Copia de la beta 11 en copias_trafico</span></div>
 <div class="fila"><span class="n">Probado en el juego</span><span class="v ac">Beta 3b: un control completo (alto, aparcar, ventanilla, cobro del banco). Beta 13 probada el 21/12: el carn&eacute; sal&iacute;a sin letras (texto demasiado peque&ntilde;o para el juego), 100 y 110 descentrados e iconos encima del cartel. Beta 14 probada el 21/12: el carn&eacute; segu&iacute;a sin letras y enorme. Causa: el VISE instalado es el 0.9.1 y el texto de tama&ntilde;o libre es del 0.9.5. Beta 15 probada el 21/12: las im&aacute;genes cargan y el carn&eacute; sale; puntos descentrados y ning&uacute;n choque contado (el juego no marca qu&eacute; coche da&ntilde;aste). Beta 17 probada el 21/12: los choques cuentan, pero al chocar con un coche tambi&eacute;n sal&iacute;a atropello (el conductor del otro coche) y no todos los golpes contaban. Beta 20 probada el 22/12: detectaba 1 de cada 10 rojos (solo si hab&iacute;a coches esperando), muy pocos choques (se miraban cada cuarto de segundo y el golpe dura menos) y los mensajes no se ve&iacute;an. Beta 21b probada el 22/12: las cuentas del juego saltaban todas a la vez (coche, peat&oacute;n y contra direcci&oacute;n en cada golpe), as&iacute; que no valen; los mensajes sal&iacute;an en la caja grande del juego; las estrellas siempre le&iacute;an 0 (se ped&iacute;an con el personaje, no con el n&uacute;mero de jugador), por eso no funcionaba colaborar. Beta 22 probada el 22/12: mucho mejor; fallaban la animaci&oacute;n de la multa (muy r&aacute;pida), tras una multa no te paraban en 60 s, y conversaci&oacute;n y multa iban juntas. Beta 27 sin probar: entradas y salidas suaves en todo (mensajes y &oacute;rdenes suben, el ALTO baja, el ticket sube como si te lo dieran, el carn&eacute; entra desde la derecha, los iconos aparecen con un peque&ntilde;o rebote). Beta 26: la patrulla aparca justo detr&aacute;s de ti (antes, sin hueco, se quedaba donde estuviera: a 58 m) y lo reintenta; si no llega, te libras con aviso; el agente que te dej&oacute; ir te sigue vigilando a pie; al subir sin puntos sale primero el carn&eacute; y luego el icono; se&ntilde;al arriba e iconos debajo, encima del veloc&iacute;metro. Beta 25: el agente te mira (cuerpo y cabeza) en la ventanilla y se vuelve a girar antes de entregarte la multa, para que el brazo vaya hacia ti; sin puntos ya no se restan puntos en la multa. Beta 24d: los agentes ven hasta 100 m (antes 50), igual en coche que a pie, con vista libre. Beta 24c: tras una multa te pueden volver a parar al instante si la l&iacute;as. Beta 24b: quitadas del todo Adelantar y Carrera (confusas; carrera era en la pr&aacute;ctica exceso de velocidad). Beta 24: los iconos Contrario y Adelantar ya son la propia se&ntilde;al (rojo con franja blanca; blanco con borde rojo, coche rojo a la izquierda y negro a la derecha). Sin puntos, icono fijo &laquo;Sin carn&eacute;&raquo;; la primera vez que te paran sin puntos, multa de 2.000 $ por delito y aviso de que la pr&oacute;xima vez quedar&aacute;s detenido; la segunda, detenido (2 estrellas); al recuperar puntos se borra el aviso. Beta 23b: el ALTO trata de usted (&laquo;Ap&aacute;rtese y det&eacute;ngase en un lugar seguro&raquo;) y la patrulla aparca a 6 m detr&aacute;s, no a 9. La multa es un ticket estrecho (Vice City P.D., cada infracci&oacute;n con su importe debajo, total y puntos en rojo). Beta 23: ALTO arriba en el centro; en la ventanilla el agente habla (4,5 s), rellena la multa (5 s), te la entrega y se queda 4 s; la multa sale como papel de la polic&iacute;a de Vice City; tras una multa te pueden volver a parar a los 15 s; derrapes sin falsos a 0 km/h. Beta 22: golpes mirados en cada fotograma, mensajes peque&ntilde;os propios encima del veloc&iacute;metro, carn&eacute; con los puntos perdidos tras la multa, se&ntilde;al como las de EE. UU. con el n&uacute;mero siempre centrado, derrapes peque&ntilde;os, estrellas arregladas. Antes, cualquier golpe tuyo cuenta (de frente, de lado o rozando despacio), salvo si estabas parado. Rojos, choques y atropellos los dice el propio juego (sus cuentas de &laquo;tiempo desde que te saltaste un rojo / golpeaste un coche / un peat&oacute;n&raquo;), mensajes por la caja de pistas del juego, derrape visible a 0,3 s, ir en contra de la circulaci&oacute;n solo en el registro. Desde la 20: colaborar con 1 estrella. Desde la 19: derrape encendido solo para el registro (0,7 s), sin icono ni multa, para comprobar si acierta. Desde la 18: atropello solo a peatones a pie y cualquier golpe a un coche de delante cuenta. Desde la 17, un control ya no se cancela en silencio si el juego da al agente por muerto estando vivo, y si la patrulla desaparece sale &laquo;te has librado&raquo;</span></div>
 <details><summary>Qu&eacute; hace</summary><div class="cuerpo">
-<div class="fila"><span class="n">Te ven</span><span class="v">Polic&iacute;as a 50 m o menos, delante y a los lados (180 grados), con l&iacute;nea de visi&oacute;n. Por detr&aacute;s no</span></div>
-<div class="fila"><span class="n">Velocidad</span><span class="v">Con el margen real del radar: 7 km/h hasta 100 y el 7 % por encima, durante 2 s. De 75 a 450 $ seg&uacute;n cu&aacute;nto. L&iacute;mites redondeados (50, 60, 80, 90, 100)</span></div>
-<div class="fila"><span class="n">Otras infracciones</span><span class="v">Rojo 200, choque 250, atropello 600, huida anterior 350 $. Apagadas por no ser fiables: coche da&ntilde;ado (los coches viejos del juego ya cuentan como da&ntilde;ados), derrape, sentido contrario, adelantar, bordillo y objetos. Quitada: temeraria (repet&iacute;a el exceso de velocidad)</span></div>
-<div class="fila"><span class="n">Carn&eacute; por puntos</span><span class="v">12 puntos. Velocidad: hasta 20 km/h de m&aacute;s no quita; 2, 4 o 6 seg&uacute;n el exceso. Rojo 4, carrera 6, atropello 6, huida 4. Se recuperan 2 por cada hora sin multas hasta 12; luego bonus hasta 14 y 15, como en Espa&ntilde;a. Sin puntos, el agente intenta detenerte (2 estrellas)</span></div>
-<div class="fila"><span class="n">Avisos sin multa</span><span class="v">60 % si te pasas poco de velocidad; 30 % en lo leve; nunca en lo grave. Reincidir en 15 minutos: +50 %</span></div>
-<div class="fila"><span class="n">Te libras</span><span class="v">Aviso urgente (8 % de los controles), patrulla atascada o agente que no llega a la ventanilla: sin multa ni b&uacute;squeda</span></div>
-<div class="fila"><span class="n">En la ventanilla</span><span class="v">El agente se gira hacia ti, te dice la infracci&oacute;n y hace el gesto de entregar la multa</span></div>
-<div class="fila"><span class="n">Cartel del l&iacute;mite</span><span class="v">Encima del veloc&iacute;metro, a 5 km/h del l&iacute;mite o por encima. Tres escalones: pasado el margen parpadea lento; a m&aacute;s de 20, aro ancho y resplandor fuerte; a m&aacute;s de 40, la se&ntilde;al entera roja con el n&uacute;mero en blanco</span></div>
-<div class="fila"><span class="n">Iconos</span><span class="v">Con el estilo de los iconos del mapa: cuadrado de color de aviso, borde negro grueso y dibujo negro grande, con su nombre debajo. En su propia fila encima del cartel. No dicen que te vayan a parar</span></div>
-<div class="fila"><span class="n">Carn&eacute; al subir</span><span class="v">Mini carn&eacute; de Leonida (USA) justo encima del veloc&iacute;metro, pegado a su borde derecho, unos segundos al subir a un veh&iacute;culo de carretera: todo en ingl&eacute;s: nombre, fecha de nacimiento, sexo, altura, ojos, clase E, n&uacute;mero de licencia y puntos (POINTS 12 / 15). Sin foto. Jason y Luc&iacute;a tienen cada uno su carn&eacute;, con su n&uacute;mero y sus puntos; el carn&eacute; de antes pasa a Jason. Barcos, aviones, trenes y bicis no</span></div>
+<div class="fila"><span class="n">Te ven</span><span class="v">Agentes a 100 m o menos, en coche o a pie, delante y a los lados (180 grados), con vista libre. Por detrás no</span></div>
+<div class="fila"><span class="n">Velocidad</span><span class="v">Con el margen real del radar: 7 km/h hasta 100 y el 7 % por encima, durante 2 s. De 75 a 450 $ según cuánto. Límites redondeados (50, 60, 80, 90, 100)</span></div>
+<div class="fila"><span class="n">Otras infracciones</span><span class="v">Rojo 200 $ (solo si hay coches esperando en ese semáforo), golpe a otro vehículo 250 $ (cualquier golpe tuyo salvo parado), atropello 600 $ (peatón a pie), derrape 150 $ (desde 0,3 s), no detenerse a la primera 350 $</span></div>
+<div class="fila"><span class="n">Apagadas o quitadas</span><span class="v">Sentido contrario, coche dañado, bordillo y objetos, apagadas por no ser fiables. Temeraria, adelantar y carrera, quitadas</span></div>
+<div class="fila"><span class="n">El control</span><span class="v">ALTO arriba en el centro, de usted. La patrulla aparca unos 6 m detrás; el agente te mira, habla, rellena la multa y te la entrega con el brazo. Multa en ticket estrecho de la Vice City P.D.</span></div>
+<div class="fila"><span class="n">Colaborar con 1 estrella</span><span class="v">Si te paras, apagas el motor y te quedas en el coche, te quitan la estrella y te multan en vez de detenerte</span></div>
+<div class="fila"><span class="n">Carné por puntos</span><span class="v">12 puntos. Velocidad 2, 4 o 6; rojo 4, atropello 6, derrape 2, huida 4. Se recuperan 2 por hora sin multas hasta 12; con buena conducta, 14 y 15. Sin puntos: la primera vez 2.000 $ y aviso; la segunda, detenido (2 estrellas)</span></div>
+<div class="fila"><span class="n">Avisos sin multa y te libras</span><span class="v">A veces solo te avisa si es poca cosa. A veces la patrulla se va a un aviso urgente o no llega hasta ti</span></div>
+<div class="fila"><span class="n">En pantalla</span><span class="v">Abajo a la derecha, de abajo arriba: velocímetro, iconos de lo que haces mal y señal del límite al estilo de EE. UU. El carné de Jason o de Lucía sale unos segundos al subir al coche</span></div>
 <div class="fila"><span class="n">Tecla &lt;</span><span class="v">Un toque: historial. Sin atajos de mando</span></div>
 </div></details>
 <details><summary>Arreglos sobre la beta 2</summary><div class="cuerpo">
@@ -194,9 +272,21 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.55</span></p>
+<p class="pie"><span id="version">V6.56</span></p>
 </main>
 <script>
+/* Botones de copiar para ChatGPT */
+document.querySelectorAll('.copiar').forEach(function(b){
+  var txt0=b.textContent;
+  b.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    var t=b.dataset.t.split(' ').map(function(id){var x=document.getElementById(id);return x?x.innerHTML:''}).join('\n\n----------\n\n');
+    var d=document.createElement('textarea');d.innerHTML=t;t=d.value;
+    function ok(){b.textContent='Copiado';b.classList.add('hecho');setTimeout(function(){b.textContent=txt0;b.classList.remove('hecho')},2000)}
+    function viejo(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);try{document.execCommand('copy');ok()}catch(_){}document.body.removeChild(a)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,viejo)}else{viejo()}
+  });
+});
 /* Cada apartado recuerda si estaba abierto o cerrado */
 (function(){
   var K='dgp-mods-abiertos', est={};
@@ -211,7 +301,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.55', ROOT='../';
+  var BUILD='V6.56', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

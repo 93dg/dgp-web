@@ -184,7 +184,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <div class="fila"><span class="n">Probar la beta 12</span><span class="v ac">Carn&eacute; de Jason y de Luc&iacute;a al subir, cartel en tres escalones, iconos, gesto del agente, te libras y puntos</span></div>
 <div class="fila"><span class="n">Colaborar con 1 estrella</span><span class="v">Que con 1 estrella, si te paras y colaboras, el agente te pare y multe en vez de detenerte. Dise&ntilde;o acordado: con 1 estrella, &laquo;Detenga el veh&iacute;culo&raquo;, &laquo;Apague el motor&raquo; y &laquo;Permanezca en el veh&iacute;culo&raquo; en un cartel peque&ntilde;o encima del veloc&iacute;metro, sin cuenta atr&aacute;s visible: parpadea cuando se acaba el tiempo (10 y 5 s). Si colaboras, te quitan la estrella y hay control normal: multa por lo que hiciste en los &uacute;ltimos 2 minutos m&aacute;s &laquo;no detenerse a la primera&raquo;. Si te vas, sales, disparas o se acaba el tiempo, sigue la persecuci&oacute;n. Metido en la beta 20, sin probar</span></div>
 <div class="fila"><span class="n">Azar en las paradas (para despu&eacute;s)</span><span class="v">Que no sea siempre igual: colaborar con 1 estrella te salva el 80 % de las veces; y cuando el agente te manda bajar del coche y te rindes, una parte de las veces el agente es compasivo y te deja ir. Se deja para cuando lo dem&aacute;s est&eacute; probado, porque durante las pruebas el azar no deja comprobar si funciona</span></div>
-<div class="fila"><span class="n">Veloc&iacute;metro propio (idea)</span><span class="v">El 1World-SpeedHUD viene compilado, sin c&oacute;digo: no se puede tocar. Idea: un veloc&iacute;metro propio dentro de Tr&aacute;fico ES, con dise&ntilde;o nuestro (inspirado en el estilo Coastline pero m&aacute;s del juego, sin porcentajes en gasolina ni motor) que se aparte con las notificaciones. Primero, la beta 27b apunta en el registro si el juego avisa de mensajes y llamadas</span></div>
+<div class="fila"><span class="n">Veloc&iacute;metro propio (beta 28)</span><span class="v">Dentro de Tr&aacute;fico ES, abajo a la derecha. Aro de fuera: velocidad con rayitas y la gasolina en el hueco de abajo (&aacute;mbar por debajo del 20 %). Aro de dentro: revoluciones en bloques con zona roja. En el centro, la velocidad, KM/H y la marcha en su cuadro. El nitro sale aparte a la derecha solo en coches que lo llevan. La marcha y las revoluciones se leen del propio juego, como hacen DriveHUD y SlimSpeedo; la gasolina, como Angus Speedo. Falta: apagar el 1World y que se aparte con las notificaciones</span></div>
 <div class="fila"><span class="n">Luces de noche</span><span class="v">Multa si vas de noche sin luces o con un faro roto. El juego dice si cada faro delantero est&aacute; roto; por comprobar el encendido y los de atr&aacute;s</span></div>
 <div class="fila"><span class="n">Choques que no saltan</span><span class="v">El juego no marca &laquo;da&ntilde;ado por ti&raquo;. Desde la beta 18 cuenta tocar un coche que tienes delante a m&aacute;s de 15 km/h. Por comprobar</span></div>
 <div class="fila"><span class="n">Adelantar en l&iacute;nea continua</span><span class="v">No se puede: el juego no dice c&oacute;mo est&aacute;n pintadas las l&iacute;neas</span></div>
@@ -194,7 +194,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.54</span></p>
+<p class="pie"><span id="version">V6.55</span></p>
 </main>
 <script>
 /* Cada apartado recuerda si estaba abierto o cerrado */
@@ -211,7 +211,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.54', ROOT='../';
+  var BUILD='V6.55', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

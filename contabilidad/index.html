@@ -102,7 +102,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
  .mini{display:none}
 }
 .shell>*{min-width:0}
-#v-piso{min-width:0;max-width:100%}
+#v-piso,#v-cuenta{min-width:0;max-width:100%}
 .tabs{display:flex;flex-wrap:wrap;gap:2px 6px;border-bottom:1px solid var(--bd);margin:0 0 14px}
 .tab{color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px}
 .tab.on{color:var(--tx);border-bottom-color:var(--ac)}
@@ -238,7 +238,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.72</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.16</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -255,6 +255,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 
     <section id="v-balance" hidden></section>
     <section id="v-piso" hidden></section>
+    <section id="v-cuenta" hidden></section>
 
     <section id="v-tabla" hidden>
       <div class="tools">
@@ -337,8 +338,8 @@ async function cargarSecciones(){
   const {data:r,error}=await sb.from('secciones').select('*').order('orden');
   if(error){$('ptitle').textContent='No se pudieron cargar las secciones';return}
   secs=r.filter(s=>s.tipo==='deuda');
-  APP=[{slug:'balance',nombre:'Balance',tipo:'balance'},{slug:'piso',nombre:'Piso',tipo:'piso'},...secs];
-  const items=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):s.tipo==='piso'?ic(TICO.i):icoSec(s)}<span>${esc(s.nombre)}</span></button>`).join('');
+  APP=[{slug:'balance',nombre:'Balance',tipo:'balance'},{slug:'cuenta',nombre:'Mi cuenta',tipo:'cuenta'},{slug:'piso',nombre:'Piso',tipo:'piso'},...secs];
+  const items=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):s.tipo==='piso'?ic(TICO.i):s.tipo==='cuenta'?ic('M3 7h18v12H3zM3 11h18M7 15h3'):icoSec(s)}<span>${esc(s.nombre)}</span></button>`).join('');
   $('nav').innerHTML=items;
   const tb=$('tabbar');tb.className='tabbar';tb.style.display='';
   tb.innerHTML=items+`<button data-mas aria-pressed="false">${ic(TICO.mas)}<span>Más</span></button>`;
@@ -350,7 +351,7 @@ async function abrir(slug){
     if(UI.seccion!==slug)setUI('seccion',slug);
     document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('ptitle').textContent='Balance';
-    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-piso').hidden=true;$('v-balance').hidden=false;
+    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-piso').hidden=true;$('v-cuenta').hidden=true;$('v-balance').hidden=false;
     window.scrollTo(0,0);
     return montarBalance();
   }
@@ -358,11 +359,19 @@ async function abrir(slug){
     if(UI.seccion!==slug)setUI('seccion',slug);
     document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('ptitle').textContent='Piso';
-    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=true;$('v-piso').hidden=false;
+    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=true;$('v-cuenta').hidden=true;$('v-piso').hidden=false;
     window.scrollTo(0,0);
     return montarPiso();
   }
-  $('v-balance').hidden=true;$('v-piso').hidden=true;
+  if(slug==='cuenta'){
+    if(UI.seccion!==slug)setUI('seccion',slug);
+    document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    $('ptitle').textContent='Mi cuenta';
+    $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=true;$('v-piso').hidden=true;$('v-cuenta').hidden=false;
+    window.scrollTo(0,0);
+    return montarCuenta();
+  }
+  $('v-balance').hidden=true;$('v-piso').hidden=true;$('v-cuenta').hidden=true;
   sec=secs.find(s=>s.slug===slug);if(!sec)return;
   if(UI.seccion!==slug)setUI('seccion',slug);
   document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -467,6 +476,37 @@ function pintarBalance(){
 /* ---- piso (vivienda / negocio) ---- */
 const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['aprec','Valor y apreciación'],['explotacion','Explotación'],['cuentas','Cuentas'],['docs','Documentos'],['pendientes','Pendientes']];
 let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
+let ctaM=[],ctaInf=null,ctaAb=new Set();
+const fdm=f=>{const x=String(f);return x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4)};
+async function montarCuenta(){
+  const el=$('v-cuenta');el.innerHTML='<div class="m">Cargando</div>';
+  let all=[],from=0;
+  while(true){const {data:r,error}=await sb.from('cuenta_daniel').select('*').order('f',{ascending:false}).range(from,from+999);if(error){el.innerHTML='<div class="m">No se pudo cargar tu cuenta</div>';return}all=all.concat(r);if(r.length<1000)break;from+=1000}
+  ctaM=all;
+  const {data:im}=await sb.from('importaciones').select('periodo,creado').eq('dueno','daniel').order('creado',{ascending:false}).limit(1);
+  ctaInf=im&&im[0]||null;
+  if(!ctaAb.size&&all.length)ctaAb.add(String(all[0].f).slice(0,7));
+  pintarCuenta();
+}
+function pintarCuenta(){
+  const el=$('v-cuenta');
+  if(!ctaM.length){el.innerHTML='<div class="bg"><b>Tu cuenta BBVA</b><p class="m">Todavía no hay movimientos. Se cargan solos de los informes mensuales que llegan a tu correo.</p></div>';return}
+  const por={};ctaM.forEach(m=>{const k=String(m.f).slice(0,7);(por[k]=por[k]||[]).push(m)});
+  const meses=Object.keys(por).sort().reverse();
+  const ing=ctaM.filter(m=>m.i>0).reduce((a,m)=>a+Number(m.i),0),gas=ctaM.filter(m=>m.i<0).reduce((a,m)=>a+Number(m.i),0);
+  let h=`<div class="bg"><div class="gt2"><span>Tu cuenta BBVA</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><div><div class="m">Entradas</div><b class="num pos">${f2(ing)}</b></div><div><div class="m">Salidas</div><b class="num neg">${f2(-gas)}</b></div></div>
+  <p class="m" style="margin-top:10px">${ctaM.length} movimientos del ${fdm(ctaM[ctaM.length-1].f)} al ${fdm(ctaM[0].f)}. ${ctaInf&&ctaInf.periodo?'Último informe: '+MESN[Number(ctaInf.periodo.slice(5,7))-1].toLowerCase()+' de '+ctaInf.periodo.slice(0,4)+'.':''} Se actualiza sola cada 6 horas.</p></div>`;
+  meses.forEach(k=>{
+    const L=por[k],e=L.filter(m=>m.i>0).reduce((a,m)=>a+Number(m.i),0),g=L.filter(m=>m.i<0).reduce((a,m)=>a+Number(m.i),0),op=ctaAb.has(k);
+    const [y,mm]=k.split('-');
+    h+=`<div class="bg"><button data-ctm="${k}" aria-expanded="${op}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px"><b>${MESN[Number(mm)-1]} ${y}</b><span class="num ${e+g>=0?'pos':'neg'}">${f2(e+g)}</span></button>`;
+    if(op)h+=L.map(m=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--bd)"><div style="min-width:0"><div>${esc(m.c||'')}</div><div class="m" style="font-size:.8rem">${esc(String(m.f).slice(8,10)+'/'+mm)}${m.cat?' · '+esc(m.cat):''}${m.d?' · '+esc(m.d):''}</div></div><span class="num ${m.i>=0?'pos':'neg'}" style="white-space:nowrap">${f2(m.i)}</span></div>`).join('');
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+$('v-cuenta').addEventListener('click',e=>{const b=e.target.closest('[data-ctm]');if(!b)return;const k=b.dataset.ctm;ctaAb.has(k)?ctaAb.delete(k):ctaAb.add(k);pintarCuenta()});
 async function montarPiso(){
   const el=$('v-piso');el.innerHTML='<div class="m">Cargando</div>';
   const [a,b,c]=await Promise.all([sb.from('fichas').select('*').eq('ficha','piso').order('apartado').order('orden'),sb.from('documentos').select('*').eq('ficha','piso').order('orden'),sb.from('piso_movs').select('*').eq('ficha','piso').order('f')]);
@@ -1345,7 +1385,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.72', ROOT='../';
+  var BUILD='V6.16', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -103,6 +103,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 }
 .shell>*{min-width:0}
 #v-piso,#v-mov{min-width:0;max-width:100%}
+.sgc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:3px;margin:0 0 14px}
+.sgc button{border:0;padding:10px 6px;border-radius:9px;font-weight:600;font-size:.9rem;color:var(--mut);text-align:center}
+.sgc button.on{background:var(--s2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tb2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--bd);margin:0 0 12px}
+.tb2 button{border-radius:0;padding:12px 4px 11px;font-weight:600;font-size:.92rem;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center;display:flex;justify-content:center;align-items:center;gap:6px}
+.tb2 button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.tb2 i{font-style:normal;font-size:.72rem;font-weight:700;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--warn);color:#000}
+.flt{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.flt .sgc{flex:1;margin:0}
+.flt .sgc button{font-size:.82rem;padding:8px 4px}
+.ibt{width:44px;height:44px;flex:none;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;color:var(--mut);background:var(--s1)}
+.ibt.on{color:var(--tx);border-color:var(--ac)}
 .mvp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .mvp button{border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;color:var(--mut)}
 .mvp button.on{border-color:var(--ac);color:var(--tx)}
@@ -256,7 +268,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.19</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.20</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -531,7 +543,7 @@ function mvProp(m){
 }
 const MVT={comp:'50 %',mio:'100 %',diana:'0 %',ign:'No computa'};
 function mvRep(m,p){return m.k==='d'?MVT[p.t]||'50 %':p.pct+' %'}
-const VISTA=()=>`<div class="mvp"><button data-mvv="lista" class="${mvVista==='lista'?'on':''}">Movimientos</button><button data-mvv="stats" class="${mvVista==='stats'?'on':''}">Estadísticas</button></div>`;
+const VISTA=()=>`<div class="sgc" role="tablist"><button data-mvv="lista" class="${mvVista==='lista'?'on':''}">Movimientos</button><button data-mvv="stats" class="${mvVista==='stats'?'on':''}">Estadísticas</button></div>`;
 function stShare(m){
   const p=mvProp(m);
   if(m.k==='d'){if(p.t==='ign')return null;return {comp:.5,mio:1,diana:0}[p.t]??.5}
@@ -591,8 +603,8 @@ function pintarMov(){
   const base=mvR.filter(m=>!mvCta||m.k===mvCta);
   const n={pendiente:0,revisar:0,confirmado:0};base.forEach(m=>n[m.est]++);
   const L=base.filter(m=>m.est===mvEst);
-  let h=VISTA()+`<div class="mvp">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</div>
-  <div class="mvp">${[['','Todas'],['b','BBVA'],['d','DV'],['s','Sabadell']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${t}</button>`).join('')}<button data-mvcats class="${mvCatOp?'on':''}" style="margin-left:auto">Categorías</button></div>`;
+  let h=VISTA()+`<div class="flt"><div class="sgc">${[['','Todas'],['b','BBVA'],['d','DV'],['s','Sabadell']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${t}</button>`).join('')}</div><button class="ibt ${mvCatOp?'on':''}" data-mvcats aria-label="Categorías">${ic('M3 12V4h8l10 10-8 8zM7.5 8h.01')}</button></div>
+  <div class="tb2">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<i>${n[k]}</i>`:''}</button>`).join('')}</div>`;
   if(mvCatOp){
     h+=`<div class="bg"><b>Categorías</b>${mvCatL.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)">${avc(c.nombre,c.nombre)}<input data-mvren="${esc(c.nombre)}" value="${esc(c.nombre)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría"></div>`).join('')}
     <form data-mvnew style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Nueva categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form></div>`;
@@ -1576,7 +1588,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.19', ROOT='../';
+  var BUILD='V6.20', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

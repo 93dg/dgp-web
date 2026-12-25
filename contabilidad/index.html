@@ -256,7 +256,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.18</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.19</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -497,6 +497,7 @@ const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros']
 let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 /* Movimientos: las tres cuentas juntas */
 const MVK={b:'BBVA',d:'DV',s:'Sabadell'};
+let mvVista='lista',stMes=null,stCat=null;
 let MVCATS=[...Object.keys(CATIC),'Otros'],mvCatL=[],mvDivs={},mvDiv=null,mvCatOp=false;
 let mvR=[],mvEst='pendiente',mvCta='',mvAb=null,mvMax=120,mvLearn={};
 const mvG=x=>String(x||'').toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim().slice(0,26);
@@ -530,12 +531,67 @@ function mvProp(m){
 }
 const MVT={comp:'50 %',mio:'100 %',diana:'0 %',ign:'No computa'};
 function mvRep(m,p){return m.k==='d'?MVT[p.t]||'50 %':p.pct+' %'}
+const VISTA=()=>`<div class="mvp"><button data-mvv="lista" class="${mvVista==='lista'?'on':''}">Movimientos</button><button data-mvv="stats" class="${mvVista==='stats'?'on':''}">Estadísticas</button></div>`;
+function stShare(m){
+  const p=mvProp(m);
+  if(m.k==='d'){if(p.t==='ign')return null;return {comp:.5,mio:1,diana:0}[p.t]??.5}
+  return (p.pct??100)/100;
+}
+function stPartes(m){
+  const sh=stShare(m);if(sh==null||sh===0)return [];
+  const key=m.k+':'+m.id,dv=mvDivs[key]||[];
+  if(dv.length)return dv.map(v=>({cat:v.cat,i:Number(v.importe)*sh}));
+  return [{cat:mvProp(m).cat||'Otros',i:m.i*sh}];
+}
+function pintarStats(){
+  const el=$('v-mov');
+  const meses=[...new Set(mvR.map(m=>m.f.slice(0,7)).filter(Boolean))].sort();
+  if(!meses.length){el.innerHTML=VISTA()+'<div class="bg"><p class="m">Sin datos</p></div>';return}
+  if(!stMes||!meses.includes(stMes))stMes=meses[meses.length-1];
+  const ix=meses.indexOf(stMes);
+  const agg=mes=>{const g={},inc={cat:{}};let G=0,I=0,np=0;const com={};
+    mvR.forEach(m=>{if(m.f.slice(0,7)!==mes)return;if(m.est!=='confirmado')np++;
+      stPartes(m).forEach(x=>{if(x.i<0&&x.cat!=='Ingresos'){g[x.cat]=(g[x.cat]||0)-x.i;G-=x.i;const c=m.c||'';com[c]=(com[c]||0)-x.i}else if(x.i>0){I+=x.i}})});
+    return {g,G,I,np,com}};
+  const A=agg(stMes),P=ix>0?agg(meses[ix-1]):null;
+  const prev3=meses.slice(Math.max(0,ix-3),ix).map(agg);
+  const media=c=>prev3.length?prev3.reduce((a,x)=>a+(x.g[c]||0),0)/prev3.length:null;
+  const [y,mm]=stMes.split('-');
+  const pc=(a,b)=>b?Math.round((a-b)/b*100):null;
+  const dG=P?pc(A.G,P.G):null;
+  let h=VISTA()+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="chip" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="chip" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
+   <div><div class="m" style="font-size:.8rem">Gastos</div><b class="num neg">${f0(A.G)}</b>${dG!=null?`<div class="m" style="font-size:.75rem">${dG>0?'+':''}${dG} % vs ${MESN[Number(meses[ix-1].slice(5,7))-1].slice(0,3).toLowerCase()}</div>`:''}</div>
+   <div><div class="m" style="font-size:.8rem">Ingresos</div><b class="num pos">${f0(A.I)}</b></div>
+   <div><div class="m" style="font-size:.8rem">Ahorro</div><b class="num ${A.I-A.G>=0?'pos':'neg'}">${f0(A.I-A.G)}</b></div></div>
+  ${A.np?`<p class="m" style="font-size:.8rem;margin-top:10px">${A.np} movimientos pendientes de confirmar en este mes</p>`:''}</div>`;
+  // evolución 6 meses
+  const ult=meses.slice(Math.max(0,ix-5),ix+1).map(k=>[k,agg(k).G]);const mx=Math.max(...ult.map(x=>x[1]),1);
+  h+=`<div class="bg"><b>Gasto por mes</b><div style="display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:12px">${ult.map(([k,v])=>`<button data-stgo="${k}" style="all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><span class="m" style="font-size:.68rem">${f0(v)}</span><span style="width:100%;max-width:38px;height:${Math.max(3,v/mx*90)}px;border-radius:6px;background:${k===stMes?'var(--ac)':'var(--bd)'}"></span><span class="m" style="font-size:.72rem">${MESN[Number(k.slice(5,7))-1].slice(0,3)}</span></button>`).join('')}</div></div>`;
+  // categorías
+  const cats=Object.entries(A.g).sort((a,b)=>b[1]-a[1]);const cmx=cats.length?cats[0][1]:1;
+  h+=`<div class="bg"><b>Gasto por categoría</b>`;
+  cats.forEach(([c,v])=>{const md=media(c),d=md?pc(v,md):null,op=stCat===c;
+    h+=`<button data-stc="${esc(c)}" style="all:unset;cursor:pointer;display:block;width:100%;padding:10px 0;border-top:1px solid var(--bd)"><div style="display:flex;gap:10px;align-items:center">${avc(c,c)}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(c)}</span><b class="num">${f2(v)}</b></div>
+    <div style="height:6px;border-radius:3px;background:var(--bd);margin:6px 0 4px"><div style="height:6px;border-radius:3px;width:${v/cmx*100}%;background:hsl(${hue(c)} 60% 55%)"></div></div>
+    <div class="m" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${Math.round(v/A.G*100)} % del gasto</span>${d!=null?`<span style="color:var(--${d>15?'neg':d<-15?'pos':'mut'})">${d>0?'+':''}${d} % vs media</span>`:''}</div></div></div></button>`;
+    if(op){const L=mvR.filter(m=>m.f.slice(0,7)===stMes&&stPartes(m).some(x=>x.cat===c&&x.i<0));
+      h+=L.map(m=>{const v2=-stPartes(m).filter(x=>x.cat===c).reduce((a,x)=>a+x.i,0);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0 7px 48px;font-size:.88rem"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.c||'')} <span class="m">· ${m.f.slice(8,10)}/${mm} · ${MVK[m.k]}</span></span><span class="num">${f2(v2)}</span></div>`}).join('')}
+  });
+  if(!cats.length)h+='<p class="m">Sin gastos</p>';
+  h+='</div>';
+  const top=Object.entries(A.com).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  if(top.length)h+=`<div class="bg"><b>Comercios con más gasto</b>${top.map(([c,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num">${f2(v)}</b></div>`).join('')}</div>`;
+  h+=`<p class="m" style="font-size:.75rem">Importes según tu parte de cada movimiento: reparto y divisiones incluidos. Movimientos marcados como «No computa» excluidos.</p>`;
+  el.innerHTML=h;
+}
 function pintarMov(){
+  if(mvVista==='stats')return pintarStats();
   const el=$('v-mov');
   const base=mvR.filter(m=>!mvCta||m.k===mvCta);
   const n={pendiente:0,revisar:0,confirmado:0};base.forEach(m=>n[m.est]++);
   const L=base.filter(m=>m.est===mvEst);
-  let h=`<div class="mvp">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</div>
+  let h=VISTA()+`<div class="mvp">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</div>
   <div class="mvp">${[['','Todas'],['b','BBVA'],['d','DV'],['s','Sabadell']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${t}</button>`).join('')}<button data-mvcats class="${mvCatOp?'on':''}" style="margin-left:auto">Categorías</button></div>`;
   if(mvCatOp){
     h+=`<div class="bg"><b>Categorías</b>${mvCatL.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)">${avc(c.nombre,c.nombre)}<input data-mvren="${esc(c.nombre)}" value="${esc(c.nombre)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría"></div>`).join('')}
@@ -622,6 +678,10 @@ $('v-mov').addEventListener('click',e=>{
   if(b=q('[data-mve]')){mvEst=b.dataset.mve;mvAb=null;mvMax=120;return pintarMov()}
   if(b=q('[data-mvc]')){mvCta=b.dataset.mvc;mvAb=null;mvMax=120;return pintarMov()}
   if(b=q('[data-mvmas]')){mvMax+=120;return pintarMov()}
+  if(b=q('[data-mvv]')){mvVista=b.dataset.mvv;window.scrollTo(0,0);return pintarMov()}
+  if(b=q('[data-stm]')){const ms=[...new Set(mvR.map(m=>m.f.slice(0,7)))].sort();const i=ms.indexOf(stMes)+Number(b.dataset.stm);if(ms[i]){stMes=ms[i];stCat=null}return pintarMov()}
+  if(b=q('[data-stgo]')){stMes=b.dataset.stgo;stCat=null;return pintarMov()}
+  if(b=q('[data-stc]')){stCat=stCat===b.dataset.stc?null:b.dataset.stc;return pintarMov()}
   if(b=q('[data-mvcats]')){mvCatOp=!mvCatOp;return pintarMov()}
   if(b=q('[data-mvdiv]')){const m=find(b.dataset.mvdiv);if(!m)return;const ex=mvDivs[b.dataset.mvdiv]||[];mvDiv={key:b.dataset.mvdiv,modo:'eur',filas:ex.length?ex.map(v=>({cat:v.cat,v:String(Math.abs(v.importe)).replace('.',',')})):[{cat:mvProp(m).cat,v:String(Math.abs(m.i)).replace('.',',')},{cat:'Otros',v:''}]};return pintarMov()}
   if(b=q('[data-mvdm]')){if(mvDiv){const m=find(mvDiv.key),t=Math.abs(m.i),a=mvDiv.modo;mvDiv.modo=b.dataset.mvdm;if(a!==mvDiv.modo)mvDiv.filas.forEach(f=>{const v=numES(f.v)||0;f.v=v?String(Math.round((mvDiv.modo==='pct'?v/t*100:v*t/100)*100)/100).replace('.',','):''})}return pintarMov()}
@@ -1516,7 +1576,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.18', ROOT='../';
+  var BUILD='V6.19', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

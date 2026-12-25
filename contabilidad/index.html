@@ -119,7 +119,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .mvk button{width:40px;height:36px;border:1px solid var(--bd);border-radius:10px;display:grid;place-items:center;color:var(--mut)}
 .mvk button.ok.on{background:var(--pos);border-color:var(--pos);color:#000}
 .mvk button.rv.on{background:var(--warn);border-color:var(--warn);color:#000}
-.mve{padding:6px 0 4px 48px}
+.mve{padding:6px 0 4px 0}
 .mve h4{font-size:.78rem;color:var(--mut);font-weight:600;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.03em}
 .tabs{display:flex;flex-wrap:wrap;gap:2px 6px;border-bottom:1px solid var(--bd);margin:0 0 14px}
 .tab{color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px}
@@ -256,7 +256,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.17</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.18</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -338,7 +338,8 @@ const sb=supabase.createClient(SUPABASE_URL,ANON_KEY,{db:{schema:'personal'}});
 const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const CATIC={'Supermercado':'M3 4h2l2.4 11h10.2l2-8H6M9 20h.01M17 20h.01','Restaurante/bar':'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4.5-3 7h3v11','Farmacia':'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8 12h8','Gasolina':'M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h10M4 10h10M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3','Ropa':'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 0 1-8 0z','Suscripciones':'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5','Internet/móvil':'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2','Luz/gas':'M13 2L4 14h7l-1 8 9-12h-7z','Asesoría':'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7','Seguros':'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z','Préstamo':'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18','Bizum':'M7 7h13l-3-3M17 17H4l3 3','Transferencia':'M7 7h13l-3-3M17 17H4l3 3','Efectivo':'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'};
 const CATDEF='M3 12V4h8l10 10-8 8zM7.5 8h.01';
-const avc=(cat,nom)=>`<span class="av" style="--h:${hue(cat||nom)}" aria-hidden="true">${ic(CATIC[cat]||CATDEF)}</span>`;
+let CATU={};
+const avc=(cat,nom)=>`<span class="av" style="--h:${hue(cat||nom)}" aria-hidden="true">${ic(CATU[cat]||CATIC[cat]||CATDEF)}</span>`;
 const CHEV='<span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>';
 const ICONOS={deuda:'M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9H5a2 2 0 0 1-2-2zM16 13h2',casa:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',corazon:'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z',film:'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4',tabla:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
 const icoSec=s=>ic(s.tipo==='deuda'?ICONOS.deuda:s.tipo==='imdb'?ICONOS.film:/vivir|casa|hogar/i.test(s.slug)?ICONOS.casa:/felic/i.test(s.slug)?ICONOS.corazon:ICONOS.tabla);
@@ -496,17 +497,21 @@ const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros']
 let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 /* Movimientos: las tres cuentas juntas */
 const MVK={b:'BBVA',d:'DV',s:'Sabadell'};
-const MVCATS=[...Object.keys(CATIC),'Otros'];
+let MVCATS=[...Object.keys(CATIC),'Otros'],mvCatL=[],mvDivs={},mvDiv=null,mvCatOp=false;
 let mvR=[],mvEst='pendiente',mvCta='',mvAb=null,mvMax=120,mvLearn={};
 const mvG=x=>String(x||'').toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim().slice(0,26);
 async function mvAll(t,q){let all=[],from=0;while(true){const {data:r,error}=await q(sb.from(t).select('*')).range(from,from+999);if(error)return all;all=all.concat(r);if(r.length<1000)break;from+=1000}return all}
 async function montarMov(){
   const el=$('v-mov');if(!mvR.length)el.innerHTML='<div class="m">Cargando</div>';
   const sd=(secs.find(x=>x.slug==='deuda-diana')||secs[0]||{}).id;
-  const [B,D,S]=await Promise.all([
+  const [B,D,S,C,V]=await Promise.all([
     mvAll('cuenta_daniel',q=>q),
     sd?mvAll('registros',q=>q.eq('seccion_id',sd)):Promise.resolve([]),
-    mvAll('sabadell_movs',q=>q)]);
+    mvAll('sabadell_movs',q=>q),
+    mvAll('categorias',q=>q.order('orden')),
+    mvAll('divisiones',q=>q.order('orden'))]);
+  mvCatL=C;if(C.length){MVCATS=C.filter(c=>c.activa!==false).map(c=>c.nombre);CATU={};C.forEach(c=>{if(c.icono)CATU[c.nombre]=c.icono})}
+  mvDivs={};V.forEach(v=>(mvDivs[v.ref]=mvDivs[v.ref]||[]).push(v));
   const R=[];
   B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',est:r.estado||'pendiente',raw:r}));
   S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',est:r.estado||'pendiente',raw:r}));
@@ -531,16 +536,20 @@ function pintarMov(){
   const n={pendiente:0,revisar:0,confirmado:0};base.forEach(m=>n[m.est]++);
   const L=base.filter(m=>m.est===mvEst);
   let h=`<div class="mvp">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</div>
-  <div class="mvp">${[['','Todas'],['b','BBVA'],['d','DV'],['s','Sabadell']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${t}</button>`).join('')}</div>`;
+  <div class="mvp">${[['','Todas'],['b','BBVA'],['d','DV'],['s','Sabadell']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${t}</button>`).join('')}<button data-mvcats class="${mvCatOp?'on':''}" style="margin-left:auto">Categorías</button></div>`;
+  if(mvCatOp){
+    h+=`<div class="bg"><b>Categorías</b>${mvCatL.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)">${avc(c.nombre,c.nombre)}<input data-mvren="${esc(c.nombre)}" value="${esc(c.nombre)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría"></div>`).join('')}
+    <form data-mvnew style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Nueva categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form></div>`;
+  }
   if(!L.length){el.innerHTML=h+'<div class="bg"><p class="m">Sin movimientos</p></div>';return}
   h+='<div class="bg">';
   L.slice(0,mvMax).forEach(m=>{
     const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=m.f.slice(8,10)+'/'+m.f.slice(5,7)+'/'+m.f.slice(0,4);
     const etq=m.k==='d'?'Deuda DV':p.etq;
-    h+=`<div class="mvr">${avc(p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${fe} · ${MVK[m.k]} · ${esc(p.cat)}</div><span class="e ${m.est==='pendiente'?'p':''}">${mvRep(m,p)}${etq?' · '+esc(etq):''}</span></div>
+    h+=`<div class="mvr">${avc(p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${fe} · ${MVK[m.k]} · ${esc(p.cat)}</div><span class="e ${m.est==='pendiente'?'p':''}">${mvRep(m,p)}${etq?' · '+esc(etq):''}</span>${(mvDivs[key]||[]).length?`<div class="s">Dividido: ${mvDivs[key].map(v=>esc(v.cat)+' '+f2(v.importe)).join(' · ')}</div>`:''}</div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M12 8v5M12 16h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}</button><button class="ok ${m.est==='confirmado'?'on':''}" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button></div></div></div>`;
     if(op){
-      h+=`<div class="mve"><h4>Categoría</h4><div class="chips">${MVCATS.map(c=>`<button class="chip ${p.cat===c?'on':''}" data-mvset="${key}" data-f="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div><h4>Reparto</h4><div class="chips">`;
+      h+=`<div class="mve"><h4>Categoría</h4><div class="chips">${MVCATS.map(c=>`<button class="chip ${p.cat===c&&!(mvDivs[key]||[]).length?'on':''}" data-mvset="${key}" data-f="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip ${(mvDivs[key]||[]).length||mvDiv&&mvDiv.key===key?'on':''}" data-mvdiv="${key}">Dividir</button></div>${mvDiv&&mvDiv.key===key?mvDivHtml(m):''}<h4>Reparto</h4><div class="chips">`;
       h+=m.k==='d'?[['comp','50 %'],['mio','100 %'],['diana','0 %'],['ign','No computa']].map(([v,t])=>`<button class="chip ${p.t===v?'on':''}" data-mvset="${key}" data-f="t" data-v="${v}">${t}</button>`).join('')
         :[100,50,0].map(v=>`<button class="chip ${p.pct===v?'on':''}" data-mvset="${key}" data-f="pct" data-v="${v}">${v} %</button>`).join('');
       h+='</div>';
@@ -552,6 +561,25 @@ function pintarMov(){
   h+='</div>';
   if(L.length>mvMax)h+=`<button class="chip" data-mvmas style="margin:6px auto;display:block">Mostrar más (${L.length-mvMax})</button>`;
   el.innerHTML=h;
+}
+function mvDivHtml(m){
+  const D=mvDiv,tot=Math.abs(m.i),pct=D.modo==='pct';
+  const sum=D.filas.reduce((a,f)=>a+(numES(f.v)||0),0),obj=pct?100:tot,rest=Math.round((obj-sum)*100)/100;
+  let h=`<div class="bg" style="margin:8px 0"><div class="chips"><button class="chip ${!pct?'on':''}" data-mvdm="eur">Cantidad</button><button class="chip ${pct?'on':''}" data-mvdm="pct">Porcentaje</button></div>`;
+  D.filas.forEach((f,n)=>{h+=`<div style="padding:8px 0;border-top:1px solid var(--bd)"><select data-mvdc="${n}" aria-label="Categoría">${MVCATS.map(c=>`<option ${f.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input data-mvdv="${n}" inputmode="decimal" value="${esc(f.v)}" style="flex:1;min-width:0;text-align:right" aria-label="${pct?'Porcentaje':'Importe'}"><span class="m" style="width:18px">${pct?'%':'€'}</span><button class="chip" data-mvdx="${n}" aria-label="Quitar división">${ic('M6 6l12 12M18 6 6 18')}</button></div></div>`});
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px"><button class="chip" data-mvda>Añadir división</button><span class="num ${rest===0?'pos':'neg'}">${rest===0?'Cuadra':'Falta '+(pct?String(rest).replace('.',',')+' %':f2(rest))}</span></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="chip on" data-mvds ${rest===0?'':'disabled'}>Guardar división</button>${(mvDivs[D.key]||[]).length?'<button class="chip" data-mvdq>Quitar división</button>':''}<button class="chip" data-mvdn>Cancelar</button></div></div>`;
+  return h;
+}
+async function mvGuardarDiv(m){
+  const D=mvDiv,tot=Math.abs(m.i),sg=m.i<0?-1:1;
+  const filas=D.filas.map((f,n)=>{const v=numES(f.v)||0;const imp=D.modo==='pct'?Math.round(tot*v)/100:v;return {ref:D.key,cat:f.cat,importe:Math.round(imp*sg*100)/100,pct:D.modo==='pct'?v:Math.round(v/tot*10000)/100,orden:n}}).filter(f=>f.importe);
+  const dif=Math.round((m.i-filas.reduce((a,f)=>a+f.importe,0))*100)/100;if(filas.length&&dif)filas[filas.length-1].importe=Math.round((filas[filas.length-1].importe+dif)*100)/100;
+  let r=await sb.from('divisiones').delete().eq('ref',D.key);if(r.error){alert('No se pudo guardar');return}
+  if(filas.length){r=await sb.from('divisiones').insert(filas);if(r.error){alert('No se pudo guardar');return}}
+  mvDivs[D.key]=filas;mvDiv=null;
+  const mayor=[...filas].sort((a,b)=>Math.abs(b.importe)-Math.abs(a.importe))[0];
+  await mvGuardar(m,mayor?{cat:mayor.cat}:{},'confirmado');
 }
 async function mvGuardar(m,cambio,est){
   const p={...mvProp(m),...cambio};
@@ -571,12 +599,37 @@ async function mvGuardar(m,cambio,est){
   if(est==='confirmado'&&m.g)mvLearn[m.k+'|'+m.g]=m.k==='d'?{t:m.t,cat:m.cat}:{pct:m.pct,etq:m.etq,cat:m.cat};
   pintarMov();
 }
+$('v-mov').addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.mvdc!=null&&mvDiv){mvDiv.filas[Number(t.dataset.mvdc)].cat=t.value;return pintarMov()}
+  if(t.dataset.mvdv!=null&&mvDiv){mvDiv.filas[Number(t.dataset.mvdv)].v=t.value;return pintarMov()}
+  if(t.dataset.mvren!=null){const viejo=t.dataset.mvren,nuevo=t.value.trim();if(!nuevo||nuevo===viejo){t.value=viejo;return}
+    if(mvCatL.some(c=>c.nombre.toLowerCase()===nuevo.toLowerCase())){alert('Ya existe esa categoría');t.value=viejo;return}
+    const {error}=await sb.rpc('renombrar_categoria',{p_viejo:viejo,p_nuevo:nuevo});if(error){alert('No se pudo renombrar');t.value=viejo;return}
+    await montarMov()}
+});
+$('v-mov').addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-mvnew]');if(!f)return;e.preventDefault();
+  const n=f.n.value.trim();if(!n)return;
+  if(mvCatL.some(c=>c.nombre.toLowerCase()===n.toLowerCase())){alert('Ya existe esa categoría');return}
+  const {error}=await sb.from('categorias').insert({nombre:n,orden:(mvCatL.length?Math.max(...mvCatL.map(c=>c.orden||0)):0)+1});
+  if(error){alert('No se pudo añadir');return}
+  await montarMov();
+});
 $('v-mov').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   const find=k=>mvR.find(m=>m.k+':'+m.id===k);
   if(b=q('[data-mve]')){mvEst=b.dataset.mve;mvAb=null;mvMax=120;return pintarMov()}
   if(b=q('[data-mvc]')){mvCta=b.dataset.mvc;mvAb=null;mvMax=120;return pintarMov()}
   if(b=q('[data-mvmas]')){mvMax+=120;return pintarMov()}
+  if(b=q('[data-mvcats]')){mvCatOp=!mvCatOp;return pintarMov()}
+  if(b=q('[data-mvdiv]')){const m=find(b.dataset.mvdiv);if(!m)return;const ex=mvDivs[b.dataset.mvdiv]||[];mvDiv={key:b.dataset.mvdiv,modo:'eur',filas:ex.length?ex.map(v=>({cat:v.cat,v:String(Math.abs(v.importe)).replace('.',',')})):[{cat:mvProp(m).cat,v:String(Math.abs(m.i)).replace('.',',')},{cat:'Otros',v:''}]};return pintarMov()}
+  if(b=q('[data-mvdm]')){if(mvDiv){const m=find(mvDiv.key),t=Math.abs(m.i),a=mvDiv.modo;mvDiv.modo=b.dataset.mvdm;if(a!==mvDiv.modo)mvDiv.filas.forEach(f=>{const v=numES(f.v)||0;f.v=v?String(Math.round((mvDiv.modo==='pct'?v/t*100:v*t/100)*100)/100).replace('.',','):''})}return pintarMov()}
+  if(b=q('[data-mvda]')){mvDiv.filas.push({cat:'Otros',v:''});return pintarMov()}
+  if(b=q('[data-mvdx]')){mvDiv.filas.splice(Number(b.dataset.mvdx),1);return pintarMov()}
+  if(b=q('[data-mvdn]')){mvDiv=null;return pintarMov()}
+  if(b=q('[data-mvds]')){const m=find(mvDiv.key);if(m)mvGuardarDiv(m);return}
+  if(b=q('[data-mvdq]')){const m=find(mvDiv.key);mvDiv.filas=[];if(m)mvGuardarDiv(m);return}
   if(b=q('[data-mvk]')){const m=find(b.dataset.mvk);if(m)mvGuardar(m,{},m.est==='confirmado'?'pendiente':'confirmado');return}
   if(b=q('[data-mvr]')){const m=find(b.dataset.mvr);if(m)mvGuardar(m,{},m.est==='revisar'?'pendiente':'revisar');return}
   if(b=q('[data-mvset]')){const m=find(b.dataset.mvset);if(!m)return;const f=b.dataset.f;let v=b.dataset.v;if(f==='pct')v=Number(v);mvGuardar(m,{[f]:v},'confirmado');return}
@@ -1463,7 +1516,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.17', ROOT='../';
+  var BUILD='V6.18', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

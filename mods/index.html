@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">26/12 noche (7)</span><span class="v">Estilos de ropa v0.4c: orden fijo en la rueda (de la cabeza a los pies y luego las joyas); el calzado ya no sale (sus estilos no se ven); fondo menos oscuro; arreglado el ciclo de pestañas: el RB que saca de Ropa llegaba tarde al juego y saltaba una pestaña de más, ahora ni el juego ni el mod lo cuentan hasta soltarlo</span></div>
 <div class="fila"><span class="n">26/12 noche (6)</span><span class="v">Estilos de ropa v0.4b. Medidas al píxel sacadas de una captura del PC de Daniel (rueda centrada en 960,526; huecos de 190x122 con barra de 31; borde blanco de 4 al elegido; pestañas de 36 de alto; textos de 17 y 22 de alto). Letra Barlow Condensed SemiBold, la de la misma proporción que la del juego (la del juego no se puede leer aún). La tercera pestaña Ropa también sale en la barra cuando la rueda del juego está abierta; ciclo cerrado Armas, Artículos, Ropa y vuelta a Armas. En Ropa solo salen las prendas con estilos (cruceta, «ESTILO (1/5)») y las joyas que caben en el bolsillo (collar, colgante, pulsera, reloj, pendientes, anillo): con A «QUITAR» o «PONER», y la que te quitas se guarda en el bolsillo para volver a ponerla</span></div>
 <div class="fila"><span class="n">26/12 noche (5)</span><span class="v">Regla de Daniel para la ropa: la pestaña Ropa solo cambia estilos, nunca quita. Quitarse o ponerse una prenda solo se puede desde el maletero del coche, o desde la mochila que llevas si antes metiste esa ropa en ella desde el maletero. Si no tienes dónde dejarla, no te la puedes quitar: sería falso tirarla y que luego volviera a aparecer. Gafas y pañuelo quedan fuera de la regla: caben en el bolsillo y se quitan y ponen donde sea. Por hacer: llevar la cuenta de la ropa que hay en cada maletero y en la mochila, y aplicar la regla a las prendas grandes (sudadera, chaqueta, camisa, conjunto; la gorra también, salvo que Daniel diga lo contrario)</span></div>
 <div class="fila"><span class="n">26/12 noche (4)</span><span class="v">Estilos de ropa v0.3b: prueba de Daniel, los cambios de estilo funcionan (sudadera 5 estilos, camisa 4, colgante, zapatillas y pulsera, cada uno en menos de medio segundo). Se elige la prenda con el stick derecho, como en la rueda del juego. En el centro sale el nombre del estilo cuando se sabe (capucha puesta, abierta...). La rueda del juego usa OPEN_WHEEL_MENU (LB) y HUD_QUICK_SELECT_NEXT_WHEEL (RB). Pendiente de revisar con vídeo lo que falta por pulir</span></div>
@@ -495,7 +496,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.86</span></p>
+<p class="pie"><span id="version">V6.87</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -524,7 +525,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.86', ROOT='../';
+  var BUILD='V6.87', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -126,6 +126,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .tst.on{transform:none;opacity:1;pointer-events:auto}
 .tst button{color:var(--bg);font-weight:800;text-decoration:underline;padding:6px 4px}
 .ibt:disabled{opacity:.35}
+.ctb{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;vertical-align:1px;margin-right:4px}
+.ctb-b{background:#2f6fed;color:#fff}
+.ctb-d{background:#c77ddb;color:#fff}
+.ctb-s{background:#fff;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.pto{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.pto-b{background:#2f6fed}.pto-d{background:#c77ddb}.pto-s{background:#fff;box-shadow:0 0 0 1px rgba(127,127,127,.6)}
 .mvp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .mvp button{border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;color:var(--mut)}
 .mvp button.on{border-color:var(--ac);color:var(--tx)}
@@ -279,7 +285,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.22</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.23</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -519,7 +525,8 @@ function pintarBalance(){
 const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['aprec','Valor y apreciación'],['explotacion','Explotación'],['cuentas','Cuentas'],['docs','Documentos'],['pendientes','Pendientes']];
 let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 /* Movimientos: las tres cuentas juntas */
-const MVK={b:'BBVA',d:'DV',s:'Sabadell'};
+const MVK={b:'BBDG',d:'BBDV',s:'SAB'};
+const ctaB=k=>`<span class="ctb ctb-${k}">${MVK[k]}</span>`;
 let mvVista='lista',stMes=null,stCat=null;
 let mvCatL=[],mvDivs={},mvE=null,mvCatOp=false,mvRecent=[];
 let mvR=[],mvEst='pendiente',mvCta='',mvAb=null,mvMax=120,mvLearn={};
@@ -608,7 +615,7 @@ function pintarStats(){
     <div style="height:6px;border-radius:3px;background:var(--bd);margin:6px 0 4px"><div style="height:6px;border-radius:3px;width:${v/cmx*100}%;background:hsl(${hue(c)} 60% 55%)"></div></div>
     <div class="m" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${Math.round(v/(A.G||1)*100)} % del gasto</span>${d!=null?`<span style="color:var(--${d>15?'neg':d<-15?'pos':'mut'})">${d>0?'+':''}${d} % vs media</span>`:''}</div></div></div></button>`;
     if(op){const L=mvR.filter(m=>m.f.slice(0,7)===stMes&&stPartes(m).some(x=>(x.cat===c&&x.i<0)||(x.cat==='Devolución'&&x.dev===c)));
-      h+=L.map(m=>{const v2=-stPartes(m).filter(x=>(x.cat===c&&x.i<0)||(x.cat==='Devolución'&&x.dev===c)).reduce((a,x)=>a+x.i,0);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0 7px 48px;font-size:.88rem"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.c||'')} <span class="m">· ${m.f.slice(8,10)}/${mm} · ${MVK[m.k]}</span></span><span class="num">${f2(v2)}</span></div>`}).join('')}
+      h+=L.map(m=>{const v2=-stPartes(m).filter(x=>(x.cat===c&&x.i<0)||(x.cat==='Devolución'&&x.dev===c)).reduce((a,x)=>a+x.i,0);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0 7px 48px;font-size:.88rem"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.c||'')} <span class="m">· ${m.f.slice(8,10)}/${mm}</span> ${ctaB(m.k)}</span><span class="num">${f2(v2)}</span></div>`}).join('')}
   });
   if(!cats.length)h+='<p class="m">Sin gastos</p>';
   h+='</div>';
@@ -624,7 +631,7 @@ function mvRow(m){
   const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=m.f.slice(8,10)+'/'+m.f.slice(5,7)+'/'+m.f.slice(0,4);
   const etq=m.k==='d'?'Deuda DV':p.etq,dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
-  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${fe} · ${MVK[m.k]}</div><div class="s">${esc(catTxt)}</div><span class="e ${m.est==='pendiente'?'p':''}">${mvRep(m,p)}${etq?' · '+esc(etq):''}</span></div>
+  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div><span class="e ${m.est==='pendiente'?'p':''}">${mvRep(m,p)}${etq?' · '+esc(etq):''}</span></div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M12 8v5M12 16h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}</button><button class="ok ${m.est==='confirmado'?'on':''}" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button></div></div></div>`;
   if(op)h+=mvEditor(m,p,key);
   return h;
@@ -672,7 +679,7 @@ function pintarMov(){
   const base=mvR.filter(m=>!mvCta||m.k===mvCta);
   const n={pendiente:0,revisar:0,confirmado:0};base.forEach(m=>n[m.est]++);
   const L=base.filter(m=>m.est===mvEst);
-  let h=VISTA()+`<div class="flt"><div class="sgc">${[['','Todas'],['b','BBVA'],['d','DV'],['s','Sabadell']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${t}</button>`).join('')}</div><button class="ibt ${mvCatOp?'on':''}" data-mvcats aria-label="Categorías">${ic('M3 12V4h8l10 10-8 8zM7.5 8h.01')}</button></div>
+  let h=VISTA()+`<div class="flt"><div class="sgc">${[['','Todas'],['b','BBDG'],['d','BBDV'],['s','SAB']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${k?`<span class="pto pto-${k}"></span>`:''}${t}</button>`).join('')}</div><button class="ibt ${mvCatOp?'on':''}" data-mvcats aria-label="Categorías">${ic('M3 12V4h8l10 10-8 8zM7.5 8h.01')}</button></div>
   <div class="tb2">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<i>${n[k]}</i>`:''}</button>`).join('')}</div>`;
   if(mvCatOp){
     const blk=(tit,arr,tipo)=>`<h4 style="font-size:.78rem;color:var(--mut);margin:14px 0 4px;text-transform:uppercase">${tit}</h4>${arr.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<input data-mvren="${esc(c)}" value="${esc(c)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría"></div>`).join('')}
@@ -1681,7 +1688,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.22', ROOT='../';
+  var BUILD='V6.23', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

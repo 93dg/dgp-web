@@ -285,7 +285,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.29</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.30</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -663,7 +663,8 @@ function mvEditor(m,p,key){
   }
   if(E.nueva)h+=`<form data-mvnew data-tipo="${m.i>0?'ingreso':'gasto'}" style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Nombre de la categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
   if(E.sel.includes('Devolución')){
-    h+=`<h4>Devolución de</h4><div class="chips">${catsG().map(c=>`<button class="chip ${E.dev===c?'on':''}" data-mvdev="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+    h+=`<h4>Devolución de</h4><div class="chips">${catsG().map(c=>`<button class="chip ${E.dev===c?'on':''}" data-mvdev="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-mvnuevadev aria-label="Nueva categoría de gasto" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
+    if(E.nuevaDev)h+=`<form data-mvnew data-tipo="gasto" data-dev="1" style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Nueva categoría de gasto" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
   }
   if(multi){
     h+=`<h4>Importe de cada categoría</h4><div class="sgc" style="margin-bottom:8px"><button data-mvdm="eur" class="${!S.pct?'on':''}">Cantidad</button><button data-mvdm="pct" class="${S.pct?'on':''}">Porcentaje</button></div>`;
@@ -784,7 +785,7 @@ $('v-mov').addEventListener('submit',async e=>{
   const tipo=f.dataset.tipo||'gasto';
   const {error}=await sb.from('categorias').insert({nombre:n,tipo,orden:(mvCatL.length?Math.max(...mvCatL.map(c=>c.orden||0)):0)+1});
   if(error){toast('Error al añadir la categoría');return}
-  if(mvE){mvE.nueva=false;if(!mvE.sel.includes(n))mvE.sel.push(n)}
+  if(mvE){if(f.dataset.dev){mvE.nuevaDev=false;mvE.dev=n}else{mvE.nueva=false;if(!mvE.sel.includes(n))mvE.sel.push(n)}}
   await montarMov();
 });
 $('v-mov').addEventListener('click',e=>{
@@ -808,7 +809,8 @@ $('v-mov').addEventListener('click',e=>{
     return pintarMov()}
   if(b=q('[data-mvdev]')){if(mvE){mvE.dev=b.dataset.mvdev}return pintarMov()}
   if(b=q('[data-mvce]')){if(mvE){mvE.edit=!mvE.edit;mvE.nueva=false}return pintarMov()}
-  if(b=q('[data-mvnueva]')){if(mvE){mvE.nueva=!mvE.nueva}pintarMov();const i=$('v-mov').querySelector('[data-mvnew] input');if(i)i.focus();return}
+  if(b=q('[data-mvnuevadev]')){if(mvE){mvE.nuevaDev=!mvE.nuevaDev}pintarMov();const i=$('v-mov').querySelector('[data-mvnew][data-dev] input');if(i)i.focus();return}
+  if(b=q('[data-mvnueva]')){if(mvE){mvE.nueva=!mvE.nueva}pintarMov();const i=$('v-mov').querySelector('[data-mvnew]:not([data-dev]) input');if(i)i.focus();return}
   if(b=q('[data-mvdm]')){const m=cur();if(m){const t=Math.abs(m.i),a=mvE.modo;mvE.modo=b.dataset.mvdm;if(a!==mvE.modo)mvE.sel.forEach(c=>{const v=numES(mvE.vals[c]||'')||0;mvE.vals[c]=v?String(Math.round((mvE.modo==='pct'?v/t*100:v*t/100)*100)/100).replace('.',','):''})}return pintarMov()}
   if(b=q('[data-mvsave]')){const m=find(b.dataset.mvsave);if(m)mvGuardarCat(m);return}
   if(b=q('[data-mvo]')){const k=b.dataset.mvo;if(mvAb===k){mvAb=null;mvE=null}else{mvAb=k;const m=find(k);if(m)mvAbrir(m)}return pintarMov()}
@@ -1694,7 +1696,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.29', ROOT='../';
+  var BUILD='V6.30', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

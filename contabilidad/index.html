@@ -285,7 +285,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.26</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.27</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -692,7 +692,7 @@ function pintarMov(){
       <form data-mvnew data-tipo="${tipo}" style="display:flex;gap:8px;margin-top:6px"><input name="n" placeholder="Nueva categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
     h+=`<div class="bg"><b>Categorías</b>${blk('Gastos',catsG(),'gasto')}${blk('Ingresos',catsI(),'ingreso')}</div>`;
   }
-  if(mvEst==='confirmado')L.sort((a,b)=>(b.ca||'').localeCompare(a.ca||'')||(a.f<b.f?1:a.f>b.f?-1:0));
+  if(mvEst==='confirmado')L.sort((a,b)=>((Date.parse(b.ca)||0)-(Date.parse(a.ca)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
   if(!L.length){el.innerHTML=h+'<div class="bg"><p class="m">Sin movimientos</p></div>';return}
   h+='<div class="bg">'+L.slice(0,mvMax).map(mvRow).join('')+'</div>';
   if(L.length>mvMax)h+=`<button class="chip" data-mvmas style="margin:6px auto;display:block">Mostrar más (${L.length-mvMax})</button>`;
@@ -1694,7 +1694,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.26', ROOT='../';
+  var BUILD='V6.27', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -285,7 +285,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.30</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.31</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -634,7 +634,7 @@ function pintarStats(){
 /* ---- lista ---- */
 function mvRow(m){
   const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=m.f.slice(8,10)+'/'+m.f.slice(5,7)+'/'+m.f.slice(0,4);
-  const etq=m.k==='d'?'Deuda DV':p.etq,dv=mvDivs[key]||[];
+  const etq=m.k==='d'?(p.t==='diana'?'DV':p.t==='ign'?'':'Deuda DV'):p.etq,dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
   let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div><span class="e ${m.est==='pendiente'?'p':''}">${mvRep(m,p)}${etq?' · '+esc(etq):''}</span></div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M12 8v5M12 16h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}</button>${m.est==='confirmado'?'':`<button class="ok" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button>`}</div></div></div>`;
@@ -1696,7 +1696,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.30', ROOT='../';
+  var BUILD='V6.31', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

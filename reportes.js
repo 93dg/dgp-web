@@ -16,6 +16,8 @@
   const css=`
 #rep-btn{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(20,22,28,.72);color:#fff;display:grid;place-items:center;z-index:70;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #rep-btn svg{width:19px;height:19px}
+#rep-btn .rp-n{font-weight:800;font-size:.95rem;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#rep-btn.rp-hay{border-color:rgba(255,184,28,.8);color:#ffb81c}
 #rep-ed{position:fixed;inset:0;z-index:1000;background:#0b0d12;color:#e9edf3;display:flex;flex-direction:column;font:15px/1.35 system-ui,-apple-system,sans-serif;touch-action:none}
 #rep-ed *{box-sizing:border-box}
 #rep-ed button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -214,6 +216,7 @@
   async function guardarFila(rec){
     const c=cli();if(!c)throw new Error('sin cliente');
     const {error}=await conTiempo(c.from('reportes').upsert(rec,{onConflict:'id',ignoreDuplicates:true}),15000,'guardado');
+    if(!error)setTimeout(recontar,300);
     if(error)throw error;
   }
   async function procesar(rec,cap,refs){
@@ -263,6 +266,40 @@
     }finally{vaciando=false}
   }
 
+  /* ---------- contador de pendientes (mismo dato que «Reportes»: estado='pendiente') ---------- */
+  let canal=null,nPend=0,rcT=null;
+  function pintarN(){
+    const b=document.getElementById('rep-btn');if(!b)return;
+    if(nPend>0){const t=nPend>99?'99+':String(nPend);b.innerHTML=`<span class="rp-n">${t}</span>`;b.classList.add('rp-hay');
+      const tip=(nPend===1?'1 reporte pendiente':nPend+' reportes pendientes')+' · Reportar';b.title=tip;b.setAttribute('aria-label',tip)}
+    else{b.innerHTML=IC.rep;b.classList.remove('rp-hay');b.title='Reportar';b.setAttribute('aria-label','Reportar un fallo o mejora')}
+  }
+  async function recontar(){
+    const c=cli();if(!c)return;
+    try{const {count,error}=await c.from('reportes').select('id',{count:'exact',head:true}).eq('estado','pendiente');
+      if(!error&&typeof count==='number'){nPend=count;pintarN()}}catch(_){}
+  }
+  const recontarYa=()=>{clearTimeout(rcT);rcT=setTimeout(recontar,250)};
+  async function suscribir(){
+    const c=cli();recontar();if(!c||!c.channel)return;
+    try{const {data}=await c.auth.getSession();if(!data||!data.session)return;
+      if(canal){try{await c.removeChannel(canal)}catch(_){}canal=null}
+      if(c.realtime&&c.realtime.setAuth)c.realtime.setAuth(data.session.access_token);
+      canal=c.channel('dgp-reportes-contador')
+        .on('postgres_changes',{event:'INSERT',schema:'personal',table:'reportes'},recontarYa)
+        .on('postgres_changes',{event:'UPDATE',schema:'personal',table:'reportes'},recontarYa)
+        .on('postgres_changes',{event:'DELETE',schema:'personal',table:'reportes'},recontarYa)
+        .subscribe(st=>{if(st==='SUBSCRIBED')recontar()});
+    }catch(_){}
+  }
+  function arrancarContador(n){
+    const c=cli();if(!c){if((n||0)<40)setTimeout(()=>arrancarContador((n||0)+1),250);return}
+    try{c.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION')suscribir();if(ev==='SIGNED_OUT'){nPend=0;pintarN()}})}catch(_){}
+    suscribir();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')recontar()});
+    window.addEventListener('online',recontar);
+  }
+
   /* ---------- arranque ---------- */
   function init(){
     if(document.getElementById('rep-btn'))return;
@@ -271,8 +308,9 @@
     b.addEventListener('click',abrir);document.body.appendChild(b);
     window.addEventListener('online',vaciar);
     setTimeout(vaciar,3000);
+    arrancarContador();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vaciar()});
   }
-  window.DGPReportes={abrir,vaciar,_marcasVivas:()=>E&&marcasVivas()};
+  window.DGPReportes={abrir,vaciar,recontar,_marcasVivas:()=>E&&marcasVivas()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

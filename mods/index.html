@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">26/12 noche (4)</span><span class="v">Estilos de ropa v0.3b: prueba de Daniel, los cambios de estilo funcionan (sudadera 5 estilos, camisa 4, colgante, zapatillas y pulsera, cada uno en menos de medio segundo). Se elige la prenda con el stick derecho, como en la rueda del juego. En el centro sale el nombre del estilo cuando se sabe (capucha puesta, abierta...). La rueda del juego usa OPEN_WHEEL_MENU (LB) y HUD_QUICK_SELECT_NEXT_WHEEL (RB). Pendiente de revisar con vídeo lo que falta por pulir</span></div>
 <div class="fila"><span class="n">26/12 noche (3)</span><span class="v">Estilos de ropa v0.3: Ropa como pestaña de verdad. Al pasar a Ropa el mod cierra la rueda del juego (deja de dejarle ver sus botones) y dibuja la rueda entera él, encima de todo: tres pestañas centradas, los 8 huecos con las medidas sacadas de la rueda del juego, el texto del centro, «ESTILO (1/5) +» abajo a la derecha y el fondo difuminado con el mismo efecto que use el juego. Mientras estás en Ropa el personaje no se mueve ni saca armas. Se sale soltando LB, con B, o con RB (vuelve a Armas: Armas, Artículos, Ropa). Encontrados los nombres de los controles de la rueda del juego (INPUT_HUD_QUICK_SELECT_*): el registro apunta cuáles usa y qué efecto de fondo pone, para afinar. Pendiente: iconos de las prendas y nombres en castellano</span></div>
 <div class="fila"><span class="n">26/12 noche (2)</span><span class="v">Estilos de ropa v0.2b: la pestaña no salía porque el mod no veía el RB. Ahora lee los botones como los lee el juego (y el mando por si acaso), y recuerda en qué pestaña dejaste la rueda. La rueda se abre con LB mantenido, no con la cruceta. El registro apunta qué botones ve, para afinar</span></div>
 <div class="fila"><span class="n">26/12 noche</span><span class="v">Estilos de ropa v0.2: pestaña «Ropa» en la rueda (se abre con LB mantenido; RB: Armas, Artículos, Ropa). Salen las prendas puestas que tienen más de un estilo; el stick elige la prenda y la cruceta arriba o abajo cambia el estilo puesto, con el sistema del propio juego. La pestaña la dibuja el mod con el diseño de la rueda del juego (el lanzador no permite añadir pestañas de verdad). Mientras estás en Ropa el juego no hace caso a sus botones, y si al cerrar te cambió el arma se te devuelve la que llevabas. Sin iconos de las prendas todavía (pone el tipo: sudadera, camisa...) y el nombre sale en inglés. La prueba en la tienda funcionó: el registro vio los cambios de sudadera (capucha bajada, abierta), camisa de cuadros (3 estilos) y chaqueta vaquera (2). Gorra y gafas, sin probar aún</span></div>
@@ -492,7 +493,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.82</span></p>
+<p class="pie"><span id="version">V6.83</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -521,7 +522,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.82', ROOT='../';
+  var BUILD='V6.83', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

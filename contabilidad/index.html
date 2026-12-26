@@ -285,7 +285,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.23</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.24</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -638,8 +638,9 @@ function mvRow(m){
 }
 function mvAbrir(m){
   const key=m.k+':'+m.id,p=mvProp(m),dv=mvDivs[key]||[];
-  mvE=dv.length?{key,sel:dv.map(v=>v.cat),modo:'eur',vals:Object.fromEntries(dv.map(v=>[v.cat,String(Math.abs(v.importe)).replace('.',',')])),dev:(dv.find(v=>v.dev)||{}).dev||'',edit:false,nueva:false}
-    :{key,sel:[p.cat],modo:'eur',vals:{},dev:p.dev||'',edit:false,nueva:false};
+  const ex={t:p.t,pct:p.pct,etq:p.etq};
+  mvE=dv.length?{...ex,key,sel:dv.map(v=>v.cat),modo:'eur',vals:Object.fromEntries(dv.map(v=>[v.cat,String(Math.abs(v.importe)).replace('.',',')])),dev:(dv.find(v=>v.dev)||{}).dev||'',edit:false,nueva:false}
+    :{...ex,key,sel:[p.cat],modo:'eur',vals:{},dev:p.dev||'',edit:false,nueva:false};
 }
 function mvSplit(m){
   const E=mvE,tot=Math.abs(m.i),pct=E.modo==='pct';
@@ -664,13 +665,13 @@ function mvEditor(m,p,key){
     h+=E.sel.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><input data-mvdv="${esc(c)}" inputmode="decimal" value="${esc(E.vals[c]||'')}" placeholder="0" style="width:110px;text-align:right" aria-label="${S.pct?'Porcentaje':'Importe'} de ${esc(c)}"><span class="m" style="width:16px">${S.pct?'%':'€'}</span></div>`).join('');
     h+=`<div style="display:flex;justify-content:space-between;margin-top:6px"><span class="m">Total ${S.pct?'100 %':f2(S.tot)}</span><b class="num ${S.rest===0?'pos':'neg'}" data-mvrest>${S.rest===0?'Cuadra':'Falta '+(S.pct?String(S.rest).replace('.',',')+' %':f2(S.rest))}</b></div>`;
   }
-  h+=`<button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>Guardar</button>`;
   h+=`<h4>Reparto</h4><div class="chips">`;
-  h+=m.k==='d'?[['comp','50 %'],['mio','100 %'],['diana','0 %'],['ign','No computa']].map(([v,t])=>`<button class="chip ${p.t===v?'on':''}" data-mvset="${key}" data-f="t" data-v="${v}">${t}</button>`).join('')
-    :[100,50,0].map(v=>`<button class="chip ${p.pct===v?'on':''}" data-mvset="${key}" data-f="pct" data-v="${v}">${v} %</button>`).join('');
+  h+=m.k==='d'?[['comp','50 %'],['mio','100 %'],['diana','0 %'],['ign','No computa']].map(([v,t])=>`<button class="chip ${E.t===v?'on':''}" data-mvset="${key}" data-f="t" data-v="${v}">${t}</button>`).join('')
+    :[100,50,0].map(v=>`<button class="chip ${E.pct===v?'on':''}" data-mvset="${key}" data-f="pct" data-v="${v}">${v} %</button>`).join('');
   h+='</div>';
-  if(m.k!=='d')h+=`<h4>Etiqueta</h4><div class="chips">${[['','Ninguna'],['Inversión Piso','Inversión Piso'],['Deuda DV','Deuda DV']].map(([v,t])=>`<button class="chip ${p.etq===v?'on':''}" data-mvset="${key}" data-f="etq" data-v="${v}">${t}</button>`).join('')}</div>`;
+  if(m.k!=='d')h+=`<h4>Etiqueta</h4><div class="chips">${[['','Ninguna'],['Inversión Piso','Inversión Piso'],['Deuda DV','Deuda DV']].map(([v,t])=>`<button class="chip ${E.etq===v?'on':''}" data-mvset="${key}" data-f="etq" data-v="${v}">${t}</button>`).join('')}</div>`;
   if(m.d)h+=`<p class="m" style="font-size:.8rem;margin-top:10px">${esc(m.d)}</p>`;
+  h+=`<button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>Guardar</button>`;
   return h+'</div>';
 }
 function pintarMov(){
@@ -745,12 +746,13 @@ async function mvGuardar(m,cambio,est,filas){
 }
 async function mvGuardarCat(m){
   const E=mvE,key=m.k+':'+m.id;
-  if(E.sel.length===1){await mvGuardar(m,{cat:E.sel[0],dev:E.sel[0]==='Devolución'?E.dev:''},'confirmado',(mvDivs[key]||[]).length?[]:undefined);mvAb=null;mvE=null;return pintarMov()}
+  const rp=m.k==='d'?{t:E.t}:{pct:E.pct,etq:E.etq};
+  if(E.sel.length===1){await mvGuardar(m,{...rp,cat:E.sel[0],dev:E.sel[0]==='Devolución'?E.dev:''},'confirmado',(mvDivs[key]||[]).length?[]:undefined);mvAb=null;mvE=null;return pintarMov()}
   const S=mvSplit(m),sg=m.i<0?-1:1;
   const filas=E.sel.map((c,n)=>{const v=numES(E.vals[c]||'')||0;const imp=S.pct?Math.round(S.tot*v)/100:v;return {ref:key,cat:c,importe:Math.round(imp*sg*100)/100,pct:S.pct?v:Math.round(v/S.tot*10000)/100,orden:n,dev:c==='Devolución'?E.dev:null}}).filter(f=>f.importe);
   const dif=Math.round((m.i-filas.reduce((a,f)=>a+f.importe,0))*100)/100;if(filas.length&&dif)filas[filas.length-1].importe=Math.round((filas[filas.length-1].importe+dif)*100)/100;
   const mayor=[...filas].sort((a,b)=>Math.abs(b.importe)-Math.abs(a.importe))[0];
-  await mvGuardar(m,{cat:mayor.cat,dev:mayor.cat==='Devolución'?E.dev:''},'confirmado',filas);
+  await mvGuardar(m,{...rp,cat:mayor.cat,dev:mayor.cat==='Devolución'?E.dev:''},'confirmado',filas);
   mvAb=null;mvE=null;pintarMov();
 }
 /* ---- eventos ---- */
@@ -796,7 +798,7 @@ $('v-mov').addEventListener('click',e=>{
   if(b=q('[data-mvcats]')){mvCatOp=!mvCatOp;return pintarMov()}
   if(b=q('[data-mvk]')){const m=find(b.dataset.mvk);if(m)mvGuardar(m,{},m.est==='confirmado'?'pendiente':'confirmado');return}
   if(b=q('[data-mvr]')){const m=find(b.dataset.mvr);if(m)mvGuardar(m,{},m.est==='revisar'?'pendiente':'revisar');return}
-  if(b=q('[data-mvset]')){const m=find(b.dataset.mvset);if(!m)return;const f=b.dataset.f;let v=b.dataset.v;if(f==='pct')v=Number(v);mvGuardar(m,{[f]:v},'confirmado');return}
+  if(b=q('[data-mvset]')){if(!mvE||mvE.key!==b.dataset.mvset)return;const f=b.dataset.f;let v=b.dataset.v;if(f==='pct')v=Number(v);mvE[f]=v;return pintarMov()}
   if(b=q('[data-mvsel]')){if(!mvE)return;const c=b.dataset.mvsel;mvE.sel=mvE.sel.includes(c)?mvE.sel.filter(x=>x!==c):[...mvE.sel,c];
     const m=cur();if(m&&mvE.sel.length>1){mvE.man=(mvE.man||[]).filter(x=>mvE.sel.includes(x));if(mvE.sel.length===2&&!mvE.man.length){const t=mvE.modo==='pct'?100:Math.abs(m.i);mvE.vals={[mvE.sel[0]]:String(t).replace('.',','),[mvE.sel[1]]:''};mvE.man=[]}}
     return pintarMov()}
@@ -1688,7 +1690,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.23', ROOT='../';
+  var BUILD='V6.24', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -46,7 +46,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <main>
 <a class="atras" href="../">DGP</a>
 <h1>Mods</h1>
-<button type="button" class="copiar todos" data-t="txt-rims txt-cat txt-tes txt-ds txt-inv">Copiar todos los mods para ChatGPT</button>
+<button type="button" class="copiar todos" data-t="txt-rims txt-mov txt-cat txt-tes txt-ds txt-inv">Copiar todos los mods para ChatGPT</button>
 
 <details open><summary>GTA 6</summary><div class="cuerpo">
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
@@ -60,6 +60,9 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <div class="fila"><span class="n">25/12 noche (3)</span><span class="v">Tráfico ES: tirones de unas 45 milésimas cada segundo durante toda la partida. Medidos con un contador dentro del mod: eran de una prueba del teléfono que pedía la lista de mensajes. Quitada; ya no hay tirones</span></div>
 <div class="fila"><span class="n">25/12 noche (2)</span><span class="v">Tráfico ES: multa de noche (22:00 a 6:00) por circular sin luces, 200 €, y por faro roto, 80 €, sin quitar puntos. El velocímetro leía mal la B (tomaba «apagadas» por AUTO); arreglado. En AUTO el juego enciende las luces solo y no multa</span></div>
 <div class="fila"><span class="n">25/12 noche</span><span class="v">Dirección suave: en las misiones no hacía nada (preguntaba por el último conductor del coche, no por el actual); arreglado. Primeros gestos e inclinación del piloto en moto de campo</span></div>
+<div class="fila"><span class="n">25/12 tarde (3)</span><span class="v">Movimiento y combate: se mandan las animaciones del fusil tumbado (dejaban el muñeco en pose de maniquí, con los brazos en cruz) y dos de levantarse que se veían falsas. Las demás funcionan, pero como animaciones sueltas: no cogen el arma ni siguen la cámara. Plugin nuevo «tumbado_extra» (darse la vuelta tumbado al girar la cámara y apuntar boca arriba), sin probar</span></div>
+<div class="fila"><span class="n">25/12 tarde (2)</span><span class="v">Movimiento y combate: banco de pruebas de animaciones (tecla «,», mod aparte). Las 18 primeras cargan y se reproducen todas; ampliado a 72 con cámara lenta. Cuerpo a tierra retomado con la postura de tumbado del propio juego: doble B para tumbarse y levantarse, una B para quedar agachado</span></div>
+<div class="fila"><span class="n">25/12 tarde</span><span class="v">Movimiento y combate: Daniel pide mejorar todo el combate (coberturas como The Division 2, movilidad como Max Payne 3, cuerpo a cuerpo como Assassin’s Creed y Uncharted 2) junto con caminar y correr. Propuesta en 9 módulos y 4 fases. Buscadas las animaciones que ya trae el juego en dos listas públicas de nombres: hay tumbarse, disparar tumbado, plancha, esquivas, disparo a ciegas, asomarse, desarmes y pelear desde el suelo</span></div>
 <div class="fila"><span class="n">25/12</span><span class="v">Dirección suave: la v0.13 queda como versión de referencia (giro por velocidad, giro brusco manteniendo el stick, zona muerta 10 %). Menú de ajustes con la tecla «.». Banco de pruebas de animaciones del juego como mod aparte, con la tecla «,». Cuerpo a tierra: doble B para tumbarse y levantarse, una B tumbado para quedar agachado</span></div>
 <div class="fila"><span class="n">24/12</span><span class="v">Daniel empieza a jugar también con el lanzador LarpMoreBetter. Se le pasan sus partidas y los mods NativeQuit, Tráfico ES, la radio (Spotify) y Dirección suave. Vodka queda igual</span></div>
 <div class="fila"><span class="n">22/12 noche (16)</span><span class="v">Beta 39: el carné aparece y se va a la vez que el velocímetro, con el mismo desvanecido (antes seguía unos segundos al bajarse del coche)</span></div>
@@ -177,6 +180,96 @@ LO QUE FALTA
 </div></details>
 </div></details>
 
+<details><summary>Movimiento y combate (proyecto)</summary><div class="cuerpo">
+<details open><summary>Objetivo</summary><div class="cuerpo"><p class="obj">Mejorar todo el combate y el movimiento a pie: coberturas al estilo The Division 2, movilidad tipo Max Payne 3 y cuerpo a cuerpo tipo Assassin’s Creed y Uncharted 2, junto con caminar y correr.</p><p class="obj">Máxima fluidez y respuesta inmediata sin perder realismo, aprovechando primero las animaciones que ya trae GTA VI. No se usan animaciones copiadas de otros juegos.</p><button type="button" class="copiar" data-t="txt-mov">Copiar para ChatGPT</button><template id="txt-mov">PROYECTO: Movimiento y combate en GTA VI
+
+Contexto general: son mods para GTA VI en PC (modo historia, versión 1.0.2.1), que se cargan con VISE 0.9.7 sobre el lanzador Vodka. Reglas que sigo en todos mis mods: lo más realista posible; nada de teclas F (todos los mods las usan), controles por mando o por teclas raras que no choquen con el juego; mi PC va al límite de memoria de la gráfica, así que nada pesado; todo lo que se ve en pantalla tiene que tener el estilo del propio GTA VI, con márgenes, que nada toque con nada, y aparecer y desaparecer con animaciones suaves.
+
+OBJETIVO
+- Mejorar todo el combate y el movimiento a pie: coberturas al estilo The Division 2, movilidad tipo Max Payne 3, cuerpo a cuerpo tipo Assassin's Creed y Uncharted 2, junto con caminar y correr.
+- Máxima fluidez y respuesta inmediata sin perder realismo.
+- Aprovechar primero las animaciones que ya trae GTA VI (policías, enemigos, misiones). No se usan animaciones copiadas de otros juegos.
+
+LOS 9 MÓDULOS (de más a menos conveniente empezar)
+1. Respuesta del stick a pie: se puede ya.
+2. Ritmo al caminar, trotar y correr según el stick: hay que probar.
+3. Agachado libre: hay que probar.
+4. Coberturas ágiles: hay que probar.
+5. Evasiones y voltereta: hay que probar.
+6. Cámara lenta tipo Max Payne: hay que probar.
+7. Disparo a ciegas, asomarse y cambiar de hombro: hay que probar (animaciones encontradas).
+8. Lanzarse y disparar desde el suelo (Cuerpo a tierra): hay que probar (animaciones encontradas).
+9. Cuerpo a cuerpo con contraataques: investigar.
+
+ANIMACIONES QUE YA TRAE EL JUEGO
+- Tumbarse y arrastrarse, darse la vuelta en el suelo, disparar boca arriba y boca abajo, lanzarse en plancha, esquivas, disparo a ciegas (bandas), asomarse en cobertura, pelear desde el suelo, desarmes y agarres, golpes contra cornisas.
+
+LO QUE NO SE PUEDE HOY
+- Motion matching propio, controlar Euphoria a mano, postura que se adapta sola a cada obstáculo, forcejeos rodando por el suelo, cuerpo a cuerpo cinematográfico completo, apoyar el arma en superficies.
+
+FASES
+- Fase 0: banco de pruebas de órdenes y animaciones, y grabar cómo me muevo en un tiroteo.
+- Fase 1: módulos 1, 2, 3 y 6. Fase 2: módulos 4, 5 y 7. Fase 3: módulos 8 y 9.
+
+DÓNDE VAMOS (25/12/2026)
+- Banco de pruebas de animaciones hecho (tecla «,»).
+- Cuerpo a tierra retomado con la postura de tumbado del juego (doble B).
+- Las animaciones de cuerpo entero salen sueltas: no cogen el arma ni siguen la cámara.</template></div></details>
+<p class="nota">Propuesta completa en el documento <a href="https://claude.ai/artifact/CMaNsPdAs5DXuyKvx9LpAy">Propuesta: movimiento y combate en GTA VI</a>. Va por módulos que se encienden y apagan por separado.</p>
+<div class="fila"><span class="n">Estado</span><span class="v ac">Fase 0 empezada: banco de pruebas de animaciones hecho; Cuerpo a tierra retomado</span></div>
+<details open><summary>Los 9 módulos</summary><div class="cuerpo">
+<div class="fila"><span class="n">1. Respuesta del stick a pie</span><span class="v bien">Arrancar, frenar y girar de forma progresiva sin retraso. Se puede ya</span></div>
+<div class="fila"><span class="n">2. Ritmo al caminar y correr</span><span class="v">La velocidad sigue a la inclinación del stick. Hay que probar</span></div>
+<div class="fila"><span class="n">3. Agachado libre</span><span class="v">Moverse agachado sin que se levante al disparar. Hay que probar</span></div>
+<div class="fila"><span class="n">4. Coberturas ágiles</span><span class="v">Entrar con un toque y pasar de una a otra corriendo, con el sistema del juego. Hay que probar</span></div>
+<div class="fila"><span class="n">5. Evasiones y voltereta</span><span class="v">En cualquier dirección y encadenada. Hay que probar</span></div>
+<div class="fila"><span class="n">6. Cámara lenta tipo Max Payne</span><span class="v">Un instante al saltar o esquivar, con barra. Hay que probar</span></div>
+<div class="fila"><span class="n">7. Disparo a ciegas y asomarse</span><span class="v">Animaciones encontradas (las de ciegas, solo de bandas). Cambiar de hombro: sin animaciones</span></div>
+<div class="fila"><span class="n">8. Lanzarse y disparar desde el suelo</span><span class="v">Animaciones encontradas: plancha, tumbado, darse la vuelta, disparar boca arriba y abajo. Es Cuerpo a tierra</span></div>
+<div class="fila"><span class="n">9. Cuerpo a cuerpo</span><span class="v">Desarmes, agarres y pelear desde el suelo. Un sistema completo necesitaría animaciones nuevas. Investigar</span></div>
+</div></details>
+<details><summary>Animaciones del juego</summary><div class="cuerpo">
+<p class="nota">Buscadas en dos listas públicas de nombres hechas por la comunidad, sin archivos del juego: ragetools/vi-data (62.384 grupos, 479.287 animaciones) y DurtyFree/gta-vi-data-dumps (70.119 grupos).</p>
+<div class="fila"><span class="n">Tumbarse y arrastrarse</span><span class="v">gameplay@locomotion@male_generic@normal@prone</span></div>
+<div class="fila"><span class="n">Disparar tumbado</span><span class="v">gameplay@combat@generic@downed@prone_back (a 0, 90 y 180 grados)</span></div>
+<div class="fila"><span class="n">Darse la vuelta</span><span class="v">gameplay@locomotion@male_generic@combat@prone_front</span></div>
+<div class="fila"><span class="n">Lanzarse en plancha</span><span class="v">gameplay@locomotion@male_generic@evasion@dive (el masculino solo hacia atrás a los lados)</span></div>
+<div class="fila"><span class="n">Esquivar</span><span class="v">gameplay@locomotion@male_generic@evasion@sharp</span></div>
+<div class="fila"><span class="n">Disparo a ciegas</span><span class="v">gameplay@ai_combat@gang_m@shortarm@cover</span></div>
+<div class="fila"><span class="n">Asomarse</span><span class="v">gameplay@locomotion@male_generic@cover@crouching_knee</span></div>
+<div class="fila"><span class="n">Pelear desde el suelo</span><span class="v">gameplay@melee@loco@on_ass</span></div>
+<div class="fila"><span class="n">Desarmes</span><span class="v">gameplay@grapple@unarmed@front_disarm_1h</span></div>
+<div class="fila"><span class="n">Moto (piloto)</span><span class="v">gameplay@vehicles@motorbike@in_seat@&lt;tipo&gt;: gestos e inclinación en curvas (usado en Dirección suave)</span></div>
+</div></details>
+<details><summary>Banco de pruebas (tecla «,»)</summary><div class="cuerpo">
+<p class="nota">Plugin aparte (prueba_animaciones.asi), para ver animaciones del juego sin salir del juego. No se mezcla con otros mods.</p>
+<div class="fila"><span class="n">Controles</span><span class="v">Tecla «,» abre y cierra. Cruceta o flechas: arriba y abajo eligen, derecha reproduce, izquierda para. Re Pág y Av Pág saltan de 10 en 10. Última fila: cámara lenta</span></div>
+<div class="fila"><span class="n">Resultado</span><span class="v">Las 18 primeras cargan y se reproducen todas. Quitadas las 8 del fusil tumbado (pose de maniquí) y dos de levantarse (falsas)</span></div>
+<div class="fila"><span class="n">Lo que se vio</span><span class="v">Las animaciones de cuerpo entero salen sueltas: no cogen el arma ni siguen la cámara. Para combate hay que usarlas de cintura para arriba o encadenarlas con el sistema del juego</span></div>
+</div></details>
+<details><summary>Lo aprendido</summary><div class="cuerpo">
+<div class="fila"><span class="n">Nada de retraso</span><span class="v">Igual que en la conducción: cualquier cambio responde al instante y solo suaviza la forma</span></div>
+<div class="fila"><span class="n">Posturas a mano</span><span class="v">Quedan falsas (se vio en Cuerpo a tierra). Primero las del juego</span></div>
+<div class="fila"><span class="n">Órdenes que no existen</span><span class="v">En esta versión del juego no están la de reproducir animación clásica ni la de caída física a voluntad; se usa la de animación con ficha</span></div>
+<div class="fila"><span class="n">Parar una animación</span><span class="v">La orden de parar quiere rapidez (1/segundos); si se manda mal, corta de golpe</span></div>
+<div class="fila"><span class="n">Cintura para arriba</span><span class="v">Hay un modo que mueve solo la parte de arriba y se suma a lo del juego: las piernas siguen siendo del juego</span></div>
+</div></details>
+<details><summary>Lo que no se puede hoy</summary><div class="cuerpo">
+<div class="fila"><span class="n">Motion matching</span><span class="v">El juego ya usa el suyo por dentro; no se puede sustituir ni añadirle animaciones</span></div>
+<div class="fila"><span class="n">Euphoria a mano</span><span class="v">Se puede pedir una caída, no darle instrucciones</span></div>
+<div class="fila"><span class="n">Postura que se adapta al obstáculo</span><span class="v">Necesitaría animaciones que no existen</span></div>
+<div class="fila"><span class="n">Forcejeos por el suelo</span><span class="v">Habría que crearlos desde cero</span></div>
+<div class="fila"><span class="n">Cuerpo a cuerpo cinematográfico</span><span class="v">Decenas de animaciones nuevas</span></div>
+<div class="fila"><span class="n">Apoyar el arma</span><span class="v">No hay animación ni orden conocida</span></div>
+</div></details>
+<details><summary>Plan por fases</summary><div class="cuerpo">
+<div class="fila"><span class="n">Fase 0</span><span class="v ac">Banco de pruebas de órdenes y animaciones del juego, y grabar cómo se mueve Daniel en un tiroteo. Empezada</span></div>
+<div class="fila"><span class="n">Fase 1</span><span class="v">Sensación al moverse: módulos 1, 2, 3 y la cámara lenta (6)</span></div>
+<div class="fila"><span class="n">Fase 2</span><span class="v">Combate armado: coberturas (4), evasiones (5), disparo a ciegas y asomarse (7)</span></div>
+<div class="fila"><span class="n">Fase 3</span><span class="v">Lo más ambicioso: lanzarse y disparar desde el suelo (8) y cuerpo a cuerpo (9)</span></div>
+</div></details>
+</div></details>
+
 <details><summary>Cuerpo a tierra (Prone Firing)</summary><div class="cuerpo">
 <details open><summary>Objetivo</summary><div class="cuerpo"><p class="obj">Poder tumbarte en el suelo, arrastrarte y disparar tumbado, como hacen policías y militares de verdad.</p><p class="obj">Partiendo del mod Prone Firing de Zyder99, cambiado a tu gusto: un toque de R3 para tumbarte y otro para levantarte, sin el botón B ni teclas F.</p><p class="obj">Está aparcado desde el 21/12/2026: tumbarse y levantarse funciona, pero el gesto de apuntar tumbado se veía falso y se apagó.</p><button type="button" class="copiar" data-t="txt-cat">Copiar para ChatGPT</button><template id="txt-cat">MOD: Cuerpo a tierra (adaptación de Prone Firing, de Zyder99) para GTA VI
 
@@ -199,8 +292,8 @@ LO QUE FALTA
 - Apuntar tumbado con una postura creíble (muñeca, cabeza y cuerpo), tirarse al suelo corriendo y levantarse de forma más natural.
 </template></div></details>
 <p class="nota">Plugin .asi, adaptaci&oacute;n del mod de Zyder99 (GPL-3.0). Tumbarse, arrastrarse y disparar tumbado. Aparcado el 21/12/2026.</p>
-<div class="fila"><span class="n">Estado</span><span class="v ac">Aparcado. Se puede retomar desde aqu&iacute;</span></div>
-<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">Beta 5: un toque de R3 tumba o levanta, sin la B ni teclas F</span></div>
+<div class="fila"><span class="n">Estado</span><span class="v ac">Retomado el 25/12 dentro del proyecto Movimiento y combate (módulo 8), con las animaciones del propio juego</span></div>
+<div class="fila"><span class="n">Instalado en tu PC</span><span class="v bien">En LarpMoreBetter: doble B tumba y levanta del todo; una B tumbado deja agachado. Usa la postura de tumbado del juego (bajar, arrastrarse y levantarse). Plugin tumbado_extra (darse la vuelta y apuntar boca arriba) sin probar. En Vodka sigue la beta 5 con R3</span></div>
 <div class="fila"><span class="n">Gesto de apuntar tumbado</span><span class="v ac">Apagado (guion prone_aim)</span></div>
 <details><summary>Controles</summary><div class="cuerpo">
 <div class="fila"><span class="n">R3, un toque</span><span class="v">Tumba o levanta</span></div>
@@ -377,7 +470,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.73</span></p>
+<p class="pie"><span id="version">V6.74</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -406,7 +499,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.73', ROOT='../';
+  var BUILD='V6.74', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

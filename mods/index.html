@@ -52,7 +52,8 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
-<div class="fila"><span class="n">26/12 noche</span><span class="v">Estilos de ropa v0.2: pestaña «Ropa» en la rueda (cruceta a la izquierda; RB: Armas, Artículos, Ropa). Salen las prendas puestas que tienen más de un estilo; el stick elige la prenda y la cruceta arriba o abajo cambia el estilo puesto, con el sistema del propio juego. La pestaña la dibuja el mod con el diseño de la rueda del juego (el lanzador no permite añadir pestañas de verdad). Mientras estás en Ropa el juego no hace caso a sus botones, y si al cerrar te cambió el arma se te devuelve la que llevabas. Sin iconos de las prendas todavía (pone el tipo: sudadera, camisa...) y el nombre sale en inglés. La prueba en la tienda funcionó: el registro vio los cambios de sudadera (capucha bajada, abierta), camisa de cuadros (3 estilos) y chaqueta vaquera (2). Gorra y gafas, sin probar aún</span></div>
+<div class="fila"><span class="n">26/12 noche (2)</span><span class="v">Estilos de ropa v0.2b: la pestaña no salía porque el mod no veía el RB. Ahora lee los botones como los lee el juego (y el mando por si acaso), y recuerda en qué pestaña dejaste la rueda. La rueda se abre con LB mantenido, no con la cruceta. El registro apunta qué botones ve, para afinar</span></div>
+<div class="fila"><span class="n">26/12 noche</span><span class="v">Estilos de ropa v0.2: pestaña «Ropa» en la rueda (se abre con LB mantenido; RB: Armas, Artículos, Ropa). Salen las prendas puestas que tienen más de un estilo; el stick elige la prenda y la cruceta arriba o abajo cambia el estilo puesto, con el sistema del propio juego. La pestaña la dibuja el mod con el diseño de la rueda del juego (el lanzador no permite añadir pestañas de verdad). Mientras estás en Ropa el juego no hace caso a sus botones, y si al cerrar te cambió el arma se te devuelve la que llevabas. Sin iconos de las prendas todavía (pone el tipo: sudadera, camisa...) y el nombre sale en inglés. La prueba en la tienda funcionó: el registro vio los cambios de sudadera (capucha bajada, abierta), camisa de cuadros (3 estilos) y chaqueta vaquera (2). Gorra y gafas, sin probar aún</span></div>
 <div class="fila"><span class="n">26/12 tarde (6)</span><span class="v">Estilos de ropa: el juego guarda cada manera de llevar una prenda como una pieza con su código de forma (la normal es «base»). Tienen estilos gorras (2 o 3), cascos de moto, pañuelos, gafas (en los ojos o en la cabeza), sudaderas (cerrada, a medias o abierta; capucha puesta o bajada), camisas (abotonada o abierta, cuello, metida o por fuera, manga larga, remangada o corta, con nudo), chaquetas (abierta o cerrada, atada a la cintura) y camisetas (metidas o por fuera). Pantalones, zapatos, relojes y collares, una sola. Instalado el guion estilos_ropa.luau v0.1, que solo mira y apunta los códigos. Plan: pestaña «Ropa» en la rueda de la cruceta, junto a Armas y Artículos</span></div>
 <div class="fila"><span class="n">26/12 tarde (5)</span><span class="v">Inventario realista v0.2: la mochila va con el maletero del propio juego (Y abre el maletero, X abre su menú, que se mueve con el stick derecho). Si coges una mochila o bolsa del juego en ese menú, cuenta como mochila; si no hay, con el maletero abierto se mantiene LB o Inicio. Aviso de botón al estilo del juego. El registro apunta qué hay dentro del maletero. El juego tiene su propio delito de posesión de armas: queda por conectar</span></div>
 <div class="fila"><span class="n">26/12 tarde (4)</span><span class="v">Inventario realista v0.1 instalado (guion inventario.luau, menú con la tecla -). El juego ya trae su propio inventario, un límite de 2 armas largas y 2 cortas, y una mochila como objeto (prop_am_con_bag_player_rucksack_01a). Hecho: mochila que se coge y se deja en el maletero y se ve en la espalda; policía que reacciona a armas largas a la vista y a un arma corta en la mano; registro de lo que llevas. Sin probar</span></div>
@@ -412,7 +413,7 @@ LO PRIMERO AL RETOMARLO
 <details open><summary>Ideas</summary><div class="cuerpo">
 <div class="fila"><span class="n">Mochila</span><span class="v">El chaleco antibalas no cabe en el bolsillo: hace falta mochila, y la mochila solo se coge del coche. Con ella se lleva más: muda de ropa, chaleco, paracaídas</span></div>
 <div class="fila"><span class="n">Qué se lleva</span><span class="v">Repasar una por una las cosas que se pueden llevar y las que no (prismáticos, etc.)</span></div>
-<div class="fila"><span class="n">Estilos de ropa</span><span class="v">Pestaña nueva «Ropa» en la rueda de la cruceta, con el mismo diseño que Armas y Artículos: salen las prendas puestas que tienen estilos y se cambia con la cruceta arriba y abajo, como en el armario. Para todas las prendas, no solo la sudadera. Es lo que más prisa corre del inventario</span></div>
+<div class="fila"><span class="n">Estilos de ropa</span><span class="v">Pestaña nueva «Ropa» en la rueda (LB mantenido), con el mismo diseño que Armas y Artículos: salen las prendas puestas que tienen estilos y se cambia con la cruceta arriba y abajo, como en el armario. Para todas las prendas, no solo la sudadera. Es lo que más prisa corre del inventario</span></div>
 <div class="fila"><span class="n">Escopeta</span><span class="v">Colgada a la vista llama la atención de la policía</span></div>
 <div class="fila"><span class="n">Subfusiles</span><span class="v">Demasiado grandes para esconderlos; a ser posible, colgados</span></div>
 <div class="fila"><span class="n">Pistolas</span><span class="v">Una, o dos si son pequeñas, escondidas en la cintura sin verse</span></div>
@@ -490,7 +491,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.80</span></p>
+<p class="pie"><span id="version">V6.81</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -519,7 +520,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.80', ROOT='../';
+  var BUILD='V6.81', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

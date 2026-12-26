@@ -325,7 +325,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.41</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.42</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -568,20 +568,22 @@ let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio
 const MVK={b:'BBDG',d:'BBDV',s:'SAB',e:'EFE'};
 const mvTab=k=>k==='b'?'cuenta_daniel':k==='e'?'efectivo':'sabadell_movs';
 let mvNuevo=null;
-const PAGO='Pago deuda DV';
 const mvDias=(a,b)=>Math.abs((Date.parse(a)-Date.parse(b))/864e5);
-function mvEsContraPago(m){if(m.k!=='d'||!(m.i>0))return false;return mvR.some(x=>x.k!=='d'&&x.i<0&&Math.abs(x.i+m.i)<0.005&&mvDias(x.f,m.f)<=5&&(x.etq||(mvLearn[x.k+'|'+x.g]||{}).etq)===PAGO)}
+/* Pago a Diana: BBDG o EFE con etiqueta Deuda DV al 0 %. La parte de DV de cualquier gasto con Deuda DV resta de la deuda. */
+const mvEtqPct=x=>{const L=mvLearn[x.k+'|'+x.g]||{};return [x.est==='confirmado'?x.etq:(x.etq||L.etq),x.est==='confirmado'?x.pct:(L.pct??x.pct)]};
+const mvEsPagoDV=x=>(x.k==='b'||x.k==='e')&&x.i<0&&(([e,pc])=>e==='Deuda DV'&&Number(pc)===0)(mvEtqPct(x));
+function mvParDe(m){if(m.k!=='d'||!(m.i>0))return null;if(m.raw&&m.raw.datos&&m.raw.datos.par)return m.raw.datos.par;const x=mvR.find(x=>mvEsPagoDV(x)&&Math.abs(x.i+m.i)<0.005&&mvDias(x.f,m.f)<=5);return x?x.k+':'+x.id:null}
 async function mvSyncPago(m){
   if(m.k==='d')return;
   const sd=(secs.find(x=>x.slug==='deuda-diana')||{}).id;if(!sd)return;
-  const key=m.k+':'+m.id,es=m.est==='confirmado'&&m.i<0&&m.etq===PAGO;
+  const key=m.k+':'+m.id,parte=1-(Number(m.pct??100))/100,es=(m.k==='b'||m.k==='e')&&m.est==='confirmado'&&m.i<0&&m.etq==='Deuda DV'&&parte>0;
   const {data,error}=await sb.from('registros').select('id,datos').eq('seccion_id',sd).eq('datos->>t','pago');if(error)return;
-  const P=data||[],imp=Math.round(Math.abs(m.i)*100)/100;
+  const P=data||[],imp=Math.round(Math.abs(m.i)*parte*100)/100;
   let ex=P.find(r=>r.datos.ref===key);
-  if(!ex&&es)ex=P.find(r=>!r.datos.ref&&Math.abs(Number(r.datos.i)-imp)<0.005&&mvDias(r.datos.f,m.f)<=5);
+  if(!ex&&es&&parte===1)ex=P.find(r=>!r.datos.ref&&Math.abs(Number(r.datos.i)-imp)<0.005&&mvDias(r.datos.f,m.f)<=5);
   if(ex&&!ex.datos.ref&&!es)return;
-  if(es){const datos=ex&&!ex.datos.ref?{...ex.datos,ref:key,vinc:true}:{f:m.f,c:m.c||'Pago a Diana',i:imp,t:'pago',cat:'Pago',ref:key};
-    if(ex){await sb.from('registros').update({datos}).eq('id',ex.id);if(typeof dr!=='undefined'){const r=dr.find(x=>x.id===ex.id);if(r)r.datos=datos}}
+  if(es){const datos=ex&&!ex.datos.ref?{...ex.datos,ref:key,vinc:true}:{f:m.f,c:(m.c||'Pago a Diana')+(parte<1?' (parte de DV)':''),i:imp,t:'pago',cat:'Pago',ref:key};
+    if(ex){if(ex.datos.vinc&&parte<1){datos.i=Number(ex.datos.i)}await sb.from('registros').update({datos}).eq('id',ex.id);if(typeof dr!=='undefined'){const r=dr.find(x=>x.id===ex.id);if(r)r.datos=datos}}
     else{const {data:r}=await sb.from('registros').insert({seccion_id:sd,datos}).select().single();if(r&&typeof dr!=='undefined'&&sec&&sec.id===sd)dr.push(r)}}
   else if(ex&&ex.datos.vinc){const datos={...ex.datos};delete datos.ref;delete datos.vinc;await sb.from('registros').update({datos}).eq('id',ex.id);if(typeof dr!=='undefined'){const r=dr.find(x=>x.id===ex.id);if(r)r.datos=datos}}
   else if(ex){await sb.from('registros').delete().eq('id',ex.id);if(typeof dr!=='undefined'){const i=dr.findIndex(x=>x.id===ex.id);if(i>=0)dr.splice(i,1)}}
@@ -622,7 +624,7 @@ async function montarMov(){
   mvR=R;pintarMov();
 }
 function mvEtqOf(m,p){
-  if(m.k==='d')return m.etq||p.etqS||(p.t==='diana'?'DV':p.t==='ign'?'':'Deuda DV');
+  if(m.k==='d')return m.etq||(p.par?'Deuda DV':p.t==='diana'?'DV':p.t==='ign'?'':'Deuda DV');
   return p.etq||(m.k==='s'?'Inversión Piso':'DG');
 }
 function mvIngProp(m){const t=(m.c+' '+(m.d||'')).toLowerCase();return /bizum/.test(t)?'Bizum recibido':/n[oó]mina/.test(t)?'Nómina':/devoluc|reembols|anul/.test(t)?'Devolución':/transfer/.test(t)?'Transferencia recibida':'Otros ingresos'}
@@ -631,7 +633,7 @@ function mvProp(m){
   let cat=m.est==='confirmado'?(m.cat||'Otros'):(m.cat||L.cat||'Otros');
   if(m.i>0&&m.est!=='confirmado'&&!esIng(cat))cat=L.cat&&esIng(L.cat)?L.cat:mvIngProp(m);
   const dev=m.dev||(cat==='Devolución'?(L.dev||''):'');
-  if(m.k==='d'){if(m.est!=='confirmado'&&!m.etq&&mvEsContraPago(m))return {t:'ign',cat:esIng(m.cat)?m.cat:'Transferencia recibida',dev:'',pm:null,etqS:PAGO};const t=m.t&&m.t!=='pend'?m.t:(L.t||m.sug||'comp');return {t,cat,dev,pm:t==='comp'?(m.pm??.5):null}}
+  if(m.k==='d'){const par=mvParDe(m);if(par&&(m.est!=='confirmado'||m.t==='ign'))return {t:'ign',cat:esIng(m.cat)?m.cat:'Transferencia recibida',dev:'',pm:null,par};const t=m.t&&m.t!=='pend'?m.t:(L.t||m.sug||'comp');return {t,cat,dev,pm:t==='comp'?(m.pm??.5):null}}
   if(m.est==='confirmado')return {pct:m.pct,etq:m.etq,cat,dev};
   return {pct:L.pct!=null?L.pct:m.pct,etq:L.etq!=null?L.etq:m.etq,cat,dev};
 }
@@ -648,12 +650,12 @@ function mvPartes(m,p){
 function mvRep(m,p){if(m.k==='d')return p.t==='comp'&&p.pm!=null&&p.pm!==.5?pctT(p.pm*100):(MVT[p.t]||'50 %');return pctT(p.pct)}
 const VISTA=()=>`<div class="sgc" role="tablist"><button data-mvv="lista" class="${mvVista==='lista'?'on':''}">Movimientos</button><button data-mvv="stats" class="${mvVista==='stats'?'on':''}">Estadísticas</button></div>`;
 function stShare(m){
-  const p=mvProp(m);if(mvEtqOf(m,p)===PAGO)return null;
+  const p=mvProp(m);
   if(m.k==='d'){if(p.t==='ign')return null;if(p.t==='comp')return p.pm??.5;return {mio:1,diana:0}[p.t]??.5}
   return (p.pct??100)/100;
 }
 function stShareDV(m){
-  if(mvEtqOf(m,mvProp(m))===PAGO)return 0;
+  if(mvEsPagoDV(m)||(m.k==='d'&&mvProp(m).par))return 0;
   if(m.k==='b'||m.k==='e'){const p=mvProp(m),e=mvEtqOf(m,p);return (e==='Deuda DV'||e==='DV')?Math.max(0,1-(p.pct??100)/100):0}
   if(m.k!=='d')return 0;
   const p=mvProp(m);if(p.t==='comp')return 1-(p.pm??.5);return {mio:0,diana:1,ign:1}[p.t]??.5;
@@ -715,7 +717,7 @@ function mvRow(m){
   const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=fesp(m.f);
   const etq=mvEtqOf(m,p),dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
-  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${etq===PAGO?(m.k==='d'?'No computa · pago de la deuda':'Resta de la deuda con DV'):mvPartes(m,p)}</div><button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${esc(etq||'Sin etiqueta')} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
+  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${p.par?'No computa · pago de la deuda':mvEsPagoDV(m)?'DV 100 % · pago de la deuda':mvPartes(m,p)}</div><button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${esc(etq||'Sin etiqueta')} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}</button>${m.est==='confirmado'?'':`<button class="ok" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button>`}</div></div></div>`;
   if(op)h+=mvEditor(m,p,key);
   return h;
@@ -869,9 +871,10 @@ async function mvGuardar(m,cambio,est,filas){
   if(filas!==undefined){error=await mvSetDivs(key,filas);if(error){toast('Error al guardar. Inténtalo de nuevo');return}}
   if(m.k==='d'){
     const datos={...m.raw.datos,t:p.t,cat:p.cat};
-    if('etq' in cambio){if(cambio.etq)datos.etq=cambio.etq;else delete datos.etq}else if(p.etqS&&est==='confirmado')datos.etq=p.etqS;
+    if('etq' in cambio){if(cambio.etq)datos.etq=cambio.etq;else delete datos.etq}
     if('pm' in cambio){if(cambio.pm!=null&&p.t==='comp')datos.pm=cambio.pm;else delete datos.pm}
     if(p.dev)datos.dev=p.dev;else delete datos.dev;
+    if(p.par&&p.t==='ign'&&est==='confirmado')datos.par=p.par;else if(p.t!=='ign')delete datos.par;
     if('nota' in cambio){if(cambio.nota)datos.nota=cambio.nota;else delete datos.nota}
     if(est==='revisar')datos.rev=true;else delete datos.rev;
     if(est==='pendiente'||est==='revisar'){datos.t='pend';datos.sug=p.t;delete datos.conf_at}else{delete datos.sug;datos.conf_at=new Date().toISOString()}
@@ -1877,7 +1880,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.41', ROOT='../';
+  var BUILD='V6.42', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">26/12 noche (13)</span><span class="v">Estilos de ropa v0.7b. Gafas en la cabeza: funciona, el juego tiene el estilo «raised» aunque no lo ofrece en su rueda. En Ropa las gafas tienen las dos cosas: estilo con la cruceta y poner o quitar con A (se guardan en el bolsillo), con el aviso como el de la gorra en el juego («ESTILO (1/2) + QUITAR A»). Dibujos: el de las gafas sale (sacado del paquete del juego); la sudadera y la camisa no tienen dibujo propio en los datos del juego; el lector no conocía el formato BC3 de algunos dibujos y se le ha añadido (complemento por instalar con el juego cerrado). Pestañas: mandar un cambio de pestaña al juego lo acepta pero la rueda no le hace caso; nuevo método sin carreras: en Artículos se bloquean siempre los botones de pestaña del juego (el RB a Ropa no le llega y debajo queda Artículos) y en Ropa se liberan (el RB de salida lo pasa solo a Armas)</span></div>
 <div class="fila"><span class="n">26/12 noche (12)</span><span class="v">Idea de Daniel: gafas apoyadas en la cabeza, que el juego no ofrece en la rueda pero podría tener. Ni la lista de prendas ni la de piezas del juego tienen gafas «en la cabeza» como prenda aparte, así que sería un estilo de la misma gafa. v0.6b prueba unos 40 nombres posibles de ese estilo (y de gorra hacia atrás o de lado) con las gafas puestas: si el juego acepta alguno, las gafas salen en Ropa con «En la cabeza»</span></div>
 <div class="fila"><span class="n">26/12 noche (11)</span><span class="v">Estilos de ropa v0.6 + complemento nuevo iconos_ropa.asi. Pestañas: el RB que lleva a Ropa a veces lo leía el juego y a veces no (según el momento), y debajo quedaba Armas o Artículos al azar; ahora el juego lo lee entero y los botones de pestaña solo se bloquean al soltarlo. Dibujos: el mod lee de los datos de interfaz del juego la clave del dibujo de cada prenda puesta y la deja en su guardado; iconos_ropa.asi abre data\ttdb\ui\ttdb_ui.ttpf solo para leer (con el lector del menú del lanzador), saca esos dibujos y los guarda en scripts\iconos como PNG, encajados todos en el mismo marco; la pestaña Ropa los pinta en los huecos. El complemento necesita reiniciar el juego una vez</span></div>
 <div class="fila"><span class="n">26/12 noche (10)</span><span class="v">Idea de Daniel para poner y quitar ropa: igual que el juego hace con las armas en el maletero. Junto al maletero abierto, «LB Arsenal» abre la rueda en modo maletero: el hueco de arma larga se recorre con LT y RT (0/4, 1/4) y abajo salen «Guardar armas largas (X)», «Coger paquete de munición (A)», «Coger paquete de explosivos (B)». La pestaña Ropa haría lo mismo con la ropa: en el maletero, LT y RT para recorrer la ropa guardada en ese hueco, «Guardar» para dejar la prenda puesta y «Ponerse» para coger la guardada. Iconos: el juego los tiene en data\ttdb\ui\ttdb_ui.ttpf y el menú del lanzador ya trae un lector para sacarlos (solo leer). Captura del juego en modo maletero guardada para medir</span></div>
@@ -501,7 +502,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.92</span></p>
+<p class="pie"><span id="version">V6.93</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -530,7 +531,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.92', ROOT='../';
+  var BUILD='V6.93', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

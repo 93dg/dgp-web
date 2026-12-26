@@ -133,8 +133,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .pto-e{background:#2e9e5b}
 .flt .sgc button{white-space:nowrap;padding-left:5px;padding-right:5px;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .flt .sgc .pto{margin:0}
-#efe-fab{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;width:52px;height:52px;border-radius:50%;background:var(--ac);color:#000;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#efe-fab svg{width:26px;height:26px;stroke-width:2.4}
+#efe-fab{position:fixed;left:8px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;border-radius:0;background:none;border:0;box-shadow:none;color:var(--ac);display:grid;place-items:center;padding:0}
+#efe-fab svg{width:30px;height:30px;stroke-width:2.6;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 @media(min-width:900px){#efe-fab{bottom:24px;left:auto;right:24px}}
 .efe-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:efeF .18s ease}
 .efe-sh{width:100%;max-width:560px;max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--s1);border-radius:20px 20px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:efeS .22s ease}
@@ -326,7 +326,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.43</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.44</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -1886,7 +1886,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.43', ROOT='../';
+  var BUILD='V6.44', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

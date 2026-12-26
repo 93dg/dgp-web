@@ -101,7 +101,9 @@
     <div class="rp-env"><button class="b" data-a="otra">Enviar y marcar otra</button><button class="a" data-a="enviar">Enviar</button></div>
     <input type="file" accept="image/*" multiple hidden></div>`;
     document.body.appendChild(ed);E.ed=ed;
-    document.documentElement.style.overflow='hidden';
+    // bloquear el fondo sin tocar overflow (en iOS deja la barra inferior desplazada)
+    E.sy=window.scrollY;E.sx=window.scrollX;const bs=document.body.style;E.bsPrev=[bs.position,bs.top,bs.left,bs.right,bs.width];
+    bs.position='fixed';bs.top=(-E.sy)+'px';bs.left='0';bs.right='0';bs.width='100%';
     const pie=ed.querySelector('.rp-pie'),zona=ed.querySelector('.rp-zona'),top=ed.querySelector('.rp-top'),herr=ed.querySelector('.rp-herr'),etq=ed.querySelector('.rp-etq');
     if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window))ed.querySelector('[data-a=mic]').hidden=true;
     // tamaño fijo de la zona de captura calculado al abrir (no cambia con el teclado)
@@ -171,7 +173,8 @@
     if(a==='enviar'||a==='otra')return enviar(a==='otra');
     if(b.dataset.rq!=null){E.refs.splice(Number(b.dataset.rq),1);return pintarRefs()}
   }
-  function cerrar(){if(!E)return;const vv=window.visualViewport;if(vv&&E.vvf){vv.removeEventListener('resize',E.vvf);vv.removeEventListener('scroll',E.vvf)}if(E.rec)try{E.rec.stop()}catch(_){}E.ed.remove();document.documentElement.style.overflow='';E=null}
+  function cerrar(){if(!E)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const vv=window.visualViewport;if(vv&&E.vvf){vv.removeEventListener('resize',E.vvf);vv.removeEventListener('scroll',E.vvf)}if(E.rec)try{E.rec.stop()}catch(_){}E.ed.remove();const bs=document.body.style;[bs.position,bs.top,bs.left,bs.right,bs.width]=E.bsPrev;const sx=E.sx,sy=E.sy;E=null;
+  window.scrollTo(sx,sy);setTimeout(()=>window.scrollTo(sx,sy),60);if(window.visualViewport)setTimeout(()=>window.dispatchEvent(new Event('resize')),120)}
   function pintarRefs(){const r=E.ed.querySelector('.rp-refs');r.innerHTML=E.refs.map((u,i)=>`<div><img src="${u}" alt="Referencia ${i+1}"><button data-rq="${i}" aria-label="Quitar">×</button></div>`).join('')}
   async function añadirRefs(ev){
     const fs=[...ev.target.files];ev.target.value='';

@@ -285,7 +285,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.25</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.26</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -527,7 +527,7 @@ let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio
 /* Movimientos: las tres cuentas juntas */
 const MVK={b:'BBDG',d:'BBDV',s:'SAB'};
 const ctaB=k=>`<span class="ctb ctb-${k}">${MVK[k]}</span>`;
-let mvVista='lista',stMes=null,stCat=null;
+let mvVista='lista',stMes=null,stCat=null,stQuien='dg';
 let mvCatL=[],mvDivs={},mvE=null,mvCatOp=false,mvRecent=[];
 let mvR=[],mvEst='pendiente',mvCta='',mvAb=null,mvMax=120,mvLearn={};
 const mvG=x=>String(x||'').toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim().slice(0,26);
@@ -548,10 +548,10 @@ async function montarMov(){
   mvCatL=C;CATU={};C.forEach(c=>{if(c.icono)CATU[c.nombre]=c.icono});
   mvDivs={};V.forEach(v=>(mvDivs[v.ref]=mvDivs[v.ref]||[]).push(v));
   const R=[];
-  B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',est:r.estado||'pendiente',raw:r}));
-  S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',est:r.estado||'pendiente',raw:r}));
+  B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
+  S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
   D.forEach(r=>{const x=r.datos||{};if(x.t==='previo'||x.t==='pago')return;
-    R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,etq:'Deuda DV',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),raw:r})});
+    R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,etq:'Deuda DV',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',raw:r})});
   R.sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0);
   mvLearn={};
   [...R].reverse().forEach(m=>{if(m.est!=='confirmado'||!m.g)return;mvLearn[m.k+'|'+m.g]=m.k==='d'?{t:m.t,cat:m.cat,dev:m.dev}:{pct:m.pct,etq:m.etq,cat:m.cat,dev:m.dev}});
@@ -575,8 +575,12 @@ function stShare(m){
   if(m.k==='d'){if(p.t==='ign')return null;return {comp:.5,mio:1,diana:0}[p.t]??.5}
   return (p.pct??100)/100;
 }
+function stShareDV(m){
+  if(m.k!=='d')return 0;
+  const p=mvProp(m);return {comp:.5,mio:0,diana:1,ign:1}[p.t]??.5;
+}
 function stPartes(m){
-  const sh=stShare(m);if(sh==null||sh===0)return [];
+  const sh=stQuien==='dv'?stShareDV(m):stShare(m);if(sh==null||sh===0)return [];
   const key=m.k+':'+m.id,dv=mvDivs[key]||[];
   if(dv.length)return dv.map(v=>({cat:v.cat,dev:v.dev||'',i:Number(v.importe)*sh}));
   const p=mvProp(m);return [{cat:p.cat||'Otros',dev:p.dev||'',i:m.i*sh}];
@@ -584,12 +588,13 @@ function stPartes(m){
 function pintarStats(){
   const el=$('v-mov');
   const meses=[...new Set(mvR.map(m=>m.f.slice(0,7)).filter(Boolean))].sort();
-  if(!meses.length){el.innerHTML=VISTA()+'<div class="bg"><p class="m">Sin datos</p></div>';return}
+  const QS=`<div class="sgc"><button data-stq="dg" class="${stQuien==='dg'?'on':''}">DG</button><button data-stq="dv" class="${stQuien==='dv'?'on':''}">DV</button></div>`;
+  if(!meses.length){el.innerHTML=VISTA()+QS+'<div class="bg"><p class="m">Sin datos</p></div>';return}
   if(!stMes||!meses.includes(stMes))stMes=meses[meses.length-1];
   const ix=meses.indexOf(stMes);
   const agg=mes=>{const g={},ing={};let G=0,I=0,np=0;const com={};
-    mvR.forEach(m=>{if(m.f.slice(0,7)!==mes)return;if(m.est!=='confirmado')np++;
-      stPartes(m).forEach(x=>{
+    mvR.forEach(m=>{if(m.f.slice(0,7)!==mes)return;const pp=stPartes(m);if(pp.length&&m.est!=='confirmado')np++;
+      pp.forEach(x=>{
         if(x.i<0){g[x.cat]=(g[x.cat]||0)-x.i;G-=x.i;const c=m.c||'';com[c]=(com[c]||0)-x.i}
         else if(x.i>0&&x.cat==='Devolución'&&x.dev){g[x.dev]=(g[x.dev]||0)-x.i;G-=x.i}
         else if(x.i>0){ing[x.cat]=(ing[x.cat]||0)+x.i;I+=x.i}})});
@@ -600,7 +605,7 @@ function pintarStats(){
   const [y,mm]=stMes.split('-');
   const pc=(a,b)=>b?Math.round((a-b)/b*100):null;
   const dG=P?pc(A.G,P.G):null;
-  let h=VISTA()+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
+  let h=VISTA()+QS+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
    <div><div class="m" style="font-size:.8rem">Gastos</div><b class="num neg">${f0(A.G)}</b>${dG!=null?`<div class="m" style="font-size:.75rem">${dG>0?'+':''}${dG} % vs ${MESN[Number(meses[ix-1].slice(5,7))-1].slice(0,3).toLowerCase()}</div>`:''}</div>
    <div><div class="m" style="font-size:.8rem">Ingresos</div><b class="num pos">${f0(A.I)}</b></div>
@@ -623,7 +628,7 @@ function pintarStats(){
   if(ings.length)h+=`<div class="bg"><b>Ingresos por categoría</b>${ings.map(([c,v])=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)">${avc(c,c)}<span style="flex:1">${esc(c)}</span><b class="num pos">${f2(v)}</b></div>`).join('')}</div>`;
   const top=Object.entries(A.com).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+=`<div class="bg"><b>Comercios con más gasto</b>${top.map(([c,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num">${f2(v)}</b></div>`).join('')}</div>`;
-  h+=`<p class="m" style="font-size:.75rem">Importes según tu parte de cada movimiento. Las devoluciones restan del gasto de su categoría.</p>`;
+  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta BBDV: parte de Diana en cada movimiento (sin lo marcado al 100 % como tuyo).':'Tu parte en cada movimiento de las tres cuentas.'} Las devoluciones restan del gasto de su categoría.</p>`;
   el.innerHTML=h;
 }
 /* ---- lista ---- */
@@ -687,10 +692,8 @@ function pintarMov(){
       <form data-mvnew data-tipo="${tipo}" style="display:flex;gap:8px;margin-top:6px"><input name="n" placeholder="Nueva categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
     h+=`<div class="bg"><b>Categorías</b>${blk('Gastos',catsG(),'gasto')}${blk('Ingresos',catsI(),'ingreso')}</div>`;
   }
-  const rec=mvEst==='pendiente'?mvRecent.map(k=>mvR.find(m=>m.k+':'+m.id===k)).filter(m=>m&&m.est==='confirmado'&&(!mvCta||m.k===mvCta)):[];
-  if(rec.length)h+=`<div class="sec-l">Recién confirmados</div><div class="bg">${rec.map(mvRow).join('')}</div>`;
+  if(mvEst==='confirmado')L.sort((a,b)=>(b.ca||'').localeCompare(a.ca||'')||(a.f<b.f?1:a.f>b.f?-1:0));
   if(!L.length){el.innerHTML=h+'<div class="bg"><p class="m">Sin movimientos</p></div>';return}
-  if(rec.length)h+=`<div class="sec-l">Pendientes</div>`;
   h+='<div class="bg">'+L.slice(0,mvMax).map(mvRow).join('')+'</div>';
   if(L.length>mvMax)h+=`<button class="chip" data-mvmas style="margin:6px auto;display:block">Mostrar más (${L.length-mvMax})</button>`;
   el.innerHTML=h;
@@ -705,7 +708,7 @@ function toast(txt,undo){
   const b=t.querySelector('button');if(b)b.onclick=()=>{t.classList.remove('on');undo()};
   tstT=setTimeout(()=>t.classList.remove('on'),6000);
 }
-function mvSnap(m){const key=m.k+':'+m.id;return {raw:JSON.parse(JSON.stringify(m.raw)),divs:(mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null})),f:{cat:m.cat,dev:m.dev,pct:m.pct,etq:m.etq,est:m.est,t:m.t,sug:m.sug}}}
+function mvSnap(m){const key=m.k+':'+m.id;return {raw:JSON.parse(JSON.stringify(m.raw)),divs:(mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null})),f:{cat:m.cat,dev:m.dev,pct:m.pct,etq:m.etq,est:m.est,t:m.t,sug:m.sug,ca:m.ca}}}
 async function mvSetDivs(key,filas){
   let r=await sb.from('divisiones').delete().eq('ref',key);if(r.error)return r.error;
   if(filas.length){r=await sb.from('divisiones').insert(filas);if(r.error)return r.error}
@@ -714,7 +717,7 @@ async function mvSetDivs(key,filas){
 async function mvRestore(m,S){
   const key=m.k+':'+m.id;let error;
   if(m.k==='d')({error}=await sb.from('registros').update({datos:S.raw.datos}).eq('id',m.id));
-  else ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update({cat:S.raw.cat??null,dev:S.raw.dev??null,pct:S.raw.pct,etq:S.raw.etq??null,estado:S.raw.estado??'pendiente'}).eq('id',m.id));
+  else ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update({cat:S.raw.cat??null,dev:S.raw.dev??null,pct:S.raw.pct,etq:S.raw.etq??null,estado:S.raw.estado??'pendiente',confirmado_at:S.raw.confirmado_at??null}).eq('id',m.id));
   if(!error&&JSON.stringify(S.divs)!==JSON.stringify((mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null}))))error=await mvSetDivs(key,S.divs);
   if(error){toast('Error al deshacer');return}
   m.raw=S.raw;Object.assign(m,S.f);mvRecent=mvRecent.filter(k=>k!==key);pintarMov();
@@ -728,13 +731,13 @@ async function mvGuardar(m,cambio,est,filas){
     const datos={...m.raw.datos,t:p.t,cat:p.cat};
     if(p.dev)datos.dev=p.dev;else delete datos.dev;
     if(est==='revisar')datos.rev=true;else delete datos.rev;
-    if(est==='pendiente'||est==='revisar'){datos.t='pend';datos.sug=p.t}else delete datos.sug;
+    if(est==='pendiente'||est==='revisar'){datos.t='pend';datos.sug=p.t;delete datos.conf_at}else{delete datos.sug;datos.conf_at=new Date().toISOString()}
     ({error}=await sb.from('registros').update({datos}).eq('id',m.id));
-    if(!error){m.raw={...m.raw,datos};m.t=datos.t;m.sug=datos.sug;m.cat=p.cat;m.dev=p.dev;m.est=est}
+    if(!error){m.raw={...m.raw,datos};m.ca=datos.conf_at||'';m.t=datos.t;m.sug=datos.sug;m.cat=p.cat;m.dev=p.dev;m.est=est}
   }else{
-    const row={cat:p.cat,dev:p.dev||null,pct:p.pct,etq:p.etq||null,estado:est};
+    const row={cat:p.cat,dev:p.dev||null,pct:p.pct,etq:p.etq||null,estado:est,confirmado_at:est==='confirmado'?new Date().toISOString():null};
     ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update(row).eq('id',m.id));
-    if(!error){m.raw={...m.raw,...row};m.cat=p.cat;m.dev=p.dev;m.pct=p.pct;m.etq=p.etq;m.est=est}
+    if(!error){m.raw={...m.raw,...row};m.ca=row.confirmado_at||'';m.cat=p.cat;m.dev=p.dev;m.pct=p.pct;m.etq=p.etq;m.est=est}
   }
   if(error){toast('Error al guardar. Inténtalo de nuevo');return}
   if(est==='confirmado'){if(m.g)mvLearn[m.k+'|'+m.g]=m.k==='d'?{t:m.t,cat:m.cat,dev:m.dev}:{pct:m.pct,etq:m.etq,cat:m.cat,dev:m.dev};
@@ -790,6 +793,7 @@ $('v-mov').addEventListener('click',e=>{
   const cur=()=>mvE&&find(mvE.key);
   if(b=q('[data-mvv]')){mvVista=b.dataset.mvv;window.scrollTo(0,0);return pintarMov()}
   if(b=q('[data-stm]')){const ms=[...new Set(mvR.map(m=>m.f.slice(0,7)))].sort();const i=ms.indexOf(stMes)+Number(b.dataset.stm);if(ms[i]){stMes=ms[i];stCat=null}return pintarMov()}
+  if(b=q('[data-stq]')){stQuien=b.dataset.stq;stCat=null;return pintarMov()}
   if(b=q('[data-stgo]')){stMes=b.dataset.stgo;stCat=null;return pintarMov()}
   if(b=q('[data-stc]')){stCat=stCat===b.dataset.stc?null:b.dataset.stc;return pintarMov()}
   if(b=q('[data-mve]')){mvEst=b.dataset.mve;mvAb=null;mvE=null;mvMax=120;return pintarMov()}
@@ -1690,7 +1694,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.25', ROOT='../';
+  var BUILD='V6.26', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

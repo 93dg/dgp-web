@@ -293,7 +293,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.33</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.34</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -589,6 +589,7 @@ function stShare(m){
   return (p.pct??100)/100;
 }
 function stShareDV(m){
+  if(m.k==='b'){const p=mvProp(m),e=mvEtqOf(m,p);return (e==='Deuda DV'||e==='DV')?Math.max(0,1-(p.pct??100)/100):0}
   if(m.k!=='d')return 0;
   const p=mvProp(m);return {comp:.5,mio:0,diana:1,ign:1}[p.t]??.5;
 }
@@ -1737,7 +1738,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.33', ROOT='../';
+  var BUILD='V6.34', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

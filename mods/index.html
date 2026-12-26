@@ -56,6 +56,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <div class="fila"><span class="n">26/12 tarde (5)</span><span class="v">Inventario realista v0.2: la mochila va con el maletero del propio juego (Y abre el maletero, X abre su menú, que se mueve con el stick derecho). Si coges una mochila o bolsa del juego en ese menú, cuenta como mochila; si no hay, con el maletero abierto se mantiene LB o Inicio. Aviso de botón al estilo del juego. El registro apunta qué hay dentro del maletero. El juego tiene su propio delito de posesión de armas: queda por conectar</span></div>
 <div class="fila"><span class="n">26/12 tarde (4)</span><span class="v">Inventario realista v0.1 instalado (guion inventario.luau, menú con la tecla -). El juego ya trae su propio inventario, un límite de 2 armas largas y 2 cortas, y una mochila como objeto (prop_am_con_bag_player_rucksack_01a). Hecho: mochila que se coge y se deja en el maletero y se ve en la espalda; policía que reacciona a armas largas a la vista y a un arma corta en la mano; registro de lo que llevas. Sin probar</span></div>
 <div class="fila"><span class="n">26/12 tarde (3)</span><span class="v">Idea anotada para más adelante: inventario realista (mochila para el chaleco, armas que se ven o se esconden, estilos de ropa, dos pistolas). Ficha nueva «Inventario realista (idea)».</span></div>
+<div class="fila"><span class="n">26/12 tarde (8)</span><span class="v">Inventario realista apagado: la v0.3 dejaba el juego a 2 FPS en la pantalla de carga (pausas de 2 a 10 segundos en los scripts) por la búsqueda del chaleco, que pregunta al juego por cientos de objetos. Al apagarlo, las pausas pararon en el acto. Copia de la v0.3 en copias_inventario. Lección: nada de búsquedas largas mientras el juego carga; si hace falta buscar, solo con el personaje ya en el mapa y muy poco a poco</span></div>
 <div class="fila"><span class="n">26/12 tarde (7)</span><span class="v">Dirección suave v0.28: los valores de moto de Daniel quedan como referencia (giro a 40 y a 80 al 30 %, rapidez 30, giro brusco 0,3 s, zona muerta 8 %), con copia en copias_direccion\v0.28 referencia moto. Gestos del piloto otra vez en modo normal, que sí se ven, con entrada y salida suaves (el modo de cintura para arriba los ocultaba en la moto). Inclinación del piloto: se suma a la del juego en vez de sustituirla, mucho más floja (el 100 % es más o menos el 5 % de antes); un solo intento, si sigue chocando se quita. Inclinación de la moto quitada del todo: forzarla estropeaba cómo lleva el juego la moto. Copia de la v0.27 guardada. Sin probar</span></div>
 <div class="fila"><span class="n">26/12 tarde (2)</span><span class="v">Dirección suave v0.26 y v0.27: perfil de conducción aparte para moto (el del coche se queda como estaba) y la moto entera se inclina en las curvas. En la v0.26 la moto se frenaba: al inclinarla a mano el juego le quitaba la velocidad. En la v0.27 se le devuelve justo después. Por probar</span></div>
 <div class="fila"><span class="n">26/12 tarde</span><span class="v">Dirección suave v0.25: los gestos y la inclinación del piloto daban un salto al quitarse (la orden de parar se mandaba de golpe). Ahora entran y salen en casi un segundo, y los gestos solo mueven de cintura para arriba</span></div>
@@ -488,7 +489,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.78</span></p>
+<p class="pie"><span id="version">V6.79</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -517,7 +518,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.78', ROOT='../';
+  var BUILD='V6.79', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

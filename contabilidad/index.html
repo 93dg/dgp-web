@@ -140,6 +140,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 .mvmenu>button:first-child{border-top:0}
 .mvmenu>button.on{font-weight:700}
 .mvmenu svg{width:16px;height:16px}
+.chip-in{width:auto;min-width:120px;max-width:100%;padding:7px 14px;border-radius:999px;border:1px solid var(--ac);font-weight:600}
 .mvp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .mvp button{border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;color:var(--mut)}
 .mvp button.on{border-color:var(--ac);color:var(--tx)}
@@ -293,7 +294,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.34</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.35</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -560,7 +561,7 @@ async function montarMov(){
   B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
   S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
   D.forEach(r=>{const x=r.datos||{};if(x.t==='previo'||x.t==='pago')return;
-    R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,etq:x.etq||'',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',raw:r})});
+    R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,pm:x.pm==null?null:Number(x.pm),etq:x.etq||'',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',raw:r})});
   R.sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0);
   mvLearn={};
   [...R].reverse().forEach(m=>{if(m.est!=='confirmado'||!m.g)return;mvLearn[m.k+'|'+m.g]=m.k==='d'?{t:m.t,cat:m.cat,dev:m.dev}:{pct:m.pct,etq:m.etq,cat:m.cat,dev:m.dev}});
@@ -576,22 +577,23 @@ function mvProp(m){
   let cat=m.est==='confirmado'?(m.cat||'Otros'):(m.cat||L.cat||'Otros');
   if(m.i>0&&m.est!=='confirmado'&&!esIng(cat))cat=L.cat&&esIng(L.cat)?L.cat:mvIngProp(m);
   const dev=m.dev||(cat==='Devolución'?(L.dev||''):'');
-  if(m.k==='d'){const t=m.t&&m.t!=='pend'?m.t:(L.t||m.sug||'comp');return {t,cat,dev}}
+  if(m.k==='d'){const t=m.t&&m.t!=='pend'?m.t:(L.t||m.sug||'comp');return {t,cat,dev,pm:t==='comp'?(m.pm??.5):null}}
   if(m.est==='confirmado')return {pct:m.pct,etq:m.etq,cat,dev};
   return {pct:L.pct!=null?L.pct:m.pct,etq:L.etq!=null?L.etq:m.etq,cat,dev};
 }
 const MVT={comp:'50 %',mio:'100 %',diana:'0 %',ign:'No computa'};
-function mvRep(m,p){return m.k==='d'?MVT[p.t]||'50 %':p.pct+' %'}
+const pctT=v=>String(Math.round(v*100)/100).replace('.',',')+' %';
+function mvRep(m,p){if(m.k==='d')return p.t==='comp'&&p.pm!=null&&p.pm!==.5?pctT(p.pm*100):(MVT[p.t]||'50 %');return pctT(p.pct)}
 const VISTA=()=>`<div class="sgc" role="tablist"><button data-mvv="lista" class="${mvVista==='lista'?'on':''}">Movimientos</button><button data-mvv="stats" class="${mvVista==='stats'?'on':''}">Estadísticas</button></div>`;
 function stShare(m){
   const p=mvProp(m);
-  if(m.k==='d'){if(p.t==='ign')return null;return {comp:.5,mio:1,diana:0}[p.t]??.5}
+  if(m.k==='d'){if(p.t==='ign')return null;if(p.t==='comp')return p.pm??.5;return {mio:1,diana:0}[p.t]??.5}
   return (p.pct??100)/100;
 }
 function stShareDV(m){
   if(m.k==='b'){const p=mvProp(m),e=mvEtqOf(m,p);return (e==='Deuda DV'||e==='DV')?Math.max(0,1-(p.pct??100)/100):0}
   if(m.k!=='d')return 0;
-  const p=mvProp(m);return {comp:.5,mio:0,diana:1,ign:1}[p.t]??.5;
+  const p=mvProp(m);if(p.t==='comp')return 1-(p.pm??.5);return {mio:0,diana:1,ign:1}[p.t]??.5;
 }
 function stPartes(m){
   const sh=stQuien==='dv'?stShareDV(m):stShare(m);if(sh==null||sh===0)return [];
@@ -676,7 +678,8 @@ async function mvSetEtq(m,etq){
 }
 function mvAbrir(m){
   const key=m.k+':'+m.id,p=mvProp(m),dv=mvDivs[key]||[];
-  const ex={t:p.t,pct:p.pct,etq:mvEtqOf(m,p)};
+  const mine=m.k==='d'?({comp:p.pm??.5,mio:1,diana:0}[p.t]??.5):(p.pct??100)/100;
+  const ex={t:p.t,pct:p.pct,etq:mvEtqOf(m,p),pm:mine,otro:m.k==='d'?(p.t==='comp'&&mine!==.5):![100,50,0].includes(p.pct),om:'eur'};
   mvE=dv.length?{...ex,key,sel:dv.map(v=>v.cat),modo:'eur',vals:Object.fromEntries(dv.map(v=>[v.cat,String(Math.abs(v.importe)).replace('.',',')])),dev:(dv.find(v=>v.dev)||{}).dev||'',edit:false,nueva:false}
     :{...ex,key,sel:[p.cat],modo:'eur',vals:{},dev:p.dev||'',edit:false,nueva:false};
 }
@@ -692,7 +695,7 @@ function mvEditor(m,p,key){
   if(E.edit){
     h+=lista.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<input data-mvren="${esc(c)}" value="${esc(c)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría"></div>`).join('');
   }else{
-    h+=`<div class="chips">${lista.map(c=>`<button class="chip ${E.sel.includes(c)?'on':''}" data-mvsel="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-mvnueva aria-label="Nueva categoría" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
+    h+=`<div class="chips">${lista.map(c=>E.renom===c?`<input class="chip-in" data-mvren="${esc(c)}" value="${esc(c)}" aria-label="Nombre de la categoría" enterkeyhint="done">`:`<button class="chip ${E.sel.includes(c)?'on':''}" data-mvsel="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-mvnueva aria-label="Nueva categoría" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
   }
   if(E.nueva)h+=`<form data-mvnew data-tipo="${m.i>0?'ingreso':'gasto'}" style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Nombre de la categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
   if(E.sel.includes('Devolución')){
@@ -705,9 +708,15 @@ function mvEditor(m,p,key){
     h+=`<div style="display:flex;justify-content:space-between;margin-top:6px"><span class="m">Total ${S.pct?'100 %':f2(S.tot)}</span><b class="num ${S.rest===0?'pos':'neg'}" data-mvrest>${S.rest===0?'Cuadra':'Falta '+(S.pct?String(S.rest).replace('.',',')+' %':f2(S.rest))}</b></div>`;
   }
   h+=`<h4>Reparto</h4><div class="chips">`;
-  h+=m.k==='d'?[['comp','50 %'],['mio','100 %'],['diana','0 %'],['ign','No computa']].map(([v,t])=>`<button class="chip ${E.t===v?'on':''}" data-mvset="${key}" data-f="t" data-v="${v}">${t}</button>`).join('')
-    :[100,50,0].map(v=>`<button class="chip ${E.pct===v?'on':''}" data-mvset="${key}" data-f="pct" data-v="${v}">${v} %</button>`).join('');
-  h+='</div>';
+  h+=m.k==='d'?[['comp','50 %'],['mio','100 %'],['diana','0 %'],['ign','No computa']].map(([v,t])=>`<button class="chip ${!E.otro&&E.t===v?'on':''}" data-mvset="${key}" data-f="t" data-v="${v}">${t}</button>`).join('')
+    :[100,50,0].map(v=>`<button class="chip ${!E.otro&&E.pct===v?'on':''}" data-mvset="${key}" data-f="pct" data-v="${v}">${v} %</button>`).join('');
+  h+=`<button class="chip ${E.otro?'on':''}" data-mvotro>Otro</button></div>`;
+  if(E.otro){const tot=Math.abs(m.i),pc=E.om==='pct',mi=E.pm*(pc?100:tot),ot=(1-E.pm)*(pc?100:tot),fx=v=>String(Math.round(v*100)/100).replace('.',',');
+    const otroN=m.k==='s'?'Otra parte':'DV';
+    h+=`<div class="sgc" style="margin:8px 0"><button data-mvom="eur" class="${!pc?'on':''}">Cantidad</button><button data-mvom="pct" class="${pc?'on':''}">Porcentaje</button></div>
+    <div style="display:flex;gap:10px;align-items:center;padding:6px 0"><span style="flex:1">DG</span><input data-mvpm="dg" inputmode="decimal" value="${fx(mi)}" style="width:110px;text-align:right" aria-label="Parte de DG"><span class="m" style="width:16px">${pc?'%':'€'}</span></div>
+    <div style="display:flex;gap:10px;align-items:center;padding:6px 0"><span style="flex:1">${otroN}</span><input data-mvpm="ot" inputmode="decimal" value="${fx(ot)}" style="width:110px;text-align:right" aria-label="Parte de ${otroN}"><span class="m" style="width:16px">${pc?'%':'€'}</span></div>
+    <div class="m" style="font-size:.8rem">Total ${pc?'100 %':f2(tot)}</div>`}
   h+=`<h4>Etiqueta</h4><div class="chips">${mvEtqL.map(v=>`<button class="chip ${E.etq===v?'on':''}" data-mvset="${key}" data-f="etq" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
   if(m.d)h+=`<p class="m" style="font-size:.8rem;margin-top:10px">${esc(m.d)}</p>`;
   h+=`<button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>Guardar</button>`;
@@ -742,7 +751,7 @@ function toast(txt,undo){
   const b=t.querySelector('button');if(b)b.onclick=()=>{t.classList.remove('on');undo()};
   tstT=setTimeout(()=>t.classList.remove('on'),6000);
 }
-function mvSnap(m){const key=m.k+':'+m.id;return {raw:JSON.parse(JSON.stringify(m.raw)),divs:(mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null})),f:{cat:m.cat,dev:m.dev,pct:m.pct,etq:m.etq,est:m.est,t:m.t,sug:m.sug,ca:m.ca}}}
+function mvSnap(m){const key=m.k+':'+m.id;return {raw:JSON.parse(JSON.stringify(m.raw)),divs:(mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null})),f:{cat:m.cat,dev:m.dev,pct:m.pct,etq:m.etq,est:m.est,t:m.t,sug:m.sug,ca:m.ca,pm:m.pm}}}
 async function mvSetDivs(key,filas){
   let r=await sb.from('divisiones').delete().eq('ref',key);if(r.error)return r.error;
   if(filas.length){r=await sb.from('divisiones').insert(filas);if(r.error)return r.error}
@@ -764,11 +773,12 @@ async function mvGuardar(m,cambio,est,filas){
   if(m.k==='d'){
     const datos={...m.raw.datos,t:p.t,cat:p.cat};
     if('etq' in cambio){if(cambio.etq)datos.etq=cambio.etq;else delete datos.etq}
+    if('pm' in cambio){if(cambio.pm!=null&&p.t==='comp')datos.pm=cambio.pm;else delete datos.pm}
     if(p.dev)datos.dev=p.dev;else delete datos.dev;
     if(est==='revisar')datos.rev=true;else delete datos.rev;
     if(est==='pendiente'||est==='revisar'){datos.t='pend';datos.sug=p.t;delete datos.conf_at}else{delete datos.sug;datos.conf_at=new Date().toISOString()}
     ({error}=await sb.from('registros').update({datos}).eq('id',m.id));
-    if(!error){m.raw={...m.raw,datos};m.etq=datos.etq||'';m.ca=datos.conf_at||'';m.t=datos.t;m.sug=datos.sug;m.cat=p.cat;m.dev=p.dev;m.est=est}
+    if(!error){m.raw={...m.raw,datos};m.etq=datos.etq||'';m.pm=datos.pm==null?null:Number(datos.pm);m.ca=datos.conf_at||'';m.t=datos.t;m.sug=datos.sug;m.cat=p.cat;m.dev=p.dev;m.est=est}
   }else{
     const row={cat:p.cat,dev:p.dev||null,pct:p.pct,etq:p.etq||null,estado:est,confirmado_at:est==='confirmado'?new Date().toISOString():null};
     ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update(row).eq('id',m.id));
@@ -784,7 +794,7 @@ async function mvGuardar(m,cambio,est,filas){
 }
 async function mvGuardarCat(m){
   const E=mvE,key=m.k+':'+m.id;
-  const rp=m.k==='d'?{t:E.t,etq:E.etq}:{pct:E.pct,etq:E.etq};
+  const rp=m.k==='d'?(E.otro?{t:'comp',pm:Math.round(E.pm*10000)/10000,etq:E.etq}:{t:E.t,pm:null,etq:E.etq}):{pct:E.otro?Math.round(E.pm*10000)/100:E.pct,etq:E.etq};
   if(E.sel.length===1){await mvGuardar(m,{...rp,cat:E.sel[0],dev:E.sel[0]==='Devolución'?E.dev:''},'confirmado',(mvDivs[key]||[]).length?[]:undefined);mvAb=null;mvE=null;return pintarMov()}
   const S=mvSplit(m),sg=m.i<0?-1:1;
   const filas=E.sel.map((c,n)=>{const v=numES(E.vals[c]||'')||0;const imp=S.pct?Math.round(S.tot*v)/100:v;return {ref:key,cat:c,importe:Math.round(imp*sg*100)/100,pct:S.pct?v:Math.round(v/S.tot*10000)/100,orden:n,dev:c==='Devolución'?E.dev:null}}).filter(f=>f.importe);
@@ -796,6 +806,9 @@ async function mvGuardarCat(m){
 /* ---- eventos ---- */
 $('v-mov').addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.mvpm&&mvE){const m=mvR.find(x=>x.k+':'+x.id===mvE.key);if(!m)return;const tot=mvE.om==='pct'?100:Math.abs(m.i);
+    let v=Math.min(tot,Math.max(0,numES(t.value)||0));const dg=t.dataset.mvpm==='dg'?v:tot-v;mvE.pm=tot?dg/tot:.5;
+    const o=$('v-mov').querySelector(`[data-mvpm="${t.dataset.mvpm==='dg'?'ot':'dg'}"]`);if(o)o.value=String(Math.round((tot-v)*100)/100).replace('.',',');return}
   if(t.dataset.mvdv!=null&&mvE){const c0=t.dataset.mvdv;mvE.vals[c0]=t.value;mvE.man=mvE.man||[];if(!mvE.man.includes(c0))mvE.man.push(c0);const m=mvR.find(x=>x.k+':'+x.id===mvE.key);if(!m)return;
     const auto=mvE.sel.filter(c=>!mvE.man.includes(c));
     if(auto.length===1){const pct=mvE.modo==='pct',obj=pct?100:Math.abs(m.i),otros=mvE.sel.filter(c=>c!==auto[0]).reduce((a,c)=>a+(numES(mvE.vals[c]||'')||0),0),v=Math.max(0,Math.round((obj-otros)*100)/100);
@@ -804,12 +817,15 @@ $('v-mov').addEventListener('input',e=>{
     const r=$('v-mov').querySelector('[data-mvrest]');if(r){r.textContent=S.rest===0?'Cuadra':'Falta '+(S.pct?String(S.rest).replace('.',',')+' %':f2(S.rest));r.className='num '+(S.rest===0?'pos':'neg')}
     const sv=$('v-mov').querySelector('[data-mvsave]');if(sv)sv.disabled=!(S.rest===0&&(!mvE.sel.includes('Devolución')||mvE.dev))}
 });
+$('v-mov').addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('chip-in'))return;
+  if(e.key==='Enter'){e.preventDefault();t.blur()}else if(e.key==='Escape'){t.value=t.dataset.mvren;t.blur()}});
+$('v-mov').addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('chip-in')&&t.value.trim()===t.dataset.mvren&&mvE){setTimeout(()=>{if(mvE&&mvE.renom){mvE.renom=null;pintarMov()}},120)}});
 $('v-mov').addEventListener('change',async e=>{
   const t=e.target;
-  if(t.dataset.mvren!=null){const viejo=t.dataset.mvren,nuevo=t.value.trim();if(!nuevo||nuevo===viejo){t.value=viejo;return}
+  if(t.dataset.mvren!=null){const viejo=t.dataset.mvren,nuevo=t.value.trim();if(!nuevo||nuevo===viejo){t.value=viejo;if(mvE&&mvE.renom){mvE.renom=null;pintarMov()}return}
     if(mvCatL.some(c=>c.nombre.toLowerCase()===nuevo.toLowerCase())){toast('Ya existe esa categoría');t.value=viejo;return}
     const {error}=await sb.rpc('renombrar_categoria',{p_viejo:viejo,p_nuevo:nuevo});if(error){toast('Error al renombrar');t.value=viejo;return}
-    if(mvE){mvE.sel=mvE.sel.map(c=>c===viejo?nuevo:c);if(mvE.vals[viejo]!=null){mvE.vals[nuevo]=mvE.vals[viejo];delete mvE.vals[viejo]}if(mvE.dev===viejo)mvE.dev=nuevo}
+    if(mvE){mvE.renom=null;mvE.sel=mvE.sel.map(c=>c===viejo?nuevo:c);if(mvE.vals[viejo]!=null){mvE.vals[nuevo]=mvE.vals[viejo];delete mvE.vals[viejo]}if(mvE.dev===viejo)mvE.dev=nuevo}
     await montarMov()}
 });
 $('v-mov').addEventListener('submit',async e=>{
@@ -841,8 +857,12 @@ $('v-mov').addEventListener('click',e=>{
   if(b=q('[data-mvcats]')){mvCatOp=!mvCatOp;return pintarMov()}
   if(b=q('[data-mvk]')){const m=find(b.dataset.mvk);if(m)mvGuardar(m,{},m.est==='confirmado'?'pendiente':'confirmado');return}
   if(b=q('[data-mvr]')){const m=find(b.dataset.mvr);if(m)mvGuardar(m,{},m.est==='revisar'?'pendiente':'revisar');return}
-  if(b=q('[data-mvset]')){if(!mvE||mvE.key!==b.dataset.mvset)return;const f=b.dataset.f;let v=b.dataset.v;if(f==='pct')v=Number(v);mvE[f]=v;return pintarMov()}
-  if(b=q('[data-mvsel]')){if(!mvE)return;const c=b.dataset.mvsel;mvE.sel=mvE.sel.includes(c)?mvE.sel.filter(x=>x!==c):[...mvE.sel,c];
+  if(b=q('[data-mvset]')){if(!mvE||mvE.key!==b.dataset.mvset)return;const f=b.dataset.f;let v=b.dataset.v;if(f==='pct')v=Number(v);mvE[f]=v;if(f==='pct'||f==='t'){mvE.otro=false;mvE.pm=f==='pct'?v/100:({comp:.5,mio:1,diana:0}[v]??.5)}return pintarMov()}
+  if(b=q('[data-mvotro]')){if(mvE){mvE.otro=!mvE.otro}return pintarMov()}
+  if(b=q('[data-mvom]')){if(mvE){mvE.om=b.dataset.mvom}return pintarMov()}
+  if(b=q('[data-mvsel]')){if(!mvE)return;const c=b.dataset.mvsel;
+    if(mvE.sel.length===1&&mvE.sel[0]===c){mvE.renom=c;pintarMov();const i=$('v-mov').querySelector('.chip-in');if(i){i.focus();i.select()}return}
+    mvE.sel=mvE.sel.includes(c)?mvE.sel.filter(x=>x!==c):[...mvE.sel,c];
     const m=cur();if(m&&mvE.sel.length>1){mvE.man=(mvE.man||[]).filter(x=>mvE.sel.includes(x));if(mvE.sel.length===2&&!mvE.man.length){const t=mvE.modo==='pct'?100:Math.abs(m.i);mvE.vals={[mvE.sel[0]]:String(t).replace('.',','),[mvE.sel[1]]:''};mvE.man=[]}}
     return pintarMov()}
   if(b=q('[data-mvdev]')){if(mvE){mvE.dev=b.dataset.mvdev}return pintarMov()}
@@ -1078,7 +1098,7 @@ const mes=x=>x?cap(new Date(x[0],x[1]-1,1).toLocaleDateString('es-ES',{month:'lo
 function resumenDeuda(){
   const c=sec.config||{};
   const S=t=>dr.filter(r=>r.datos.t===t&&!r.datos.s).reduce((a,r)=>a+Number(r.datos.i),0);
-  const previo=S('previo'),comp=-S('comp')/2,mio=-S('mio'),pagos=S('pago');
+  const previo=S('previo'),comp=-dr.filter(r=>r.datos.t==='comp'&&!r.datos.s).reduce((a,r)=>a+Number(r.datos.i)*(r.datos.pm!=null?Number(r.datos.pm):.5),0),mio=-S('mio'),pagos=S('pago');
   const meses=mesesAlq().length,alq=meses*(c.alquiler||0);
   const pend=dr.filter(r=>r.datos.t==='pend');
   const saldado=dr.filter(r=>r.datos.s&&r.datos.t==='previo').reduce((a,r)=>a+Number(r.datos.i),0);
@@ -1092,7 +1112,7 @@ function serie(){
     let v=base+mesesAlq(dh).length*im;
     dr.forEach(r=>{const x=r.datos,fm=(x.f||'').slice(0,7);
       if(x.s||!x.f||fm>k)return;
-      if(x.t==='comp')v+=-Number(x.i)/2;else if(x.t==='mio')v+=-Number(x.i);else if(x.t==='pago')v-=Number(x.i)});
+      if(x.t==='comp')v+=-Number(x.i)*(x.pm!=null?Number(x.pm):.5);else if(x.t==='mio')v+=-Number(x.i);else if(x.t==='pago')v-=Number(x.i)});
     S.push([dh,v]);
   }
   return S;
@@ -1111,7 +1131,7 @@ function detalleComp(k){
   if(k==='q'){const c=sec.config||{},ms=mesesAlq();return l2(ms.length+' meses de '+f0(c.alquiler||0),f0(ms.length*(c.alquiler||0)))+l2('Desde',mes(ms[0]))+ir('q')}
   if(k==='g'||k==='m'){
     const tt=k==='g'?'comp':'mio',f=k==='g'?0.5:1;
-    const G=grupos().map(g=>({g,v:g.rs.filter(r=>r.datos.t===tt).reduce((a,r)=>a-Number(r.datos.i),0)*f})).filter(x=>x.v).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+    const G=grupos().map(g=>({g,v:g.rs.filter(r=>r.datos.t===tt).reduce((a,r)=>a-Number(r.datos.i)*(tt==='comp'&&r.datos.pm!=null?Number(r.datos.pm):f),0)})).filter(x=>x.v).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
     return (G.length?G.slice(0,12).map(x=>l2(esc(cap(x.g.g)),f2(x.v))).join('')+(G.length>12?`<div class="m">y ${G.length-12} más</div>`:''):'<div class="m">Todavía no has clasificado nada aquí.</div>')+ir('g')}
   if(k==='p'){const L=dr.filter(r=>r.datos.t==='pago');return (L.length?L.map(r=>l2(esc(cap(r.datos.c))+' · '+fesp(r.datos.f),f2(Number(r.datos.i)),'pos')).join(''):'<div class="m">Aún no hay pagos.</div>')+ir('p')}
   if(k==='s'){return dr.filter(r=>r.datos.t==='previo'&&r.datos.s).map(r=>l2(esc(cap(r.datos.c)),f2(Number(r.datos.i)))).join('')+ir('a')}
@@ -1738,7 +1758,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.34', ROOT='../';
+  var BUILD='V6.35', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

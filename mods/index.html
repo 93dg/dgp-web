@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar a la vez: Dirección suave en moto (v0.27) e Inventario realista v0.1 (mochila, armas a la vista y policía)</span></div>
+<div class="fila"><span class="n">26/12 tarde (5)</span><span class="v">Inventario realista v0.2: la mochila va con el maletero del propio juego (Y abre el maletero, X abre su menú, que se mueve con el stick derecho). Si coges una mochila o bolsa del juego en ese menú, cuenta como mochila; si no hay, con el maletero abierto se mantiene LB o Inicio. Aviso de botón al estilo del juego. El registro apunta qué hay dentro del maletero. El juego tiene su propio delito de posesión de armas: queda por conectar</span></div>
 <div class="fila"><span class="n">26/12 tarde (4)</span><span class="v">Inventario realista v0.1 instalado (guion inventario.luau, menú con la tecla -). El juego ya trae su propio inventario, un límite de 2 armas largas y 2 cortas, y una mochila como objeto (prop_am_con_bag_player_rucksack_01a). Hecho: mochila que se coge y se deja en el maletero y se ve en la espalda; policía que reacciona a armas largas a la vista y a un arma corta en la mano; registro de lo que llevas. Sin probar</span></div>
 <div class="fila"><span class="n">26/12 tarde (3)</span><span class="v">Idea anotada para más adelante: inventario realista (mochila para el chaleco, armas que se ven o se esconden, estilos de ropa, dos pistolas). Ficha nueva «Inventario realista (idea)».</span></div>
 <div class="fila"><span class="n">26/12 tarde (2)</span><span class="v">Dirección suave v0.26 y v0.27: perfil de conducción aparte para moto (el del coche se queda como estaba) y la moto entera se inclina en las curvas. En la v0.26 la moto se frenaba: al inclinarla a mano el juego le quitaba la velocidad. En la v0.27 se le devuelve justo después. Por probar</span></div>
@@ -389,9 +390,9 @@ IDEAS ANOTADAS (26/12/2026)
 
 LO PRIMERO AL RETOMARLO
 - Mirar qué deja hacer el juego: armas colgadas visibles y dos pistolas dependen de que el juego tenga esas posturas y piezas.</template></div></details>
-<div class="fila"><span class="n">Estado</span><span class="v ac">v0.1 instalada en LarpMoreBetter, sin probar</span></div>
+<div class="fila"><span class="n">Estado</span><span class="v ac">v0.2 instalada en LarpMoreBetter, sin probar</span></div>
 <details open><summary>Qué hace la v0.1</summary><div class="cuerpo">
-<div class="fila"><span class="n">Mochila</span><span class="v">Detrás de tu coche (el último que condujiste), mantener la cruceta izquierda o la tecla Inicio 1 s: coges o dejas la mochila. Se ve en la espalda (la mochila del propio juego)</span></div>
+<div class="fila"><span class="n">Mochila</span><span class="v">Con el maletero del juego: Y lo abre y X abre su menú. Una mochila o bolsa del juego cogida ahí cuenta como mochila. Mientras el juego no la tenga en el maletero, con el maletero abierto se mantiene LB (o Inicio) 1 s. Se ve en la espalda (la mochila del propio juego)</span></div>
 <div class="fila"><span class="n">Armas a la vista</span><span class="v">A pie, si un policía te ve a menos de 35 m con escopeta, fusil, francotirador, arma pesada o subfusil (o con un arma corta en la mano): aviso, y si sigue viéndote 2,5 s, 1 estrella. Fuera de misiones. En el coche no se ve nada</span></div>
 <div class="fila"><span class="n">Subfusil y mochila</span><span class="v">Con mochila, el subfusil guardado no se ve; en la mano, sí</span></div>
 <div class="fila"><span class="n">Pistolas</span><span class="v">En la cintura no se ven</span></div>
@@ -402,6 +403,8 @@ LO PRIMERO AL RETOMARLO
 <div class="fila"><span class="n">Chaleco sin mochila</span><span class="v">Falta saber cómo guarda el juego los chalecos de repuesto: lo dirá el registro</span></div>
 <div class="fila"><span class="n">Estilos de ropa</span><span class="v">La ropa va por conjuntos del juego; hay que ver si trae capucha puesta o quitada</span></div>
 <div class="fila"><span class="n">Armas colgadas visibles</span><span class="v">El juego ya cuelga armas largas en el cuerpo; por comprobar en qué puntos</span></div>
+<div class="fila"><span class="n">Policía del juego</span><span class="v">El juego tiene su propio delito de «posesión de armas». La orden para denunciarlo pide datos que aún no se conocen; de momento el mod pone 1 estrella</span></div>
+<div class="fila"><span class="n">Maletero del juego</span><span class="v">Tiene animaciones propias (sedán, todoterreno, deportivo, pick-up, furgoneta, también con arma larga) y un inventario por coche: se usa en vez de inventar</span></div>
 <div class="fila"><span class="n">Dos pistolas</span><span class="v">No se han encontrado animaciones para eso</span></div>
 </div></details>
 <details open><summary>Ideas</summary><div class="cuerpo">
@@ -485,7 +488,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.75</span></p>
+<p class="pie"><span id="version">V6.76</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -514,7 +517,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.75', ROOT='../';
+  var BUILD='V6.76', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">26/12 noche (10)</span><span class="v">Idea de Daniel para poner y quitar ropa: igual que el juego hace con las armas en el maletero. Junto al maletero abierto, «LB Arsenal» abre la rueda en modo maletero: el hueco de arma larga se recorre con LT y RT (0/4, 1/4) y abajo salen «Guardar armas largas (X)», «Coger paquete de munición (A)», «Coger paquete de explosivos (B)». La pestaña Ropa haría lo mismo con la ropa: en el maletero, LT y RT para recorrer la ropa guardada en ese hueco, «Guardar» para dejar la prenda puesta y «Ponerse» para coger la guardada. Iconos: el juego los tiene en data\ttdb\ui\ttdb_ui.ttpf y el menú del lanzador ya trae un lector para sacarlos (solo leer). Captura del juego en modo maletero guardada para medir</span></div>
 <div class="fila"><span class="n">26/12 noche (9)</span><span class="v">Estilos de ropa v0.5c: casi bien según Daniel (esquinas y fondo del juego se quedan, Armas de verdad tras Ropa). Fallo: al salir de Ropa con RB salía Artículos y a veces la barra decía una pestaña y se veía la otra. Causa: la rueda del juego cambia de pestaña con dos botones (HUD_QUICK_SELECT_NEXT_WHEEL y GAME_MENU_TAB_RIGHT) y solo se bloqueaba uno; ahora se bloquean los dos mientras estás en Ropa</span></div>
 <div class="fila"><span class="n">26/12 noche (8)</span><span class="v">Estilos de ropa v0.5: el registro y Daniel confirman que al cerrar la rueda del juego para pintar Ropa, el juego ya no la vuelve a abrir hasta soltar y pulsar LB, y Armas y Artículos quedaban vacías (solo el dibujo del mod). Cambio de enfoque: la rueda del juego ya no se cierra; sigue abierta debajo en Armas, con su propio fondo oscuro, sin hacer caso a sus botones y sin dejar elegir arma (orden del juego para bloquear la elección de armas), y Ropa se pinta encima con los colores exactos de la captura. Con RB se deja de pintar y aparece la pestaña Armas de verdad</span></div>
 <div class="fila"><span class="n">26/12 noche (7)</span><span class="v">Estilos de ropa v0.4c: orden fijo en la rueda (de la cabeza a los pies y luego las joyas); el calzado ya no sale (sus estilos no se ven); fondo menos oscuro; arreglado el ciclo de pestañas: el RB que saca de Ropa llegaba tarde al juego y saltaba una pestaña de más, ahora ni el juego ni el mod lo cuentan hasta soltarlo</span></div>
@@ -498,7 +499,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.89</span></p>
+<p class="pie"><span id="version">V6.90</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -527,7 +528,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.89', ROOT='../';
+  var BUILD='V6.90', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DGP">
 <title>Contabilidad</title>
-<script>if(navigator.standalone)document.documentElement.classList.add('sa');</script>
+<script>if(navigator.standalone)document.documentElement.classList.add('sa');function irArriba(){const s=document.querySelector('#app .scr');if(s)s.scrollTop=0;window.scrollTo(0,0)}</script>
 <style>
 :root{--bg:#0a0c11;--s1:#11141b;--s2:#181c26;--bd:rgba(255,255,255,.09);--tx:#eef0f5;--mut:#98a1b5;--ac:#ffb81c;--warn:#ffb81c;--pos:#35d39a;--neg:#ff7070;--r:14px;--glow:rgba(255,184,28,.08);--c1:#6c8cff;--c2:#35d39a;--c3:#ffb81c;--c4:#ff7070}
 @media(prefers-color-scheme:light){:root{--bg:#f3f4f8;--s1:#fff;--s2:#f7f8fb;--bd:rgba(15,20,35,.11);--tx:#10131a;--mut:#58627a;--ac:#946100;--warn:#946100;--pos:#0e7c57;--neg:#c42b2b;--glow:rgba(148,97,0,.07);--c1:#3d5fe0;--c2:#0e7c57;--c3:#946100;--c4:#c42b2b}}
@@ -280,7 +280,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[t
 @media(max-width:600px){.tab{padding:9px 7px;font-size:.9rem}.tabs{gap:0 2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-inset-top))}
+html,body{overscroll-behavior:none}
+/* Menú inferior en iPhone (regla aprendida en EXG, 18/11): nada de position:fixed para la barra;
+   el cuerpo es una columna del alto de la pantalla, solo el contenido (.scr) hace scroll y la barra va en el flujo. */
+@media(max-width:899px){
+ html{height:100%}
+ html.sa{height:calc(100% + env(safe-area-inset-top))}
+ body{height:100%;overflow:hidden}
+ #app.shell{display:flex;flex-direction:column;height:100%;min-height:0}
+ #app .scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ #app .main{padding-bottom:24px}
+ #app .tabbar{position:static;flex:none}
+}
 </style>
 </head>
 <body>
@@ -296,9 +307,9 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.36</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.37</span></span><button id="out">Salir</button></div>
   </aside>
-  <div>
+  <div class="scr">
   <div class="main">
     <div class="mini"><b>DGP</b><button id="out2">Salir</button></div>
     <header class="mhead"><h1 id="ptitle"></h1><button id="refrescar" class="rfb" aria-label="Actualizar todo"></button><button class="kbtn" id="kbtn" aria-label="Buscar o ir a">Buscar o ir a <b>Ctrl K</b></button></header>
@@ -411,7 +422,7 @@ async function abrir(slug){
     document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('ptitle').textContent='Balance';
     $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-piso').hidden=true;$('v-mov').hidden=true;$('v-balance').hidden=false;
-    window.scrollTo(0,0);
+    irArriba();
     return montarBalance();
   }
   if(slug==='piso'){
@@ -419,7 +430,7 @@ async function abrir(slug){
     document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('ptitle').textContent='Piso';
     $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=true;$('v-mov').hidden=true;$('v-piso').hidden=false;
-    window.scrollTo(0,0);
+    irArriba();
     return montarPiso();
   }
   if(slug==='mov'){
@@ -427,7 +438,7 @@ async function abrir(slug){
     document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===slug;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('ptitle').textContent='Movimientos';
     $('v-deuda').hidden=true;$('v-imdb').hidden=true;$('v-tabla').hidden=true;$('v-balance').hidden=true;$('v-piso').hidden=true;$('v-mov').hidden=false;
-    window.scrollTo(0,0);
+    irArriba();
     return montarMov();
   }
   $('v-balance').hidden=true;$('v-piso').hidden=true;$('v-mov').hidden=true;
@@ -437,7 +448,7 @@ async function abrir(slug){
   $('ptitle').textContent=sec.nombre;
   const t=sec.tipo;
   $('v-deuda').hidden=t!=='deuda';$('v-imdb').hidden=t!=='imdb';$('v-tabla').hidden=(t==='imdb'||t==='deuda');
-  window.scrollTo(0,0);
+  irArriba();
   if(t==='imdb')return montarImdb();
   if(t==='deuda')return cargarDeuda();
   return cargarTabla();
@@ -666,14 +677,15 @@ function mvMenuHtml(key,etq){
 async function mvSetEtq(m,etq){
   const S=mvSnap(m);let error;
   if(m.k==='d'){
-    const datos={...m.raw.datos,etq};
+    const datos={...m.raw.datos,etq};if(datos.t!=='pend')datos.conf_at=new Date().toISOString();
     if(etq==='DV'){if(datos.t==='pend')datos.sug='diana';else datos.t='diana'}
     else if(etq==='Deuda DV'){if(datos.t==='pend'){if(!datos.sug||datos.sug==='diana'||datos.sug==='ign')datos.sug='comp'}else if(datos.t==='diana'||datos.t==='ign')datos.t='comp'}
     ({error}=await sb.from('registros').update({datos}).eq('id',m.id));
-    if(!error){m.raw={...m.raw,datos};m.etq=etq;m.t=datos.t;m.sug=datos.sug}
+    if(!error){m.raw={...m.raw,datos};m.etq=etq;m.t=datos.t;m.sug=datos.sug;m.ca=datos.conf_at||m.ca}
   }else{
-    ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update({etq}).eq('id',m.id));
-    if(!error){m.raw={...m.raw,etq};m.etq=etq}
+    const up={etq};if(m.est==='confirmado')up.confirmado_at=new Date().toISOString();
+    ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update(up).eq('id',m.id));
+    if(!error){m.raw={...m.raw,...up};m.etq=etq;if(up.confirmado_at)m.ca=up.confirmado_at}
   }
   if(error){toast('Error al guardar. Inténtalo de nuevo');return}
   mvMenu=null;mvMenuNew=false;pintarMov();toast('Etiqueta: '+etq,()=>mvRestore(m,S));
@@ -855,7 +867,7 @@ $('v-mov').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   const find=k=>mvR.find(m=>m.k+':'+m.id===k);
   const cur=()=>mvE&&find(mvE.key);
-  if(b=q('[data-mvv]')){mvVista=b.dataset.mvv;window.scrollTo(0,0);return pintarMov()}
+  if(b=q('[data-mvv]')){mvVista=b.dataset.mvv;irArriba();return pintarMov()}
   if(b=q('[data-stm]')){const ms=[...new Set(mvR.map(m=>m.f.slice(0,7)))].sort();const i=ms.indexOf(stMes)+Number(b.dataset.stm);if(ms[i]){stMes=ms[i];stCat=null}return pintarMov()}
   if(b=q('[data-stq]')){stQuien=b.dataset.stq;stCat=null;return pintarMov()}
   if(b=q('[data-stgo]')){stMes=b.dataset.stgo;stCat=null;return pintarMov()}
@@ -1215,16 +1227,16 @@ function abrirMas(){
       const b=e.target.closest('button');if(!b)return;
       m.hidden=true;
       if(b.dataset.out!==undefined){salir();return}
-      if(b.dataset.dt){irA(b.dataset.dt);window.scrollTo(0,0)}
+      if(b.dataset.dt){irA(b.dataset.dt);irArriba()}
     });}
   const nom=Object.fromEntries(TABS);
   m.innerHTML=`<div class="hoja" role="dialog" aria-label="Más apartados"><h3>Más</h3>`+
     `<button data-out>${ic('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9')}<span>Salir</span></button></div>`;
   m.hidden=false;
 }
-$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b){irA(b.dataset.dt);window.scrollTo(0,0)}});
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b){irA(b.dataset.dt);irArriba()}});
 $('tabbar').addEventListener('click',e=>{if(e.target.closest('[data-mas]'))abrirMas()});
-$('dlist').addEventListener('click',e=>{const mm=e.target.closest('[data-mes]');if(mm&&!mm.disabled){const ms=mesesG();mesG=ms[ms.indexOf(mesG)+Number(mm.dataset.mes)]||mesG;pintarLista();return}const b=e.target.closest('[data-goto]');if(b){if(b.dataset.visto&&avisoInf.length){sb.from('importaciones').update({visto:true}).in('id',avisoInf.map(x=>x.id)).then(()=>{});avisoInf=[]}irA(b.dataset.goto);window.scrollTo(0,0)}});
+$('dlist').addEventListener('click',e=>{const mm=e.target.closest('[data-mes]');if(mm&&!mm.disabled){const ms=mesesG();mesG=ms[ms.indexOf(mesG)+Number(mm.dataset.mes)]||mesG;pintarLista();return}const b=e.target.closest('[data-goto]');if(b){if(b.dataset.visto&&avisoInf.length){sb.from('importaciones').update({visto:true}).in('id',avisoInf.map(x=>x.id)).then(()=>{});avisoInf=[]}irA(b.dataset.goto);irArriba()}});
 $('dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b)irA(b.dataset.dt)});
 const ORD0={g:{k:'i',d:'desc'},m:{k:'f',d:'desc'},a:{k:'f',d:'asc'}};
 const dOrd=()=>({...ORD0[dTab()],...(UI['deuda_ord_'+dTab()]||{})});
@@ -1375,7 +1387,7 @@ async function aplicarGrupo(g,v){
   const soloPend=v!=='pend'&&todos.some(r=>r.datos.t==='pend');
   const rs=soloPend?todos.filter(r=>r.datos.t==='pend'):todos;
   const prev=rs.map(r=>[r,{...r.datos}]);
-  rs.forEach(r=>r.datos={...r.datos,t:v});
+  const ahora=new Date().toISOString();rs.forEach(r=>{r.datos={...r.datos,t:v};if(v==='pend')delete r.datos.conf_at;else r.datos.conf_at=ahora});
   let error;
   if(soloPend){const R=await Promise.all(rs.map(r=>sb.from('registros').update({datos:r.datos}).eq('id',r.id)));error=(R.find(x=>x&&x.error)||{}).error}
   else({error}=await sb.rpc('set_tipo',{p_seccion:sec.id,p_grupo:g,p_tipo:v}));
@@ -1447,7 +1459,7 @@ $('dlist').addEventListener('click',async e=>{
       desc=(v==='pend'?'Vuelve a por revisar: ':'Marcado como '+NT[v]+': ')+cap(g);
     }else{
       const r=dr.find(x=>x.id===o.dataset.id);if(r.datos.t===v)v='pend';
-      const datos={...r.datos,t:v};prev=[[r,{...r.datos}]];
+      const datos={...r.datos,t:v};if(v==='pend')delete datos.conf_at;else datos.conf_at=new Date().toISOString();prev=[[r,{...r.datos}]];
       ({error:err}=await sb.from('registros').update({datos}).eq('id',r.id));if(err){alert(err.message);return}r.datos=datos;
       desc=(v==='pend'?'Vuelve a por revisar: ':'Marcado como '+NT[v]+': ')+cap(r.datos.c);
     }
@@ -1769,7 +1781,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.36', ROOT='../';
+  var BUILD='V6.37', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -325,7 +325,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.39</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.40</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -696,7 +696,7 @@ function mvRow(m){
   const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=fesp(m.f);
   const etq=mvEtqOf(m,p),dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
-  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${(()=>{const pt=mvPartes(m,p);return pt+(etq&&pt!==etq+' 100 %'?' · '+esc(etq):'')})()} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
+  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${mvPartes(m,p)}</div><button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${esc(etq||'Sin etiqueta')} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}</button>${m.est==='confirmado'?'':`<button class="ok" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button>`}</div></div></div>`;
   if(op)h+=mvEditor(m,p,key);
   return h;
@@ -738,7 +738,7 @@ function mvEditor(m,p,key){
   const okDev=!E.sel.includes('Devolución')||!!E.dev,ok=E.sel.length&&okDev&&(!multi||S.rest===0);
   let h=`<div class="mve"><div class="mvh"><span>${m.i>0?'Categoría de ingreso':'Categoría'}</span><span class="m">Una o varias</span><button data-mvce>${E.edit?'Hecho':'Editar'}</button></div>`;
   if(E.edit){
-    h+=lista.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<input data-mvren="${esc(c)}" value="${esc(c)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría"></div>`).join('');
+    h+=lista.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<input data-mvren="${esc(c)}" value="${esc(c)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría">${mvDelPend===c?`<button class="chip chip-del on" data-mvdel="${esc(c)}">Confirmar</button>`:`<button class="ibt" data-mvdel="${esc(c)}" aria-label="Eliminar ${esc(c)}">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button>`}</div>`).join('');
   }else{
     h+=`<div class="chips">${lista.map(c=>E.renom===c?`<input class="chip-in" data-mvren="${esc(c)}" value="${esc(c)}" style="width:${Math.max(8,c.length+3)}ch" aria-label="Nombre de la categoría" enterkeyhint="done"><button class="chip chip-del ${mvDelPend===c?'on':''}" data-mvdel="${esc(c)}">${mvDelPend===c?'Confirmar eliminación':'Eliminar'}</button>`:`<button class="chip ${E.sel.includes(c)?'on':''}" data-mvsel="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-mvnueva aria-label="Nueva categoría" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
   }
@@ -1856,7 +1856,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.39', ROOT='../';
+  var BUILD='V6.40', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

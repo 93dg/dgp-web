@@ -279,7 +279,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.21</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.22</span></span><button id="out">Salir</button></div>
   </aside>
   <div>
   <div class="main">
@@ -708,14 +708,14 @@ async function mvRestore(m,S){
   if(m.k==='d')({error}=await sb.from('registros').update({datos:S.raw.datos}).eq('id',m.id));
   else ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update({cat:S.raw.cat??null,dev:S.raw.dev??null,pct:S.raw.pct,etq:S.raw.etq??null,estado:S.raw.estado??'pendiente'}).eq('id',m.id));
   if(!error&&JSON.stringify(S.divs)!==JSON.stringify((mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null}))))error=await mvSetDivs(key,S.divs);
-  if(error){alert('No se pudo deshacer');return}
+  if(error){toast('Error al deshacer');return}
   m.raw=S.raw;Object.assign(m,S.f);mvRecent=mvRecent.filter(k=>k!==key);pintarMov();
 }
 async function mvGuardar(m,cambio,est,filas){
   const key=m.k+':'+m.id,S=mvSnap(m),p={...mvProp(m),...cambio};
   if(p.cat!=='Devolución')p.dev='';
   let error;
-  if(filas!==undefined){error=await mvSetDivs(key,filas);if(error){alert('No se pudo guardar');return}}
+  if(filas!==undefined){error=await mvSetDivs(key,filas);if(error){toast('Error al guardar. Inténtalo de nuevo');return}}
   if(m.k==='d'){
     const datos={...m.raw.datos,t:p.t,cat:p.cat};
     if(p.dev)datos.dev=p.dev;else delete datos.dev;
@@ -728,7 +728,7 @@ async function mvGuardar(m,cambio,est,filas){
     ({error}=await sb.from(m.k==='b'?'cuenta_daniel':'sabadell_movs').update(row).eq('id',m.id));
     if(!error){m.raw={...m.raw,...row};m.cat=p.cat;m.dev=p.dev;m.pct=p.pct;m.etq=p.etq;m.est=est}
   }
-  if(error){alert('No se pudo guardar');return}
+  if(error){toast('Error al guardar. Inténtalo de nuevo');return}
   if(est==='confirmado'){if(m.g)mvLearn[m.k+'|'+m.g]=m.k==='d'?{t:m.t,cat:m.cat,dev:m.dev}:{pct:m.pct,etq:m.etq,cat:m.cat,dev:m.dev};
     mvRecent=[key,...mvRecent.filter(k=>k!==key)].slice(0,10)}
   else mvRecent=mvRecent.filter(k=>k!==key);
@@ -760,18 +760,18 @@ $('v-mov').addEventListener('input',e=>{
 $('v-mov').addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.mvren!=null){const viejo=t.dataset.mvren,nuevo=t.value.trim();if(!nuevo||nuevo===viejo){t.value=viejo;return}
-    if(mvCatL.some(c=>c.nombre.toLowerCase()===nuevo.toLowerCase())){alert('Ya existe esa categoría');t.value=viejo;return}
-    const {error}=await sb.rpc('renombrar_categoria',{p_viejo:viejo,p_nuevo:nuevo});if(error){alert('No se pudo renombrar');t.value=viejo;return}
+    if(mvCatL.some(c=>c.nombre.toLowerCase()===nuevo.toLowerCase())){toast('Ya existe esa categoría');t.value=viejo;return}
+    const {error}=await sb.rpc('renombrar_categoria',{p_viejo:viejo,p_nuevo:nuevo});if(error){toast('Error al renombrar');t.value=viejo;return}
     if(mvE){mvE.sel=mvE.sel.map(c=>c===viejo?nuevo:c);if(mvE.vals[viejo]!=null){mvE.vals[nuevo]=mvE.vals[viejo];delete mvE.vals[viejo]}if(mvE.dev===viejo)mvE.dev=nuevo}
     await montarMov()}
 });
 $('v-mov').addEventListener('submit',async e=>{
   const f=e.target.closest('[data-mvnew]');if(!f)return;e.preventDefault();
   const n=f.n.value.trim();if(!n)return;
-  if(mvCatL.some(c=>c.nombre.toLowerCase()===n.toLowerCase())){alert('Ya existe esa categoría');return}
+  if(mvCatL.some(c=>c.nombre.toLowerCase()===n.toLowerCase())){toast('Ya existe esa categoría');return}
   const tipo=f.dataset.tipo||'gasto';
   const {error}=await sb.from('categorias').insert({nombre:n,tipo,orden:(mvCatL.length?Math.max(...mvCatL.map(c=>c.orden||0)):0)+1});
-  if(error){alert('No se pudo añadir');return}
+  if(error){toast('Error al añadir la categoría');return}
   if(mvE){mvE.nueva=false;if(!mvE.sel.includes(n))mvE.sel.push(n)}
   await montarMov();
 });
@@ -1681,7 +1681,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.21', ROOT='../';
+  var BUILD='V6.22', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

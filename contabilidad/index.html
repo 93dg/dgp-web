@@ -307,7 +307,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.37</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.38</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -382,7 +382,7 @@ const cap=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1):s;
 const nf=(n,d)=>(Math.abs(n)<0.005?0:n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'})+' €';
 const f2=n=>nf(n,2),f0=n=>nf(Math.round(n),0);
 const sg=n=>n<0?'neg':n>0?'pos':'';
-const fesp=s=>s?s.split('-').reverse().join('/'):'';
+const fesp=s=>{if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1].slice(2):String(s)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const av=s=>`<span class="av" style="--h:${hue(s)}" aria-hidden="true">${esc((String(s).trim()[0]||'?').toUpperCase())}</span>`;
 const sb=supabase.createClient(SUPABASE_URL,ANON_KEY,{db:{schema:'personal'}});
@@ -596,6 +596,14 @@ function mvProp(m){
 }
 const MVT={comp:'50 %',mio:'100 %',diana:'0 %',ign:'No computa'};
 const pctT=v=>String(Math.round(v*100)/100).replace('.',',')+' %';
+function mvPartes(m,p){
+  let mine;
+  if(m.k==='d'){if(p.t==='ign')return 'No computa';mine=p.t==='comp'?(p.pm??.5):({mio:1,diana:0}[p.t]??.5)}
+  else mine=(p.pct??100)/100;
+  const otro=m.k==='s'?'DC':'DV',a=Math.round(mine*10000)/100,b=Math.round((100-a)*100)/100;
+  if(a>=100)return 'DG 100 %';if(a<=0)return otro+' 100 %';
+  return 'DG '+pctT(a)+' · '+otro+' '+pctT(b);
+}
 function mvRep(m,p){if(m.k==='d')return p.t==='comp'&&p.pm!=null&&p.pm!==.5?pctT(p.pm*100):(MVT[p.t]||'50 %');return pctT(p.pct)}
 const VISTA=()=>`<div class="sgc" role="tablist"><button data-mvv="lista" class="${mvVista==='lista'?'on':''}">Movimientos</button><button data-mvv="stats" class="${mvVista==='stats'?'on':''}">Estadísticas</button></div>`;
 function stShare(m){
@@ -662,10 +670,10 @@ function pintarStats(){
 }
 /* ---- lista ---- */
 function mvRow(m){
-  const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=m.f.slice(8,10)+'/'+m.f.slice(5,7)+'/'+m.f.slice(0,4);
+  const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=fesp(m.f);
   const etq=mvEtqOf(m,p),dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
-  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div><button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${mvRep(m,p)}${etq?' · '+esc(etq):''} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
+  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}</div><div class="s">${esc(catTxt)}</div><button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${(()=>{const pt=mvPartes(m,p);return pt+(etq&&pt!==etq+' 100 %'?' · '+esc(etq):'')})()} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}</button>${m.est==='confirmado'?'':`<button class="ok" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button>`}</div></div></div>`;
   if(op)h+=mvEditor(m,p,key);
   return h;
@@ -1781,7 +1789,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.37', ROOT='../';
+  var BUILD='V6.38', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -329,7 +329,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.48</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.49</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -625,7 +625,7 @@ async function montarMov(){
   B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
   F.forEach(r=>R.push({k:'e',serie:r.serie||'',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d||'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
   S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
-  D.forEach(r=>{const x=r.datos||{};if(x.t==='previo'||x.t==='pago')return;
+  D.forEach(r=>{const x=r.datos||{};if(x.t==='previo'||x.t==='pago'||x.t==='anulado')return;
     R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,pm:x.pm==null?null:Number(x.pm),etq:x.etq||'',nota:x.nota||'',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',raw:r})});
   R.sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0);
   mvLearn={};
@@ -1951,7 +1951,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.48', ROOT='../';
+  var BUILD='V6.49', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

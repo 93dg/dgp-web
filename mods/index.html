@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">27/12 (11)</span><span class="v">Estilos de ropa v0.9j. En la sudadera, «normal» y «cerrada con capucha» se ven igual: ahora solo sale «CERRADA CON CAPUCHA» (4 estilos). Pendiente: el sonido del juego al pasar de Artículos a Ropa (el juego no publica el identificador de ese sonido y en los vídeos se oye mezclado con el ambiente; hace falta grabarlo limpio) y el modo maletero/mochila para guardar, coger y cambiarse prendas grandes. Copia en pCloud, Estilos de ropa\v0.9j</span></div>
 <div class="fila"><span class="n">27/12 (10)</span><span class="v">Estilos de ropa v0.9i, tras el quinto vídeo (gafas en la cabeza y gorra Rod's Racing ya funcionan desde Ropa). Parpadeos: al abrir la rueda, la barra de tres pestañas salía unas tres décimas antes que la rueda del juego, sola sobre la partida; ahora sale con ella. Al cerrar la rueda en Armas o Artículos se veían un instante las dos pestañas del juego; ahora la barra de tres se queda hasta que la rueda se va. Al salir de Ropa con RB asomaba un fotograma de Artículos antes de pasar a Armas; Ropa se mantiene hasta que acaba el fundido del juego. Copia en pCloud, Estilos de ropa\v0.9i</span></div>
 <div class="fila"><span class="n">27/12 (9)</span><span class="v">Estilos de ropa v0.9h. El cuarto vídeo confirma que las pestañas van al compás del juego y que al cerrar ya no asoman sus dos pestañas. Ropa: las gafas, gorras, sombreros y el pañuelo salen siempre, puestos o no (aunque se hayan quitado desde Artículos), con PONER/QUITAR y su estilo; las gafas, con «EN LA CABEZA». Cada accesorio aparece en cuanto el mod lo ha visto puesto una vez (las gafas de aviador ya; la gorra Rod's Racing tras ponérsela una vez desde Artículos). Los dibujos de las prendas se ven ahora al tamaño de los del juego (antes las gafas salían enormes). Copia en pCloud, Estilos de ropa\v0.9h</span></div>
 <div class="fila"><span class="n">27/12 (8)</span><span class="v">Estilos de ropa v0.9g, tras el tercer vídeo (las pestañas ya coinciden y la sudadera hace sus 5 formas tapando la camisa). Joyas: tras cada cambio el mod esperaba 2 s comprobando la ropa y no hacía caso a otra pulsación; ahora la comprobación dura 0,6 s y la pulsación que llegue mientras tanto se guarda y se hace después. Al soltar LB la rueda del juego tardaba un poco en irse y se veían sus dos pestañas: Ropa se sigue pintando encima ese momento. Al pasar de Armas a Artículos la barra cambiaba al pulsar RB y el juego al soltarlo, y se veían las armas con ARTÍCULOS marcado: la barra cambia ahora a la vez que el juego. Debajo del nombre sale el estilo puesto: cerrada con capucha, cerrada sin capucha, abierta con capucha, abierta sin capucha. Copia en pCloud, Estilos de ropa\v0.9g</span></div>
@@ -513,7 +514,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.08</span></p>
+<p class="pie"><span id="version">V7.09</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -542,7 +543,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.08', ROOT='../';
+  var BUILD='V7.09', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

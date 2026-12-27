@@ -122,17 +122,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mvsave{display:block;width:100%;margin:14px 0 4px;padding:13px;border-radius:12px;background:var(--ac);color:#000;font-weight:700;font-size:1rem}
 .mvsave:disabled{opacity:.35;cursor:default}
 .sec-l{font-size:.78rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin:4px 4px 8px}
-.tst{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}
+.tst{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px 14px 12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}
 .tst.on{transform:none;opacity:1;pointer-events:auto}
-.tst button{color:var(--bg);font-weight:800;text-decoration:underline;padding:6px 4px}
+.tst button{color:var(--ac);font-weight:800;text-decoration:none;padding:6px 4px}
 .tst.ig{flex-wrap:wrap}
 .tst .igx{flex-basis:100%;max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tst .igb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .tst .igb button{text-decoration:none;border:1px solid currentColor;border-radius:10px;padding:9px 12px;font-weight:700}
-.tst .igb button.pri{background:var(--bg);color:var(--tx)}
+.tst .igb button{color:var(--tx);border-color:var(--bd)}
+.tst .igb button.pri{background:var(--ac);color:#000;border-color:var(--ac)}
 .tst label.igc{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:.9rem}
 .tst label.igc input{width:20px;height:20px;flex:none;accent-color:var(--ac)}
-.tst .igl label.igc{border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}
+.tst .igl label.igc{border-top:1px solid var(--bd)}
 .tst .igl .m2{opacity:.7;font-size:.78rem;display:block}
 .ibt:disabled{opacity:.35}
 .ctb{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;vertical-align:1px;margin-right:4px}
@@ -349,7 +350,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.56</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.57</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -642,11 +643,11 @@ async function montarMov(){
   mvCatL=C;CATU={};C.forEach(c=>{if(c.icono)CATU[c.nombre]=c.icono});
   mvDivs={};V.forEach(v=>(mvDivs[v.ref]=mvDivs[v.ref]||[]).push(v));
   const R=[];
-  B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
-  F.forEach(r=>R.push({k:'e',serie:r.serie||'',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d||'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
-  S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',raw:r}));
+  B.forEach(r=>R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
+  F.forEach(r=>R.push({k:'e',serie:r.serie||'',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d||'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
+  S.forEach(r=>R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',nota:r.nota||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
   D.forEach(r=>{const x=r.datos||{};if(x.t==='previo'||x.t==='pago'||x.t==='anulado')return;
-    R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,pm:x.pm==null?null:Number(x.pm),etq:x.etq||'',nota:x.nota||'',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',raw:r})});
+    R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,pm:x.pm==null?null:Number(x.pm),etq:x.etq||'',nota:x.nota||'',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',ra:x.rev_at||'',raw:r})});
   R.sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0);
   mvLearn={};
   [...R].reverse().forEach(m=>{if(m.est!=='confirmado'||!m.g)return;mvLearn[m.k+'|'+m.g]=m.k==='d'?{t:m.t,cat:m.cat,dev:m.dev}:{pct:m.pct,etq:m.etq,cat:m.cat,dev:m.dev}});
@@ -850,6 +851,7 @@ function pintarMov(){
     h+=`<div class="bg"><b>Categorías</b>${blk('Gastos',catsG(),'gasto')}${blk('Ingresos',catsI(),'ingreso')}</div>`;
     h+=`<div class="bg"><b>Reglas</b><p class="m" style="font-size:.8rem;margin:4px 0 6px">Se aplican solas a los movimientos nuevos del mismo comercio.</p>${mvReglas.length?mvReglas.map(r=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nombre||r.g)}</span><span class="m" style="font-size:.78rem">${esc(r.cat||'')} · ${r.share==null?'No computa':'DG '+pctT(Number(r.share)*100)}${r.confirmar?' · se confirma':' · queda pendiente'}</span></span><button class="ibt" data-mvregq="${r.id}" aria-label="Quitar regla">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button></div>`).join(''):'<p class="m" style="font-size:.85rem">Sin reglas.</p>'}</div>`;
   }
+  if(mvEst==='revisar')L.sort((a,b)=>((Date.parse(b.ra)||0)-(Date.parse(a.ra)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
   if(mvEst==='confirmado')L.sort((a,b)=>((Date.parse(b.ca)||0)-(Date.parse(a.ca)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
   if(!L.length){el.innerHTML=h+'<div class="bg"><p class="m">Sin movimientos</p></div>'+mvHoja();return}
   h+='<div class="bg">'+L.slice(0,mvMax).map(mvRow).join('')+'</div>';
@@ -930,7 +932,7 @@ function toast(txt,undo){
   const b=t.querySelector('button');if(b)b.onclick=()=>{t.classList.remove('on');undo()};
   tstT=setTimeout(()=>t.classList.remove('on'),6000);
 }
-function mvSnap(m){const key=m.k+':'+m.id;return {raw:JSON.parse(JSON.stringify(m.raw)),divs:(mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null})),f:{cat:m.cat,dev:m.dev,pct:m.pct,etq:m.etq,est:m.est,t:m.t,sug:m.sug,ca:m.ca,pm:m.pm,nota:m.nota}}}
+function mvSnap(m){const key=m.k+':'+m.id;return {raw:JSON.parse(JSON.stringify(m.raw)),divs:(mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null})),f:{cat:m.cat,dev:m.dev,pct:m.pct,etq:m.etq,est:m.est,t:m.t,sug:m.sug,ca:m.ca,ra:m.ra,pm:m.pm,nota:m.nota}}}
 async function mvSetDivs(key,filas){
   let r=await sb.from('divisiones').delete().eq('ref',key);if(r.error)return r.error;
   if(filas.length){r=await sb.from('divisiones').insert(filas);if(r.error)return r.error}
@@ -939,7 +941,7 @@ async function mvSetDivs(key,filas){
 async function mvRestore(m,S){
   const key=m.k+':'+m.id;let error;
   if(m.k==='d')({error}=await sb.from('registros').update({datos:S.raw.datos}).eq('id',m.id));
-  else ({error}=await sb.from(mvTab(m.k)).update({cat:S.raw.cat??null,dev:S.raw.dev??null,pct:S.raw.pct,etq:S.raw.etq??null,estado:S.raw.estado??'pendiente',confirmado_at:S.raw.confirmado_at??null,nota:S.raw.nota??null}).eq('id',m.id));
+  else ({error}=await sb.from(mvTab(m.k)).update({cat:S.raw.cat??null,dev:S.raw.dev??null,pct:S.raw.pct,etq:S.raw.etq??null,estado:S.raw.estado??'pendiente',confirmado_at:S.raw.confirmado_at??null,rev_at:S.raw.rev_at??null,nota:S.raw.nota??null}).eq('id',m.id));
   if(!error&&JSON.stringify(S.divs)!==JSON.stringify((mvDivs[key]||[]).map(v=>({ref:v.ref,cat:v.cat,importe:v.importe,pct:v.pct,orden:v.orden,dev:v.dev||null}))))error=await mvSetDivs(key,S.divs);
   if(error){toast('Error al deshacer');return}
   m.raw=S.raw;Object.assign(m,S.f);mvSyncPago(m);mvRecent=mvRecent.filter(k=>k!==key);pintarMov();
@@ -956,15 +958,15 @@ async function mvGuardar(m,cambio,est,filas,silent){
     if(p.dev)datos.dev=p.dev;else delete datos.dev;
     delete datos.par;
     if('nota' in cambio){if(cambio.nota)datos.nota=cambio.nota;else delete datos.nota}
-    if(est==='revisar')datos.rev=true;else delete datos.rev;
+    if(est==='revisar'){datos.rev=true;if(!m.raw.datos.rev)datos.rev_at=new Date().toISOString()}else{delete datos.rev;delete datos.rev_at}
     if(est==='pendiente'||est==='revisar'){datos.t='pend';datos.sug=p.t;delete datos.conf_at}else{delete datos.sug;datos.conf_at=new Date().toISOString()}
     ({error}=await sb.from('registros').update({datos}).eq('id',m.id));
-    if(!error){m.raw={...m.raw,datos};m.etq=datos.etq||'';m.pm=datos.pm==null?null:Number(datos.pm);m.ca=datos.conf_at||'';m.t=datos.t;m.sug=datos.sug;m.cat=p.cat;m.dev=p.dev;m.est=est;m.nota=datos.nota||''}
+    if(!error){m.raw={...m.raw,datos};m.ra=datos.rev_at||'';m.etq=datos.etq||'';m.pm=datos.pm==null?null:Number(datos.pm);m.ca=datos.conf_at||'';m.t=datos.t;m.sug=datos.sug;m.cat=p.cat;m.dev=p.dev;m.est=est;m.nota=datos.nota||''}
   }else{
-    const row={cat:p.cat,dev:p.dev||null,pct:p.pct,etq:p.etq||null,estado:est,confirmado_at:est==='confirmado'?new Date().toISOString():null};
+    const row={cat:p.cat,dev:p.dev||null,pct:p.pct,etq:p.etq||null,estado:est,confirmado_at:est==='confirmado'?new Date().toISOString():null,rev_at:est==='revisar'?(m.est==='revisar'&&m.ra?m.ra:new Date().toISOString()):null};
     if('nota' in cambio)row.nota=cambio.nota||null;
     ({error}=await sb.from(mvTab(m.k)).update(row).eq('id',m.id));
-    if(!error){m.raw={...m.raw,...row};m.ca=row.confirmado_at||'';m.cat=p.cat;m.dev=p.dev;m.pct=p.pct;m.etq=p.etq;m.est=est;if('nota' in cambio)m.nota=cambio.nota||''}
+    if(!error){m.raw={...m.raw,...row};m.ra=row.rev_at||'';m.ca=row.confirmado_at||'';m.cat=p.cat;m.dev=p.dev;m.pct=p.pct;m.etq=p.etq;m.est=est;if('nota' in cambio)m.nota=cambio.nota||''}
   }
   if(error){if(!silent)toast('Error al guardar. Inténtalo de nuevo');return false}
   mvSyncPago(m);
@@ -980,21 +982,27 @@ async function mvGuardar(m,cambio,est,filas,silent){
   return S;
 }
 /* ---- aplicar la misma clasificación a movimientos iguales ---- */
+const GEN=/^(transferencia|bizum|adeudo|pago|cargo|abono|recibo|compra|ingreso|traspaso|devolucion|devolución|el|la|los|las)$/;
+const mvCom=x=>{const tk=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,*\/()_-]/g,' ').split(/\s+/).filter(w=>w&&!/\d/.test(w)).map(w=>w.replace(/[^a-z]/g,'')).filter(w=>w.length>=2&&!['es','sa','sl','sau','fuengirola','malaga','mijas','www','com','cpvr'].includes(w));
+  let w=tk(x.c||x.g);if(w.length&&GEN.test(w[0])&&w.length<3)w=w.concat(tk(x.d));
+  let n=2;for(let i=0;i<w.length&&i<3;i++)if(GEN.test(w[i]))n++;return w.slice(0,Math.min(n,4)).join(' ')};
 const mvShareDe=m=>{const p=mvProp(m);if(m.k==='d')return p.t==='ign'?null:p.t==='comp'?(p.pm??.5):({mio:1,diana:0}[p.t]??.5);return (p.pct??100)/100};
 function mvCls(m){const p=mvProp(m),key=m.k+':'+m.id;
-  return {g:m.g,nombre:m.c,signo:m.i<0?-1:1,piso:m.k==='s',cat:p.cat,dev:p.dev||'',share:mvShareDe(m),con:m.k==='s'?'Inversión Piso':(p.etq||''),divs:(mvDivs[key]||[]).map(v=>({cat:v.cat,pct:Number(v.pct)||Math.abs(Number(v.importe)/m.i*100),dev:v.dev||null}))}}
+  return {g:mvCom(m),nombre:m.c,signo:m.i<0?-1:1,piso:m.k==='s',cat:p.cat,dev:p.dev||'',share:mvShareDe(m),con:m.k==='s'?'Inversión Piso':(p.etq||''),divs:(mvDivs[key]||[]).map(v=>({cat:v.cat,pct:Number(v.pct)||Math.abs(Number(v.importe)/m.i*100),dev:v.dev||null}))}}
 function mvCambioPara(x,c){
   if((x.k==='s')!==!!c.piso)return null;
   if(x.k==='d'){if(c.con==='Inversión Piso')return null;const t=c.share==null?'ign':c.share>=1?'mio':c.share<=0?'diana':'comp';return {cat:c.cat,dev:c.dev,t,pm:t==='comp'&&c.share!==.5?c.share:null}}
   if(c.share==null)return null;const pct=Math.round(c.share*10000)/100;
   return {cat:c.cat,dev:c.dev,pct,etq:x.k==='s'?'Inversión Piso':pct>=100?'DG':(c.con==='Inversión Piso'?'Inversión Piso':'DV')};
 }
-function mvIguales(m){if(!m.g)return [];const c=mvCls(m);return mvR.filter(x=>x!==m&&x.g===m.g&&x.est!=='confirmado'&&(x.i<0?-1:1)===c.signo&&mvCambioPara(x,c))}
+function mvIguales(m){const k=mvCom(m);if(!k)return [];const c=mvCls(m);
+  return mvR.filter(x=>{if(x===m||(x.i<0?-1:1)!==c.signo||mvCom(x)!==k)return false;const cb=mvCambioPara(x,c);if(!cb)return false;
+    if(x.est!=='confirmado')return true;const p=mvProp(x);return p.cat!==cb.cat||(x.k==='d'?(p.t!==cb.t||(cb.t==='comp'&&(p.pm??.5)!==(cb.pm??.5))):Number(p.pct)!==cb.pct||(cb.pct<100&&(p.etq||'')!==cb.etq))})}
 async function mvAplicarCls(x,c,confirmar){
   const cb=mvCambioPara(x,c);if(!cb)return null;
   const filas=c.divs.length>1?c.divs.map((v,n)=>({ref:x.k+':'+x.id,cat:v.cat,importe:Math.round(x.i*v.pct)/100,pct:v.pct,orden:n,dev:v.dev})):((mvDivs[x.k+':'+x.id]||[]).length?[]:undefined);
   if(filas&&filas.length){const dif=Math.round((x.i-filas.reduce((a,f)=>a+f.importe,0))*100)/100;filas[filas.length-1].importe=Math.round((filas[filas.length-1].importe+dif)*100)/100}
-  return await mvGuardar(x,cb,confirmar?'confirmado':'pendiente',filas,true);
+  return await mvGuardar(x,cb,(confirmar||x.est==='confirmado')?'confirmado':'pendiente',filas,true);
 }
 function toastIguales(txt,m,S0,C){
   let t=document.getElementById('tst');
@@ -1007,7 +1015,7 @@ function toastIguales(txt,m,S0,C){
       <label class="igc"><input type="checkbox" data-i="fut" ${st.fut?'checked':''}>Aplicar también a los futuros</label>
       <label class="igc"><input type="checkbox" data-i="conf" ${st.conf?'checked':''}>Confirmar con esta clasificación</label>
       <div class="igb"><button class="pri" data-i="todos">Aplicar a todos (${C.filter(x=>!x.nota).length})</button><button data-i="elegir">Elegir…</button><button data-i="no">No</button></div>
-      ${st.elegir?`<div class="igl">${C.map(x=>{const k=x.k+':'+x.id;return `<label class="igc"><input type="checkbox" data-ik="${k}" ${st.sel.has(k)?'checked':''}><span style="flex:1;min-width:0">${esc(MVK[x.k])} · ${fesp(x.f)} · ${f2(x.i)}${x.nota?`<span class="m2">${esc(x.nota)}</span>`:''}</span></label>`}).join('')}
+      ${st.elegir?`<div class="igl">${C.map(x=>{const k=x.k+':'+x.id;return `<label class="igc"><input type="checkbox" data-ik="${k}" ${st.sel.has(k)?'checked':''}><span style="flex:1;min-width:0">${esc(MVK[x.k])} · ${fesp(x.f)} · ${f2(x.i)}${x.est==='confirmado'?' · confirmado':''}${x.nota?`<span class="m2">${esc(x.nota)}</span>`:''}</span></label>`}).join('')}
         <div class="igb"><button class="pri" data-i="sel">Aplicar a ${st.sel.size} seleccionados</button></div></div>`:''}</div>`:'');
   };
   const cerrar=()=>{clearTimeout(tstT);t.classList.remove('on','ig')};
@@ -1037,9 +1045,9 @@ async function mvAplicarReglas(){
   if(!mvReglas.length)return 0;let n=0;
   for(const r of mvReglas){
     const c={...r,share:r.share==null?null:Number(r.share),divs:r.divs||[]};
-    mvR.forEach(x=>{if(x.g!==r.g||(x.i<0?-1:1)!==r.signo)return;const cb=mvCambioPara(x,c);if(!cb)return;
+    mvR.forEach(x=>{if(mvCom(x)!==r.g||(x.i<0?-1:1)!==r.signo)return;const cb=mvCambioPara(x,c);if(!cb)return;
       mvLearn[x.k+'|'+x.g]=x.k==='d'?{t:cb.t,cat:cb.cat,dev:cb.dev}:{pct:cb.pct,etq:cb.etq,cat:cb.cat,dev:cb.dev}});
-    if(r.confirmar){for(const x of mvR.filter(x=>x.g===r.g&&x.est==='pendiente'&&(x.i<0?-1:1)===r.signo)){if(await mvAplicarCls(x,c,true))n++}}
+    if(r.confirmar){for(const x of mvR.filter(x=>mvCom(x)===r.g&&x.est==='pendiente'&&(x.i<0?-1:1)===r.signo)){if(await mvAplicarCls(x,c,true))n++}}
   }
   return n;
 }
@@ -2045,7 +2053,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.56', ROOT='../';
+  var BUILD='V6.57', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

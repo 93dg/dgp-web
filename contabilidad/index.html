@@ -212,9 +212,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .rpc button.on{border-color:var(--ac);color:var(--tx);font-weight:700}
 .mvap{position:relative}
 .mvap::before{content:'';position:absolute;left:-12px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--ac)}
-.subin{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px 14px;padding-left:10px;border-left:2px solid var(--ac)}
+.subin{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px 18px}
 .chip.chs{padding:5px 11px;font-size:.84rem;min-height:0}
-.chip-in.chs{padding:5px 11px;font-size:.84rem;min-width:0}
+.chip-in.chs{padding:5px 11px;font-size:.84rem;min-width:0;border:1px solid var(--bd);background:transparent;outline:none;box-shadow:none}
+.chip-in.chs:focus,.chip-in.chs:focus-visible{outline:none;box-shadow:none;border-color:var(--ac)}
 .mvnota{display:block;box-sizing:border-box;resize:none;min-height:44px;margin:0 0 12px;line-height:1.35;field-sizing:content}
 .mvnt{display:flex;gap:5px;align-items:flex-start;font-style:italic;white-space:normal!important;overflow:visible!important}
 .mvnt svg{width:13px;height:13px;flex:none;margin-top:3px}
@@ -365,7 +366,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.66</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.67</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -2107,7 +2108,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.66', ROOT='../';
+  var BUILD='V6.67', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

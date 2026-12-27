@@ -350,7 +350,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.57</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.58</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -982,10 +982,9 @@ async function mvGuardar(m,cambio,est,filas,silent){
   return S;
 }
 /* ---- aplicar la misma clasificación a movimientos iguales ---- */
-const GEN=/^(transferencia|bizum|adeudo|pago|cargo|abono|recibo|compra|ingreso|traspaso|devolucion|devolución|el|la|los|las)$/;
-const mvCom=x=>{const tk=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,*\/()_-]/g,' ').split(/\s+/).filter(w=>w&&!/\d/.test(w)).map(w=>w.replace(/[^a-z]/g,'')).filter(w=>w.length>=2&&!['es','sa','sl','sau','fuengirola','malaga','mijas','www','com','cpvr'].includes(w));
-  let w=tk(x.c||x.g);if(w.length&&GEN.test(w[0])&&w.length<3)w=w.concat(tk(x.d));
-  let n=2;for(let i=0;i<w.length&&i<3;i++)if(GEN.test(w[i]))n++;return w.slice(0,Math.min(n,4)).join(' ')};
+const STOPC=new Set('abono de del la el los las por en con transferencia transferencias recibida recibido realizada emitida nomina adeudo adeudos pago pagos cargo compra tarjeta bizum recibo ingreso traspaso sepa inmediata favor es sa sl sau slu sociedad fuengirola malaga mijas marbella www com cpvr spain espana'.split(' '));
+const mvCom=x=>{const tk=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,*\/()_-]/g,' ').split(/\s+/).filter(w=>w&&!/\d/.test(w)).map(w=>w.replace(/[^a-z]/g,'')).filter(w=>w.length>=2&&!STOPC.has(w));
+  const w=tk(x.c||x.g).concat(tk(x.d));return w.slice(0,2).join(' ')};
 const mvShareDe=m=>{const p=mvProp(m);if(m.k==='d')return p.t==='ign'?null:p.t==='comp'?(p.pm??.5):({mio:1,diana:0}[p.t]??.5);return (p.pct??100)/100};
 function mvCls(m){const p=mvProp(m),key=m.k+':'+m.id;
   return {g:mvCom(m),nombre:m.c,signo:m.i<0?-1:1,piso:m.k==='s',cat:p.cat,dev:p.dev||'',share:mvShareDe(m),con:m.k==='s'?'Inversión Piso':(p.etq||''),divs:(mvDivs[key]||[]).map(v=>({cat:v.cat,pct:Number(v.pct)||Math.abs(Number(v.importe)/m.i*100),dev:v.dev||null}))}}
@@ -2053,7 +2052,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.57', ROOT='../';
+  var BUILD='V6.58', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

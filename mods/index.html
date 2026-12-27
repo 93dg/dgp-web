@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">27/12 (6)</span><span class="v">Estilos de ropa v0.9d. Primer vídeo del juego grabado con la barra de juegos de Windows (antes grababa la ventana de Claude porque Windows no reconocía LarpMoreBetter como juego). En el vídeo se ve el fallo exacto: al pasar de Armas a Artículos con RB, la barra marcaba ARTÍCULOS pero el juego seguía en Armas. El mod bloqueaba los botones de pestaña nada más llegar a Artículos y el juego lee ese mismo RB un instante después, así que el juego nunca cambiaba; desde ahí todo iba una pestaña desplazado. Ahora el bloqueo en Artículos empieza cuando se suelta ese RB. Copia en pCloud, Estilos de ropa\v0.9d</span></div>
 <div class="fila"><span class="n">27/12 (5)</span><span class="v">Estilos de ropa v0.9c. Causa del baile de pestañas: la rueda del juego se abre siempre en Armas (no recuerda la última pestaña) y el mod daba por hecho que sí; desde ahí la pestaña marcada y lo que pintaba el juego no coincidían. Ahora el mod también empieza siempre en Armas. Actualizador: a las 13:45 instaló VISE 1.1.0 y NativeQuit 0.5.0 en LarpMoreBetter sin fallos. Copia en pCloud, Estilos de ropa\v0.9c</span></div>
 <div class="fila"><span class="n">27/12 (4)</span><span class="v">Estilos de ropa v0.9b. El registro de la prueba muestra que la v0.9 sí estaba cargada, pero la comprobación no saltó: el juego no quita la sudadera al poner la camisa por fuera, sino un momento después. Ahora la ropa se vigila durante los 2 segundos siguientes a cada cambio y, si desaparece otra prenda, se devuelve todo como estaba y ese estilo se salta con esa ropa. Actualizador: el juego avisa de que NativeQuit pide VISE 1.1.0 y hay NativeQuit 0.5.0; el actualizador solo actúa con el juego cerrado. Copia en pCloud, Estilos de ropa\v0.9b</span></div>
 <div class="fila"><span class="n">27/12 (3)</span><span class="v">Actualizador automático de VISE y NativeQuit pasado a LarpMoreBetter (VODKA ya no se usa): vive en C:\Games\LarpMoreBetter-0.8.1\actualizador, fuera de bin para que no lo borre una actualización del lanzador; la misma tarea de Windows de cada 2 horas lo lanza; solo actúa con el juego cerrado y guarda copia de lo que cambia. Desde el 26/12 VISE fallaba siempre con el código 1: la orden que llamaba al instalador perdía las comillas de la ruta; ahora se llama de forma que la ruta llega entera, y lo que dice el instalador queda en instalador_vise.txt. Copia en pCloud, Actualizador VISE y NativeQuit\v1</span></div>
@@ -508,7 +509,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.03</span></p>
+<p class="pie"><span id="version">V7.04</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -537,7 +538,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.03', ROOT='../';
+  var BUILD='V7.04', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

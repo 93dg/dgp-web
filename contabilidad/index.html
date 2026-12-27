@@ -330,7 +330,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.51</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.52</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -748,7 +748,7 @@ function mvRow(m){
   const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=fesp(m.f);
   const etq=mvEtqOf(m,p),dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
-  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}${m.serie&&efeRec[m.serie]?' · '+({semanal:'Semanal',mensual:'Mensual',anual:'Anual'})[efeRec[m.serie].periodo]:''}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${m.k==='d'&&p.cat===DEUDA&&m.i>0?'Resta de la deuda · ingreso Deuda DG en DV':mvPartes(m,p)}</div><button class="e ${m.est==='pendiente'?'p':''}" data-mvetq="${key}" aria-haspopup="menu" aria-expanded="${mvMenu===key}">${esc(etq||'Sin etiqueta')} ${ic('M6 9l6 6 6-6')}</button>${mvMenu===key?mvMenuHtml(key,etq):''}</div>
+  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}${m.serie&&efeRec[m.serie]?' · '+({semanal:'Semanal',mensual:'Mensual',anual:'Anual'})[efeRec[m.serie].periodo]:''}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${m.k==='d'&&p.cat===DEUDA&&m.i>0?'Resta de la deuda · ingreso Deuda DG en DV':mvPartes(m,p)}</div></div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk"><button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}</button>${m.est==='confirmado'?'':`<button class="ok" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button>`}</div></div></div>`;
   if(op)h+=mvEditor(m,p,key);
   return h;
@@ -809,12 +809,13 @@ function mvEditor(m,p,key){
     :[100,50,0].map(v=>`<button class="chip ${!E.otro&&E.pct===v?'on':''}" data-mvset="${key}" data-f="pct" data-v="${v}">${v} %</button>`).join('');
   h+=`<button class="chip ${E.otro?'on':''}" data-mvotro>Otro</button></div>`;
   if(E.otro){const tot=Math.abs(m.i),pc=E.om==='pct',mi=E.pm*(pc?100:tot),ot=(1-E.pm)*(pc?100:tot),fx=v=>String(Math.round(v*100)/100).replace('.',',');
-    const otroN=m.k==='s'?'Otra parte':'DV';
+    const otroN=m.k==='s'||E.etq==='Inversión Piso'?'DC':'DV';
     h+=`<div class="sgc" style="margin:8px 0"><button data-mvom="eur" class="${!pc?'on':''}">Cantidad</button><button data-mvom="pct" class="${pc?'on':''}">Porcentaje</button></div>
     <div style="display:flex;gap:10px;align-items:center;padding:6px 0"><span style="flex:1">DG</span><input data-mvpm="dg" inputmode="decimal" value="${fx(mi)}" style="width:110px;text-align:right" aria-label="Parte de DG"><span class="m" style="width:16px">${pc?'%':'€'}</span></div>
     <div style="display:flex;gap:10px;align-items:center;padding:6px 0"><span style="flex:1">${otroN}</span><input data-mvpm="ot" inputmode="decimal" value="${fx(ot)}" style="width:110px;text-align:right" aria-label="Parte de ${otroN}"><span class="m" style="width:16px">${pc?'%':'€'}</span></div>
     <div class="m" style="font-size:.8rem">Total ${pc?'100 %':f2(tot)}</div>`}
-  h+=`<h4>Etiqueta</h4><div class="chips">${mvEtqL.map(v=>`<button class="chip ${E.etq===v?'on':''}" data-mvset="${key}" data-f="etq" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+  if((m.k==='b'||m.k==='e')&&(E.otro||E.pct<100)){const dc=E.etq==='Inversión Piso';
+    h+=`<h4>Con quién</h4><div class="sgc"><button data-mvset="${key}" data-f="etq" data-v="DV" class="${!dc?'on':''}">DV</button><button data-mvset="${key}" data-f="etq" data-v="Inversión Piso" class="${dc?'on':''}">DC (Piso)</button></div>`}
   if(m.d)h+=`<p class="m" style="font-size:.8rem;margin-top:10px">${esc(m.d)}</p>`;
   h+=`<button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>Guardar</button>`;
   return h+'</div>';
@@ -960,7 +961,7 @@ async function mvGuardar(m,cambio,est,filas){
 async function mvGuardarCat(m){
   const E=mvE,key=m.k+':'+m.id;
   if(m.k==='d'&&m.i>0&&E.sel.includes(DEUDA)){E.otro=false;E.t='mio'}
-  const rp=m.k==='d'?(E.otro?{t:'comp',pm:Math.round(E.pm*10000)/10000,etq:E.etq}:{t:E.t,pm:null,etq:E.etq}):{pct:E.otro?Math.round(E.pm*10000)/100:E.pct,etq:E.etq};
+  const rp=m.k==='d'?(E.otro?{t:'comp',pm:Math.round(E.pm*10000)/10000,etq:E.etq}:{t:E.t,pm:null,etq:E.etq}):{pct:E.otro?Math.round(E.pm*10000)/100:E.pct,etq:m.k==='s'?(E.etq||'Inversión Piso'):(!E.otro&&E.pct>=100)?'DG':(E.etq==='Inversión Piso'?'Inversión Piso':'DV')};
   rp.nota=(E.nota||'').trim();
   if(E.sel.length===1){await mvGuardar(m,{...rp,cat:E.sel[0],dev:E.sel[0]==='Devolución'?E.dev:''},'confirmado',(mvDivs[key]||[]).length?[]:undefined);mvAb=null;mvE=null;return pintarMov()}
   const S=mvSplit(m),sg=m.i<0?-1:1;
@@ -1951,7 +1952,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.51', ROOT='../';
+  var BUILD='V6.52', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -362,7 +362,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.63</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.64</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -1041,8 +1041,7 @@ function toastIguales(txt,m,S0,C){
       try{const r=await mvAplicarCls(x,c,st.conf);if(r){SS.push([x,r]);mvMarc.add(x.k+':'+x.id)}else fallos++}catch(_){fallos++}}
     if(st.fut){const {error}=await sb.from('reglas_mov').insert({g:c.g,grupo:c.grupo,nombre:c.nombre,signo:c.signo,piso:c.piso,cat:c.cat,dev:c.dev||null,share:c.share,con:c.con||null,divs:c.divs,confirmar:st.conf});if(!error)await mvCargarReglas()}
     mvMarc.add(m.k+':'+m.id);
-    if(st.conf&&mvEst!=='confirmado'){mvEst='confirmado'}
-    pintarMov();
+    {const sc=document.querySelector('#app .scr'),y=sc?sc.scrollTop:0;pintarMov();if(sc)sc.scrollTop=y}
     toast(`${st.conf?'Confirmados':'Aplicado a'} ${SS.length} ${SS.length===1?'movimiento':'movimientos'}${st.fut?' · regla para los futuros':''}${fallos?` · ${fallos} sin cambiar`:''}`,async()=>{for(const [x,S] of SS)await mvRestore(x,S);await mvRestore(m,S0)});
   };
   t.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;
@@ -2072,7 +2071,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.63', ROOT='../';
+  var BUILD='V6.64', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

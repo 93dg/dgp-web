@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">27/12 (13)</span><span class="v">Estilos de ropa v0.9m: maletero y mochila. Junto al maletero abierto, LB abre el Arsenal del juego y con RB se llega a Ropa en modo maletero: X guarda la prenda puesta en el maletero, A te pones una guardada, Y la pasa a la mochila o al revés, y salen todos los estilos (lo que el juego te quite al cambiar de estilo se guarda en el maletero en vez de perderse). Con una bolsa o mochila del juego, lo mismo en cualquier sitio, con sitio para 3 prendas. Cada coche guarda su ropa por modelo entre partidas; con más de 8 cosas, páginas con la cruceta a los lados. Sin maletero ni mochila sigue igual que antes. Arreglos: al abrir la sudadera, la camisa que vuelve a verse sale ya en la pestaña; el «tiempo frenado» de la v0.9l daba siempre 1 en el juego, así que se vuelve a los tiempos medidos para la barra. Probado en un juego simulado; falta verlo en el de verdad. Las copias de pCloud pasan a una carpeta por mod y versión (p. ej. Estilos de ropa v0.9m). Copia en pCloud, Estilos de ropa v0.9m</span></div>
 <div class="fila"><span class="n">27/12 (12)</span><span class="v">Estilos de ropa v0.9l, tras el sexto vídeo. La rueda del juego no aparece siempre al mismo tiempo después de pulsar LB (unas veces a las 0,13 s, otras a las 0,46 s), así que el retraso fijo de la barra fallaba: unas veces se veían las dos pestañas del juego y otras la barra sola. Ahora la barra de tres pestañas se pinta exactamente mientras la rueda del juego se ve, leyendo el «tiempo frenado» que pone el juego mientras su rueda está abierta (0,10); igual al cerrar, en Armas, Artículos o Ropa. Al salir de Ropa con RB todavía asomaban tres fotogramas de Artículos: ahora Ropa se mantiene como mínimo 0,45 s. Copia en pCloud, Estilos de ropa\v0.9l</span></div>
 <div class="fila"><span class="n">27/12 (11)</span><span class="v">Estilos de ropa v0.9j. En la sudadera, «normal» y «cerrada con capucha» se ven igual: ahora solo sale «CERRADA CON CAPUCHA» (4 estilos). Pendiente: el sonido del juego al pasar de Artículos a Ropa (el juego no publica el identificador de ese sonido y en los vídeos se oye mezclado con el ambiente; hace falta grabarlo limpio) y el modo maletero/mochila para guardar, coger y cambiarse prendas grandes. Copia en pCloud, Estilos de ropa\v0.9j</span></div>
 <div class="fila"><span class="n">27/12 (10)</span><span class="v">Estilos de ropa v0.9i, tras el quinto vídeo (gafas en la cabeza y gorra Rod's Racing ya funcionan desde Ropa). Parpadeos: al abrir la rueda, la barra de tres pestañas salía unas tres décimas antes que la rueda del juego, sola sobre la partida; ahora sale con ella. Al cerrar la rueda en Armas o Artículos se veían un instante las dos pestañas del juego; ahora la barra de tres se queda hasta que la rueda se va. Al salir de Ropa con RB asomaba un fotograma de Artículos antes de pasar a Armas; Ropa se mantiene hasta que acaba el fundido del juego. Copia en pCloud, Estilos de ropa\v0.9i</span></div>
@@ -515,7 +516,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.10</span></p>
+<p class="pie"><span id="version">V7.11</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -544,7 +545,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.10', ROOT='../';
+  var BUILD='V7.11', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

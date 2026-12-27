@@ -129,6 +129,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mvsave:disabled{opacity:.35;cursor:default}
 .sec-l{font-size:.78rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin:4px 4px 8px}
 .appv{font-size:.68rem;font-weight:600;color:var(--mut);letter-spacing:.02em}
+#appvf{position:fixed;top:calc(env(safe-area-inset-top) + 30px);right:12px;z-index:95;pointer-events:none;font-size:.62rem;font-weight:700;letter-spacing:.02em;color:var(--mut);background:var(--s2);border:1px solid var(--bd);border-radius:999px;padding:2px 8px}
+@media(min-width:900px){#appvf{top:10px}}
 .tst{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px 14px 12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}
 .tst.on{transform:none;opacity:1;pointer-events:auto}
 .tst button{color:var(--ac);font-weight:800;text-decoration:none;padding:6px 4px}
@@ -396,7 +398,7 @@ html,body{overscroll-behavior:none}
   </aside>
   <div class="scr">
   <div class="main">
-    <div class="mini"><b>DGP</b><span class="appv"></span><button id="out2">Salir</button></div>
+    <div class="mini"><b>DGP</b><button id="out2">Salir</button></div>
     <header class="mhead"><h1 id="ptitle"></h1><button id="refrescar" class="rfb" aria-label="Actualizar todo"></button><button class="kbtn" id="kbtn" aria-label="Buscar o ir a">Buscar o ir a <b>Ctrl K</b></button></header>
     <div class="m" id="rfmsg" aria-live="polite" style="margin:-8px 0 12px;min-height:1.2em"></div>
 
@@ -471,7 +473,7 @@ const fesp=s=>{if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const av=s=>`<span class="av" style="--h:${hue(s)}" aria-hidden="true">${esc((String(s).trim()[0]||'?').toUpperCase())}</span>`;
 const DGV=(document.getElementById('version')||{}).textContent||'';
-document.querySelectorAll('.appv').forEach(v=>v.textContent=DGV);
+document.querySelectorAll('.appv').forEach(v=>v.textContent=DGV);(()=>{const v=document.createElement('div');v.id='appvf';v.textContent=DGV;document.body.appendChild(v)})();
 const sb=supabase.createClient(SUPABASE_URL,ANON_KEY,{db:{schema:'personal'}});
 const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const CATIC={'Supermercado':'M3 4h2l2.4 11h10.2l2-8H6M9 20h.01M17 20h.01','Restaurante/bar':'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4.5-3 7h3v11','Farmacia':'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8 12h8','Gasolina':'M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h10M4 10h10M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3','Ropa':'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 0 1-8 0z','Suscripciones':'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5','Internet/móvil':'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2','Luz/gas':'M13 2L4 14h7l-1 8 9-12h-7z','Asesoría':'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7','Seguros':'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z','Préstamo':'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18','Bizum':'M7 7h13l-3-3M17 17H4l3 3','Transferencia':'M7 7h13l-3-3M17 17H4l3 3','Efectivo':'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'};
@@ -1156,11 +1158,11 @@ function confirmarAccion(txt,ok,fn){
 function dgFin(){clearTimeout(DG.t);if(DG.ghost)DG.ghost.remove();if(DG.src)DG.src.classList.remove('drag-src');document.querySelectorAll('.drop-on').forEach(x=>x.classList.remove('drop-on'));const was=DG.on,src=DG.src,tg=DG.target;DG.on=false;DG.src=null;DG.ghost=null;DG.target=null;return [was,src,tg]}
 function dgIni(el,x,y){DG.src=el;DG.x=x;DG.y=y;clearTimeout(DG.t);
   DG.t=setTimeout(()=>{if(!DG.src)return;if(DGL)DGL.push({e:'ON',ms:Math.round(performance.now()-DGL0)});DG.on=true;DG.noClick=true;el.classList.add('drag-src');
-    const g=el.cloneNode(true);g.classList.add('drag-ghost');g.style.left=DG.x+'px';g.style.top=DG.y+'px';document.body.appendChild(g);DG.ghost=g;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},380)}
+    const g=el.cloneNode(true);g.classList.add('drag-ghost');g.style.left=DG.x+'px';g.style.top=DG.y+'px';document.body.appendChild(g);DG.ghost=g;{const r=g.getBoundingClientRect();DG.ox=DG.x-(r.left+r.width/2);DG.oy=DG.y-(r.top+r.height*.6);g.style.left=(DG.x+DG.ox)+'px';g.style.top=(DG.y+DG.oy)+'px'}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},380)}
 function dgMov(x,y){if(!DG.src)return false;
   if(!DG.on){if(Math.hypot(x-DG.x,y-DG.y)>10){clearTimeout(DG.t);DG.src=null}return false}
-  DG.ghost.style.left=x+'px';DG.ghost.style.top=y+'px';
-  const u=document.elementFromPoint(x,y),d=u&&u.closest('.chx[data-drop]');
+  DG.ghost.style.left=(x+(DG.ox||0))+'px';DG.ghost.style.top=(y+(DG.oy||0))+'px';
+  let d=null;document.querySelectorAll('#v-mov .chx[data-drop]').forEach(z=>{if(d||z===DG.src)return;const r=z.getBoundingClientRect();if(x>=r.left-4&&x<=r.right+4&&y>=r.top-4&&y<=r.bottom+4)d=z});
   document.querySelectorAll('.drop-on').forEach(z=>{if(z!==d)z.classList.remove('drop-on')});
   const srcCat=DG.src.dataset.dg.slice(2).split('|')[0];
   if(d&&d!==DG.src&&d.dataset.drop!==srcCat){d.classList.add('drop-on');DG.target=d}else DG.target=null;return true}

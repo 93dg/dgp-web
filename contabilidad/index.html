@@ -119,7 +119,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mvh span:first-child{font-size:.78rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .mvh .m{font-size:.75rem;flex:1}
 .mvh button{font-size:.85rem;font-weight:600;padding:4px 8px}
-.mvsave{display:block;width:100%;margin:14px 0 4px;padding:13px;border-radius:12px;background:var(--ac);color:#000;font-weight:700;font-size:1rem}
+.mvbtns{display:flex;gap:8px;margin:14px 0 4px}
+.mvbtns .mvsave{margin:0;flex:1}
+.mvrev{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-weight:700;font-size:1rem}
+.mvrev svg{width:18px;height:18px}
+.mvrev:disabled{opacity:.45}
+.mvsave svg{width:18px;height:18px;stroke-width:2.4}
+.mvsave{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:14px 0 4px;padding:13px;border-radius:12px;background:var(--ac);color:#000;font-weight:700;font-size:1rem}
 .mvsave:disabled{opacity:.35;cursor:default}
 .sec-l{font-size:.78rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin:4px 4px 8px}
 .tst{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px 14px 12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}
@@ -366,7 +372,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.67</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.68</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -866,7 +872,8 @@ function mvEditor(m,p,key){
     ${caja('ot',ot,'Parte de '+otroN)}${m.k==='b'||m.k==='e'?`<button class="rq rqb" data-mvcon aria-label="Cambiar con quién se reparte">${otroN} ${ic('M7 7h11l-3-3M17 17H6l3 3')}</button>`:`<span class="rq">${otroN}</span>`}</div>
    <div class="rpc"><button class="${on(1)}" data-mvrp="1">DG 100 %</button><button class="${on(.5)}" data-mvrp=".5">50 / 50</button><button class="${on(0)}" data-mvrp="0">${otroN} 100 %</button>${m.k==='d'?`<button class="${E.ign?'on':''}" data-mvrp="ign">No computa</button>`:''}</div>`;}
   if(m.d)h+=`<p class="m" style="font-size:.8rem;margin-top:10px">${esc(m.d)}</p>`;
-  h+=`<button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>Guardar</button>`;
+  const okI=ic('M5 12l5 5L20 7');
+  h+=key==='e:nuevo'?`<button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>${okI}Confirmar</button>`:`<div class="mvbtns"><button class="mvrev" data-mvsaverev="${key}" ${ok?'':'disabled'}>${ic('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}Revisar</button><button class="mvsave" data-mvsave="${key}" ${ok?'':'disabled'}>${okI}Confirmar</button></div>`;
   return h+'</div>';
 }
 function pintarMov(){
@@ -1091,19 +1098,19 @@ async function mvAplicarReglas(){
   }
   return n;
 }
-async function mvGuardarCat(m){
+async function mvGuardarCat(m,est){est=est||'confirmado';
   const E=mvE,key=m.k+':'+m.id;
   if(m.k==='d'&&m.i>0&&E.sel.includes(DEUDA)){E.ign=false;E.pm=1}
   const shr=Math.round(Math.min(1,Math.max(0,E.pm))*10000)/10000;let rp;
   if(m.k==='d'){const t=E.ign?'ign':shr>=1?'mio':shr<=0?'diana':'comp';rp={t,pm:t==='comp'&&shr!==.5?shr:null,etq:E.etq}}
   else{const pct=Math.round(shr*10000)/100;rp={pct,etq:m.k==='s'?'Inversión Piso':pct>=100?'DG':(E.etq==='Inversión Piso'?'Inversión Piso':'DV')}}
   rp.nota=(E.nota||'').trim();
-  if(E.sel.length===1){await mvGuardar(m,{...rp,cat:E.sel[0],sub:(E.subs||{})[E.sel[0]]||'',dev:E.sel[0]==='Devolución'?E.dev:''},'confirmado',(mvDivs[key]||[]).length?[]:undefined);mvAb=null;mvE=null;return pintarMov()}
+  if(E.sel.length===1){await mvGuardar(m,{...rp,cat:E.sel[0],sub:(E.subs||{})[E.sel[0]]||'',dev:E.sel[0]==='Devolución'?E.dev:''},est,(mvDivs[key]||[]).length?[]:undefined);mvAb=null;mvE=null;return pintarMov()}
   const S=mvSplit(m),sg=m.i<0?-1:1;
   const filas=E.sel.map((c,n)=>{const v=numES(E.vals[c]||'')||0;const imp=S.pct?Math.round(S.tot*v)/100:v;return {ref:key,cat:c,importe:Math.round(imp*sg*100)/100,pct:S.pct?v:Math.round(v/S.tot*10000)/100,orden:n,dev:c==='Devolución'?E.dev:null,sub:(E.subs||{})[c]||null}}).filter(f=>f.importe);
   const dif=Math.round((m.i-filas.reduce((a,f)=>a+f.importe,0))*100)/100;if(filas.length&&dif)filas[filas.length-1].importe=Math.round((filas[filas.length-1].importe+dif)*100)/100;
   const mayor=[...filas].sort((a,b)=>Math.abs(b.importe)-Math.abs(a.importe))[0];
-  await mvGuardar(m,{...rp,cat:mayor.cat,sub:mayor.sub||'',dev:mayor.cat==='Devolución'?E.dev:''},'confirmado',filas);
+  await mvGuardar(m,{...rp,cat:mayor.cat,sub:mayor.sub||'',dev:mayor.cat==='Devolución'?E.dev:''},est,filas);
   mvAb=null;mvE=null;pintarMov();
 }
 /* ---- eventos ---- */
@@ -1125,7 +1132,7 @@ $('v-mov').addEventListener('input',e=>{
       mvE.vals[auto[0]]=v?String(v).replace('.',','):'';const inp=[...$('v-mov').querySelectorAll('[data-mvdv]')].find(x=>x.dataset.mvdv===auto[0]);if(inp)inp.value=mvE.vals[auto[0]]}
     const S=mvSplit(m);
     const r=$('v-mov').querySelector('[data-mvrest]');if(r){r.textContent=S.rest===0?'Cuadra':'Falta '+(S.pct?String(S.rest).replace('.',',')+' %':f2(S.rest));r.className='num '+(S.rest===0?'pos':'neg')}
-    const sv=$('v-mov').querySelector('[data-mvsave]');if(sv)sv.disabled=!(S.rest===0&&(!mvE.sel.includes('Devolución')||mvE.dev))}
+    const okS=S.rest===0&&(!mvE.sel.includes('Devolución')||mvE.dev);$('v-mov').querySelectorAll('[data-mvsave],[data-mvsaverev]').forEach(sv=>sv.disabled=!okS)}
 });
 $('v-mov').addEventListener('pointerdown',e=>{if(e.target.closest('[data-mvdel]'))e.preventDefault()});
 async function mvEliminarCat(c){
@@ -1211,6 +1218,7 @@ $('v-mov').addEventListener('click',e=>{
   if(b=q('[data-mvnuevadev]')){if(mvE){mvE.nuevaDev=!mvE.nuevaDev}pintarMov();const i=$('v-mov').querySelector('[data-mvnew][data-dev] input');if(i)i.focus();return}
   if(b=q('[data-mvnueva]')){if(mvE){mvE.nueva=!mvE.nueva}pintarMov();const i=$('v-mov').querySelector('[data-mvnew]:not([data-dev]) input');if(i)i.focus();return}
   if(b=q('[data-mvdm]')){const m=cur();if(m){const t=Math.abs(m.i),a=mvE.modo;mvE.modo=b.dataset.mvdm;if(a!==mvE.modo)mvE.sel.forEach(c=>{const v=numES(mvE.vals[c]||'')||0;mvE.vals[c]=v?String(Math.round((mvE.modo==='pct'?v/t*100:v*t/100)*100)/100).replace('.',','):''})}return pintarMov()}
+  if(b=q('[data-mvsaverev]')){const m=find(b.dataset.mvsaverev);if(m)mvGuardarCat(m,'revisar');return}
   if(b=q('[data-mvsave]')){if(b.dataset.mvsave==='e:nuevo'){mvCrearEfe();return}const m=find(b.dataset.mvsave);if(m)mvGuardarCat(m);return}
   if(b=q('[data-efecerrar]')||(e.target.matches&&e.target.matches('[data-efeov]')&&e.target)){mvNuevo=null;mvE=null;return pintarMov()}
   if(b=q('[data-eferep]')){if(mvNuevo){mvNuevo.per=b.dataset.eferep;if(!mvNuevo.per)mvNuevo.fin=''}return pintarMov()}
@@ -2108,7 +2116,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.67', ROOT='../';
+  var BUILD='V6.68', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

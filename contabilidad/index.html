@@ -210,6 +210,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .rpc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .rpc button{border:1px solid var(--bd);border-radius:999px;padding:6px 11px;font-size:.8rem;background:none;color:var(--mut)}
 .rpc button.on{border-color:var(--ac);color:var(--tx);font-weight:700}
+.mvap{position:relative}
+.mvap::before{content:'';position:absolute;left:-12px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--ac)}
 .mvnota{display:block;box-sizing:border-box;resize:none;min-height:44px;margin:0 0 12px;line-height:1.35;field-sizing:content}
 .mvnt{display:flex;gap:5px;align-items:flex-start;font-style:italic;white-space:normal!important;overflow:visible!important}
 .mvnt svg{width:13px;height:13px;flex:none;margin-top:3px}
@@ -360,7 +362,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.61</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.62</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -628,7 +630,7 @@ async function mvSyncPago(m){
 const mvFind=k=>k==='e:nuevo'?mvNuevo:mvR.find(x=>x.k+':'+x.id===k);
 const ctaB=k=>`<span class="ctb ctb-${k}">${MVK[k]}</span>`;
 let mvVista='lista',stMes=null,stCat=null,stQuien='dg';
-let mvCatL=[],mvDivs={},mvE=null,mvCatOp=false,mvRecent=[],mvEtqL=['DG','Inversión Piso','DV'],mvMenu=null,mvMenuNew=false,mvDelPend=null;
+let mvMarc=new Set(),mvCatL=[],mvDivs={},mvE=null,mvCatOp=false,mvRecent=[],mvEtqL=['DG','Inversión Piso','DV'],mvMenu=null,mvMenuNew=false,mvDelPend=null;
 let mvR=[],mvEst='pendiente',mvCta='',mvAb=null,mvMax=120,mvLearn={};
 const mvG=x=>String(x||'').toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim().slice(0,26);
 const CATG_DEF=[...Object.keys(CATIC),'Otros'],CATI_DEF=['Nómina','Alquiler','Bizum recibido','Transferencia recibida','Devolución','Venta','Otros ingresos'];
@@ -779,7 +781,7 @@ function mvRow(m){
   const p=mvProp(m),key=m.k+':'+m.id,op=mvAb===key,fe=fesp(m.f);
   const etq=mvEtqOf(m,p),dv=mvDivs[key]||[];
   const catTxt=dv.length?dv.map(v=>v.cat).join(' + '):(p.cat+(p.cat==='Devolución'&&p.dev?' · '+p.dev:''));
-  let h=`<div class="mvr">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}${m.serie&&efeRec[m.serie]?' · '+({semanal:'Semanal',mensual:'Mensual',anual:'Anual'})[efeRec[m.serie].periodo]:''}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${m.k==='d'&&p.cat===DEUDA&&m.i>0?'Resta de la deuda · ingreso Deuda DG en DV':mvPartes(m,p)}</div></div>
+  let h=`<div class="mvr${mvMarc.has(key)?' mvap':''}">${avc(dv.length?dv[0].cat:p.cat,m.c)}<div class="mvb" data-mvo="${key}"><div class="t">${esc(m.c||'')}</div><div class="s">${ctaB(m.k)} ${fe}${m.serie&&efeRec[m.serie]?' · '+({semanal:'Semanal',mensual:'Mensual',anual:'Anual'})[efeRec[m.serie].periodo]:''}</div><div class="s">${esc(catTxt)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}<div class="s">${m.k==='d'&&p.cat===DEUDA&&m.i>0?'Resta de la deuda · ingreso Deuda DG en DV':mvPartes(m,p)}</div></div>
     <div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b><div class="mvk">${m.est==='revisar'?'':`<button class="rv ${m.est==='revisar'?'on':''}" data-mvr="${key}" aria-label="Revisar">${ic('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}</button>`}${m.est==='confirmado'?'':`<button class="ok" data-mvk="${key}" aria-label="Confirmar">${ic('M5 12l5 5L20 7')}</button>`}</div></div></div>`;
   if(op)h+=mvEditor(m,p,key);
   return h;
@@ -937,6 +939,7 @@ let tstT=null;
 function toast(txt,undo){
   let t=document.getElementById('tst');
   if(!t){t=document.createElement('div');t.id='tst';t.className='tst';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.onclick=null;t.onchange=null;t.classList.remove('ig');
   t.innerHTML=`<span>${esc(txt)}</span>${undo?'<button>Deshacer</button>':''}`;
   t.classList.add('on');clearTimeout(tstT);
   const b=t.querySelector('button');if(b)b.onclick=()=>{t.classList.remove('on');undo()};
@@ -1016,7 +1019,7 @@ async function mvAplicarCls(x,c,confirmar){
 function toastIguales(txt,m,S0,C){
   let t=document.getElementById('tst');
   if(!t){t=document.createElement('div');t.id='tst';t.className='tst';t.setAttribute('role','status');document.body.appendChild(t)}
-  const c=mvCls(m),st={ab:false,elegir:false,fut:false,conf:false,sel:new Set(C.filter(x=>!x.nota).map(x=>x.k+':'+x.id))};
+  const c=mvCls(m),st={ab:false,elegir:false,fut:false,conf:true,sel:new Set(C.filter(x=>!x.nota).map(x=>x.k+':'+x.id))};
   const pint=()=>{
     t.classList.add('on','ig');clearTimeout(tstT);if(!st.ab)tstT=setTimeout(()=>{t.classList.remove('on','ig')},10000);
     const nn=C.filter(x=>!x.nota).length;
@@ -1024,28 +1027,32 @@ function toastIguales(txt,m,S0,C){
       <div class="igd">Aplicar <b>${esc(c.cat||'Sin categoría')} · ${c.share==null?'No computa':mvPartes(m,mvProp(m))}</b></div>
       <label class="igc"><input type="checkbox" data-i="fut" ${st.fut?'checked':''}>Aplicar también a los futuros</label>
       <label class="igc"><input type="checkbox" data-i="conf" ${st.conf?'checked':''}>Confirmar con esta clasificación</label>
-      <div class="igb"><button class="pri" data-i="todos">Aplicar a ${nn}</button><button data-i="elegir">${st.elegir?'Ocultar':'Elegir'}</button><button data-i="no">No</button></div>
+      <div class="igb"><button class="pri" data-i="todos">${st.conf?'Confirmar':'Aplicar a'} ${nn}</button><button data-i="elegir">${st.elegir?'Ocultar':'Elegir'}</button><button data-i="no">No</button></div>
       ${st.elegir?`<div class="igl">${C.map(x=>{const k=x.k+':'+x.id;return `<label class="igc"><input type="checkbox" data-ik="${k}" ${st.sel.has(k)?'checked':''}><span style="flex:1;min-width:0"><span style="display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.c||'')}</span><span class="m2">${ctaB(x.k)} ${fesp(x.f)} · ${f2(x.i)}${x.est==='confirmado'?' · confirmado':''}</span><span class="m2">Ahora: ${esc(mvProp(x).cat||'Sin categoría')} · ${esc(mvPartes(x,mvProp(x)))}</span>${x.nota?`<span class="m2">Nota: ${esc(x.nota)}</span>`:''}</span></label>`}).join('')}
-        <div class="igb one"><button class="pri" data-i="sel">Aplicar a ${st.sel.size} seleccionados</button></div></div>`:''}</div>`:'');
+        <div class="igb one"><button class="pri" data-i="sel">${st.conf?'Confirmar':'Aplicar a'} ${st.sel.size} seleccionados</button></div></div>`:''}</div>`:'');
   };
   const cerrar=()=>{clearTimeout(tstT);t.classList.remove('on','ig')};
   const aplicar=async L=>{
-    cerrar();const SS=[];
-    for(const x of L){const r=await mvAplicarCls(x,c,st.conf);if(r)SS.push([x,r])}
+    clearTimeout(tstT);t.onclick=null;t.onchange=null;t.classList.remove('ig');t.classList.add('on');
+    const SS=[];let fallos=0,n=0;
+    for(const x of L){n++;t.innerHTML=`<span>Aplicando ${n} de ${L.length}…</span>`;
+      try{const r=await mvAplicarCls(x,c,st.conf);if(r){SS.push([x,r]);mvMarc.add(x.k+':'+x.id)}else fallos++}catch(_){fallos++}}
     if(st.fut){const {error}=await sb.from('reglas_mov').insert({g:c.g,nombre:c.nombre,signo:c.signo,piso:c.piso,cat:c.cat,dev:c.dev||null,share:c.share,con:c.con||null,divs:c.divs,confirmar:st.conf});if(!error)await mvCargarReglas()}
+    mvMarc.add(m.k+':'+m.id);
+    if(st.conf&&mvEst!=='confirmado'){mvEst='confirmado'}
     pintarMov();
-    toast(`Aplicado a ${SS.length} ${SS.length===1?'movimiento':'movimientos'}${st.fut?' y a los futuros':''}`,async()=>{for(const [x,S] of SS)await mvRestore(x,S);await mvRestore(m,S0)});
+    toast(`${st.conf?'Confirmados':'Aplicado a'} ${SS.length} ${SS.length===1?'movimiento':'movimientos'}${st.fut?' · regla para los futuros':''}${fallos?` · ${fallos} sin cambiar`:''}`,async()=>{for(const [x,S] of SS)await mvRestore(x,S);await mvRestore(m,S0)});
   };
   t.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;
     if(i==='des'){cerrar();mvRestore(m,S0);return}
     if(i==='ver'){st.ab=!st.ab;return pint()}
     if(i==='fut'){st.fut=b.checked;return}
-    if(i==='conf'){st.conf=b.checked;return}
+    if(i==='conf'){st.conf=b.checked;return pint()}
     if(i==='no'){cerrar();return}
     if(i==='elegir'){st.elegir=!st.elegir;return pint()}
     if(i==='todos'){aplicar(C.filter(x=>!x.nota));return}
     if(i==='sel'){aplicar(C.filter(x=>st.sel.has(x.k+':'+x.id)));return}};
-  t.onchange=e=>{const k=e.target.dataset.ik;if(!k)return;if(e.target.checked)st.sel.add(k);else st.sel.delete(k);const b=t.querySelector('[data-i="sel"]');if(b)b.textContent=`Aplicar a ${st.sel.size} seleccionados`};
+  t.onchange=e=>{const k=e.target.dataset.ik;if(!k)return;if(e.target.checked)st.sel.add(k);else st.sel.delete(k);const b=t.querySelector('[data-i="sel"]');if(b)b.textContent=`${st.conf?'Confirmar':'Aplicar a'} ${st.sel.size} seleccionados`};
   pint();
 }
 /* ---- reglas para los futuros ---- */
@@ -2063,7 +2070,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.61', ROOT='../';
+  var BUILD='V6.62', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

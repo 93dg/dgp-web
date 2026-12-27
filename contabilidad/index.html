@@ -392,7 +392,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.00</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.01</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -470,7 +470,7 @@ const sg=n=>n<0?'neg':n>0?'pos':'';
 const fesp=s=>{if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1].slice(2):String(s)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const av=s=>`<span class="av" style="--h:${hue(s)}" aria-hidden="true">${esc((String(s).trim()[0]||'?').toUpperCase())}</span>`;
-const DGV='V6.99';
+const DGV=(document.getElementById('version')||{}).textContent||'';
 document.querySelectorAll('.appv').forEach(v=>v.textContent=DGV);
 const sb=supabase.createClient(SUPABASE_URL,ANON_KEY,{db:{schema:'personal'}});
 const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -2211,7 +2211,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.00', ROOT='../';
+  var BUILD='V7.01', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

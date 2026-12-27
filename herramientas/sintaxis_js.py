@@ -2,8 +2,9 @@
 # Lo llama publicar.sh. Necesita node.
 import re, subprocess, sys, tempfile, os
 raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGINAS = ['index.html']          # AJUSTAR
-CARPETAS_JS = ['js', 'herramientas']  # AJUSTAR
+import glob
+PAGINAS = sys.argv[1:] or (['index.html'] + sorted(os.path.relpath(x, raiz) for x in glob.glob(os.path.join(raiz, '*', 'index.html'))))
+CARPETAS_JS = [] if sys.argv[1:] else ['.', 'js', 'herramientas']
 malos = []
 def revisar(codigo, nombre):
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t: t.write(codigo); n = t.name

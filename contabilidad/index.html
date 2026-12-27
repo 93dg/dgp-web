@@ -329,7 +329,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.47</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.48</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -430,7 +430,7 @@ async function cargarSecciones(){
   const {data:r,error}=await sb.from('secciones').select('*').order('orden');
   if(error){$('ptitle').textContent='No se pudieron cargar las secciones';return}
   secs=r.filter(s=>s.tipo==='deuda');
-  APP=[{slug:'balance',nombre:'Balance',tipo:'balance'},{slug:'mov',nombre:'Movimientos',tipo:'mov'},{slug:'piso',nombre:'Piso',tipo:'piso'},...secs];
+  APP=[{slug:'balance',nombre:'Balance',tipo:'balance'},{slug:'mov',nombre:'Movimientos',tipo:'mov'},{slug:'piso',nombre:'Piso',tipo:'piso'}];
   const items=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):s.tipo==='piso'?ic(TICO.i):s.tipo==='mov'?ic('M4 6h16M4 12h16M4 18h10'):icoSec(s)}<span>${esc(s.nombre)}</span></button>`).join('');
   $('nav').innerHTML=items;
   const tb=$('tabbar');tb.className='tabbar';tb.style.display='';
@@ -529,12 +529,13 @@ async function montarBalance(){
   const {data,error}=await sb.from('balance').select('*').order('orden');
   if(error){el.innerHTML='<div class="m">Error: '+esc(error.message)+'</div>';return}
   bal=data||[];
-  await Promise.all([precioCripto(),(sec&&!dr.length)?cargarDeudaDatos():null]);
+  const dsB=secs.find(x=>x.slug==='deuda-diana');
+  await Promise.all([precioCripto(),(dsB&&!mvDRaw.length)?mvAll('registros',q=>q.eq('seccion_id',dsB.id)).then(D=>{mvDRaw=D||[]}).catch(()=>{}):null]);
   pintarBalance();
 }
 function filasBalance(){
   const F=bal.map(it=>({it,v:valBal(it),pas:it.tipo==='pasivo'}));
-  if(sec&&dr.length){const R=resumenDeuda();F.push({it:{id:'diana',nombre:'Deuda DG-DV',grupo:'Deudas',tipo:'pasivo',parte:1,nota:'Se calcula sola en la sección Deuda DG-DV.'},v:R.total,pas:true,fijo:true})}
+  {const R=deudaAhora();if(R)F.push({it:{id:'diana',nombre:'Deuda DG-DV',grupo:'Deudas',tipo:'pasivo',parte:1,nota:'Se calcula sola en la sección Deuda DG-DV.'},v:R.total,pas:true,fijo:true})}
   return F;
 }
 function pintarBalance(){
@@ -571,7 +572,7 @@ let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio
 /* Movimientos: las tres cuentas juntas */
 const MVK={b:'BBDG',d:'BBDV',s:'SAB',e:'EFE'};
 const mvTab=k=>k==='b'?'cuenta_daniel':k==='e'?'efectivo':'sabadell_movs';
-let mvNuevo=null;
+let mvNuevo=null,mvDRaw=[];
 const mvDias=(a,b)=>Math.abs((Date.parse(a)-Date.parse(b))/864e5);
 /* Pago a Diana: BBDG o EFE con etiqueta Deuda DV al 0 %. La parte de DV de cualquier gasto con Deuda DV resta de la deuda. */
 const mvEtqPct=x=>{const L=mvLearn[x.k+'|'+x.g]||{};return [x.est==='confirmado'?x.etq:(x.etq||L.etq),x.est==='confirmado'?x.pct:(L.pct??x.pct)]};
@@ -617,6 +618,7 @@ async function montarMov(){
     mvAll('categorias',q=>q.order('orden')),
     mvAll('divisiones',q=>q.order('orden')),
     mvAll('etiquetas',q=>q.order('orden')).then(E=>{if(E.length)mvEtqL=E.map(e=>e.nombre)})]);
+  mvDRaw=D;
   mvCatL=C;CATU={};C.forEach(c=>{if(c.icono)CATU[c.nombre]=c.icono});
   mvDivs={};V.forEach(v=>(mvDivs[v.ref]=mvDivs[v.ref]||[]).push(v));
   const R=[];
@@ -678,6 +680,21 @@ function stPartes(m){
   if(dv.length)return dv.map(v=>({cat:v.cat,dev:v.dev||'',i:Number(v.importe)*sh}));
   const p=mvProp(m);return [{cat:stQuien==='dv'&&p.cat===DEUDA?'Deuda DG':(p.cat||'Otros'),dev:p.dev||'',i:m.i*sh}];
 }
+function deudaAhora(){
+  const ds=secs.find(x=>x.slug==='deuda-diana');if(!ds)return null;
+  const s0=sec,d0=dr;try{sec=ds;dr=mvDRaw;return resumenDeuda()}catch(_){return null}finally{sec=s0;dr=d0}
+}
+function deudaBloque(){
+  const R=deudaAhora();if(!R)return '';const ab=!!UI.deuda_ab;
+  const fila=(t,v,sub)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd)"><span>${t}${sub?`<span class="m" style="display:block;font-size:.75rem">${sub}</span>`:''}</span><b class="num">${f2(v)}</b></div>`;
+  return `<div class="bg"><button class="dgdv-h" data-dgdv aria-expanded="${ab}" style="display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:0;color:inherit;text-align:left">
+   <span><b>Deuda DG-DV</b><span class="m" style="display:block;font-size:.78rem">${R.total>0?'DG debe a DV':R.total<0?'DV debe a DG':'Sin deuda'}</span></span>
+   <span style="display:flex;align-items:center;gap:8px"><b class="num ${R.total>0?'neg':'pos'}" style="font-size:1.15rem">${f2(Math.abs(R.total))}</b><span style="display:inline-flex;transform:rotate(${ab?180:0}deg);transition:transform .15s">${ic('M6 9l6 6 6-6')}</span></span></button>
+   ${ab?`<div style="margin-top:10px">${fila('Deuda anterior',R.previo)}${fila('Alquiler',R.alq,R.meses+' meses')}${fila('Compartidos, parte de DG',R.comp)}${fila('De DG al 100 %',R.mio)}${fila('Pagos',-R.pagos)}${(()=>{const L=mvDRaw.filter(r=>r.datos&&!r.datos.s&&['comp','mio','pago'].includes(r.datos.t)).map(r=>{const d=r.datos,i=Number(d.i)||0,ef=d.t==='pago'?-i:d.t==='mio'?-i:-i*(d.pm!=null?Number(d.pm):.5);return {f:d.f||'',c:d.c||'',ef,por:d.t==='pago'?'Pago de DG':d.t==='mio'?(i>0?'DV recibe dinero de DG':'DV paga algo de DG'):(i>0?'Ingreso compartido':'DV paga un gasto compartido')}}).filter(x=>Math.abs(x.ef)>=0.005).sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0).slice(0,8);
+     return L.length?`<h4 style="margin:14px 0 4px">Últimos cambios</h4>`+L.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.c)}</span><span class="m" style="font-size:.75rem">${fesp(x.f)} · ${x.por}</span></span><b class="num ${x.ef>0?'neg':'pos'}">${x.ef>0?'+':'−'}${f2(Math.abs(x.ef))}</b></div>`).join(''):''})()}
+   ${R.np?`<p class="m" style="font-size:.78rem;margin:8px 0 0">${R.np} movimientos de BBDV pendientes de revisar.</p>`:''}
+   <button class="chip" data-dgdvver style="margin-top:10px">Ver detalle</button></div>`:''}</div>`;
+}
 function pintarStats(){
   const el=$('v-mov');
   const meses=[...new Set(mvR.map(m=>m.f.slice(0,7)).filter(Boolean))].sort();
@@ -698,7 +715,7 @@ function pintarStats(){
   const [y,mm]=stMes.split('-');
   const pc=(a,b)=>b?Math.round((a-b)/b*100):null;
   const dG=P?pc(A.G,P.G):null;
-  let h=VISTA()+QS+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
+  let h=VISTA()+QS+deudaBloque()+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
    <div><div class="m" style="font-size:.8rem">Gastos</div><b class="num neg">${f0(A.G)}</b>${dG!=null?`<div class="m" style="font-size:.75rem">${dG>0?'+':''}${dG} % vs ${MESN[Number(meses[ix-1].slice(5,7))-1].slice(0,3).toLowerCase()}</div>`:''}</div>
    <div><div class="m" style="font-size:.8rem">Ingresos</div><b class="num pos">${f0(A.I)}</b></div>
@@ -1011,6 +1028,8 @@ $('v-mov').addEventListener('click',e=>{
   const cur=()=>mvE&&find(mvE.key);
   if(b=q('[data-mvv]')){mvVista=b.dataset.mvv;irArriba();return pintarMov()}
   if(b=q('[data-stm]')){const ms=[...new Set(mvR.map(m=>m.f.slice(0,7)))].sort();const i=ms.indexOf(stMes)+Number(b.dataset.stm);if(ms[i]){stMes=ms[i];stCat=null}return pintarMov()}
+  if(b=q('[data-dgdv]')){setUI('deuda_ab',!UI.deuda_ab);return pintarMov()}
+  if(b=q('[data-dgdvver]')){const ds=secs.find(x=>x.slug==='deuda-diana');if(ds)abrir(ds.slug);return}
   if(b=q('[data-stq]')){stQuien=b.dataset.stq;stCat=null;return pintarMov()}
   if(b=q('[data-stgo]')){stMes=b.dataset.stgo;stCat=null;return pintarMov()}
   if(b=q('[data-stc]')){stCat=stCat===b.dataset.stc?null:b.dataset.stc;return pintarMov()}
@@ -1932,7 +1951,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.47', ROOT='../';
+  var BUILD='V6.48', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

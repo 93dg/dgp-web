@@ -396,7 +396,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.17</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.18</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -1191,7 +1191,7 @@ const vm=$('v-mov');
 let DGT=null;let DGL=null,DGL0=0;
 let DGN=0;const dgLog=(e,extra)=>{if(!DGL)return;if(e.type==='touchmove'&&(DGN++%6))return;const gr=DG.ghost&&DG.ghost.getBoundingClientRect();extra={...(extra||{}),dr:DG.target?DG.target.dataset.drop:'',g:gr?[Math.round(gr.left),Math.round(gr.top),Math.round(gr.width),Math.round(gr.height),DG.ghost.isConnected]:null,sy:(document.querySelector('#app .scr')||{}).scrollTop};const t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0]||{};DGL.push({e:e.type,ms:Math.round(performance.now()-DGL0),c:e.cancelable,dp:e.defaultPrevented,on:DG.on,src:!!DG.src,x:Math.round(t.clientX||0),y:Math.round(t.clientY||0),tg:(e.target&&e.target.className&&String(e.target.className).slice(0,30))||'',...(extra||{})});if(DGL.length>150)DGL.splice(100,1)};
 const dgEnviar=()=>{const d0=DGL;setTimeout(()=>{if(DGL!==d0||!d0||!d0.length)return;DGL=null;try{sb.from('debug_eventos').insert({v:DGV,ua:navigator.userAgent.slice(0,120),datos:d0}).then(()=>{})}catch(_){}},300)};
-vm.addEventListener('touchstart',e=>{if(e.target.closest('.chipsx')){DGL=[];DGL0=performance.now();dgLog(e)}},{capture:true,passive:true});
+
 ['touchmove','touchend','touchcancel'].forEach(n=>document.addEventListener(n,e=>{if(DGL){dgLog(e);if(n!=='touchmove')dgEnviar()}},{capture:true,passive:true}));
 ['pointercancel','contextmenu','selectstart','dragstart'].forEach(n=>document.addEventListener(n,e=>{if(DGL)dgLog(e)},true));
 vm.addEventListener('touchstart',e=>{const el=e.target.closest('.chx[data-dg]');if(!el||e.target.closest('.chxx')||e.touches.length>1)return;
@@ -2222,7 +2222,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.17', ROOT='../';
+  var BUILD='V7.18', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

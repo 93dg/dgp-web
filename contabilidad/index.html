@@ -131,6 +131,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .ctb-d{background:#c77ddb;color:#fff}
 .ctb-e{background:#2e9e5b;color:#fff}
 .pto-e{background:#2e9e5b}
+.sgc4 button{padding-left:4px;padding-right:4px;font-size:.84rem;white-space:nowrap}
 .flt .sgc button{white-space:nowrap;padding-left:5px;padding-right:5px;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .flt .sgc .pto{margin:0}
 #efe-fab{position:fixed;left:8px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;border-radius:0;background:none;border:0;box-shadow:none;color:var(--ac);display:grid;place-items:center;padding:0}
@@ -329,7 +330,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.49</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.50</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -674,8 +675,9 @@ function stShareCJ(m){
   if(m.k==='d')return p.t==='comp'?1:0;
   const pc=Number(p.pct??100),e=mvEtqOf(m,p);return pc>0&&pc<100&&e!=='Inversión Piso'?1:0;
 }
+function stSharePS(m){const p=mvProp(m);return m.k==='s'||mvEtqOf(m,p)==='Inversión Piso'?1:0}
 function stPartes(m){
-  const sh=stQuien==='dv'?stShareDV(m):stQuien==='cj'?stShareCJ(m):stShare(m);if(sh==null||sh===0)return [];
+  const sh=stQuien==='dv'?stShareDV(m):stQuien==='cj'?stShareCJ(m):stQuien==='ps'?stSharePS(m):stShare(m);if(sh==null||sh===0)return [];
   const key=m.k+':'+m.id,dv=mvDivs[key]||[];
   if(dv.length)return dv.map(v=>({cat:v.cat,dev:v.dev||'',i:Number(v.importe)*sh}));
   const p=mvProp(m);return [{cat:stQuien==='dv'&&p.cat===DEUDA?'Deuda DG':(p.cat||'Otros'),dev:p.dev||'',i:m.i*sh}];
@@ -698,7 +700,7 @@ function deudaBloque(){
 function pintarStats(){
   const el=$('v-mov');
   const meses=[...new Set(mvR.map(m=>m.f.slice(0,7)).filter(Boolean))].sort();
-  const QS=`<div class="sgc"><button data-stq="dg" class="${stQuien==='dg'?'on':''}">Cuenta DG</button><button data-stq="dv" class="${stQuien==='dv'?'on':''}">Cuenta DV</button><button data-stq="cj" class="${stQuien==='cj'?'on':''}">Conjunta</button></div>`;
+  const QS=`<div class="sgc sgc4"><button data-stq="dg" class="${stQuien==='dg'?'on':''}">Cuenta DG</button><button data-stq="dv" class="${stQuien==='dv'?'on':''}">Cuenta DV</button><button data-stq="cj" class="${stQuien==='cj'?'on':''}">Conjunta</button><button data-stq="ps" class="${stQuien==='ps'?'on':''}">Piso</button></div>`;
   if(!meses.length){el.innerHTML=VISTA()+QS+'<div class="bg"><p class="m">Sin datos</p></div>';return}
   if(!stMes||!meses.includes(stMes))stMes=meses[meses.length-1];
   const ix=meses.indexOf(stMes);
@@ -715,7 +717,7 @@ function pintarStats(){
   const [y,mm]=stMes.split('-');
   const pc=(a,b)=>b?Math.round((a-b)/b*100):null;
   const dG=P?pc(A.G,P.G):null;
-  let h=VISTA()+QS+deudaBloque()+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
+  let h=VISTA()+QS+(stQuien==='ps'?'':deudaBloque())+`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
    <div><div class="m" style="font-size:.8rem">Gastos</div><b class="num neg">${f0(A.G)}</b>${dG!=null?`<div class="m" style="font-size:.75rem">${dG>0?'+':''}${dG} % vs ${MESN[Number(meses[ix-1].slice(5,7))-1].slice(0,3).toLowerCase()}</div>`:''}</div>
    <div><div class="m" style="font-size:.8rem">Ingresos</div><b class="num pos">${f0(A.I)}</b></div>
@@ -738,7 +740,7 @@ function pintarStats(){
   if(ings.length)h+=`<div class="bg"><b>Ingresos por categoría</b>${ings.map(([c,v])=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)">${avc(c,c)}<span style="flex:1">${esc(c)}</span><b class="num pos">${f2(v)}</b></div>`).join('')}</div>`;
   const top=Object.entries(A.com).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+=`<div class="bg"><b>Comercios con más gasto</b>${top.map(([c,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num">${f2(v)}</b></div>`).join('')}</div>`;
-  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
+  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='ps'?'Cuenta Piso: Sabadell y lo etiquetado como Inversión Piso, importes enteros (DG y DC).':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
   el.innerHTML=h;
 }
 /* ---- lista ---- */
@@ -1951,7 +1953,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.49', ROOT='../';
+  var BUILD='V6.50', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">27/12 (3)</span><span class="v">Actualizador automático de VISE y NativeQuit pasado a LarpMoreBetter (VODKA ya no se usa): vive en C:\Games\LarpMoreBetter-0.8.1\actualizador, fuera de bin para que no lo borre una actualización del lanzador; la misma tarea de Windows de cada 2 horas lo lanza; solo actúa con el juego cerrado y guarda copia de lo que cambia. Desde el 26/12 VISE fallaba siempre con el código 1: la orden que llamaba al instalador perdía las comillas de la ruta; ahora se llama de forma que la ruta llega entera, y lo que dice el instalador queda en instalador_vise.txt. Copia en pCloud, Actualizador VISE y NativeQuit\v1</span></div>
 <div class="fila"><span class="n">27/12 (2)</span><span class="v">Estilos de ropa v0.9. Los dibujos ya salen en el juego. Fallo: poner la camisa en un estilo (por fuera) le quitó la sudadera; ahora, antes de cambiar, se prueba en una copia de la ropa que no se pierde ninguna otra prenda y, si se perdería, ese estilo se salta mientras lleves esa ropa; y si aun así el juego quita algo al ponerlo, la ropa se devuelve sola como estaba (quitarse prendas solo en el maletero o con mochila). Pestañas: el registro mostraba que el RB de salir de Ropa se contaba dos veces (el juego ve la misma pulsación un fotograma después), y por eso la pestaña que pintaba el mod y la del juego se desacompasaban; ahora cada pulsación de RB cuenta una sola vez hasta que se suelta. Copia en pCloud, Estilos de ropa\v0.9</span></div>
 <div class="fila"><span class="n">27/12</span><span class="v">Copia de seguridad de los mods en pCloud (MODS INST\GTA 6), una carpeta por mod y por versión, lista para copiar en el otro PC: Estilos de ropa v0.8, Dirección suave v0.28, Cuerpo a tierra del 25/12 (con Tumbado extra v0.1.0), Prueba de animaciones v0.2.0 y Tráfico ES beta 39 (con el velocímetro). Cada carpeta trae plugins, scripts o mods ya colocados y un LEEME. A partir de ahora cada versión nueva se guarda ahí también</span></div>
 <div class="fila"><span class="n">26/12 noche (14)</span><span class="v">Estilos de ropa v0.8, instalado el 27/12 junto al complemento de dibujos v0.2 (lleva dentro los 69 dibujos de tipo y los deja en scripts\iconos\tipos al arrancar el juego; también lee el formato BC3). Copias de lo anterior en copias_ropa. Copia de seguridad de cada versión en pCloud, MODS INST\GTA 6\Estilos de ropa\v0.8, para instalarlo en el otro PC. Dibujos por tipo de prenda: 69 tipos, uno por cada tipo que hay en la lista de prendas del juego (ropa de arriba, cabeza y cara, piernas, calzado, joyas, ropa de baño, interior y accesorios), todos del mismo tamaño y con el estilo de los huecos de la rueda. Se usan solo cuando el juego no tiene dibujo propio de la prenda (como la sudadera o la camisa); si lo tiene, sale el del juego. Unas 160 prendas cuyo nombre acaba en marca o color (relojes Crowex, zapatillas Eris, aros de pendientes, pantalones de traje) salían como tipo genérico y ahora se clasifican por la categoría que les da el propio juego; los relojes y aros pasan a poder ponerse y quitarse como joyas. Los dibujos de tipo también servirán para el modo maletero</span></div>
@@ -505,7 +506,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V6.98</span></p>
+<p class="pie"><span id="version">V6.99</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -534,7 +535,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.98', ROOT='../';
+  var BUILD='V6.99', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

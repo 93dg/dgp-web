@@ -212,9 +212,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .rpc button.on{border-color:var(--ac);color:var(--tx);font-weight:700}
 .mvap{position:relative}
 .mvap::before{content:'';position:absolute;left:-12px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--ac)}
-.subr{margin:10px 0 0;padding:8px 0 0 12px;border-left:2px solid var(--bd)}
-.subt{display:block;font-size:.75rem;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
-.chip.chs{padding:6px 12px;font-size:.86rem}
+.subin{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px 14px;padding-left:10px;border-left:2px solid var(--ac)}
+.chip.chs{padding:5px 11px;font-size:.84rem;min-height:0}
+.chip-in.chs{padding:5px 11px;font-size:.84rem;min-width:0}
 .mvnota{display:block;box-sizing:border-box;resize:none;min-height:44px;margin:0 0 12px;line-height:1.35;field-sizing:content}
 .mvnt{display:flex;gap:5px;align-items:flex-start;font-style:italic;white-space:normal!important;overflow:visible!important}
 .mvnt svg{width:13px;height:13px;flex:none;margin-top:3px}
@@ -365,7 +365,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.65</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.66</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -826,6 +826,16 @@ function mvSplit(m){
   const sum=E.sel.reduce((a,c)=>a+(numES(E.vals[c]||'')||0),0),obj=pct?100:tot;
   return {sum,obj,rest:Math.round((obj-sum)*100)/100,pct,tot};
 }
+function mvSubFila(c){
+  const E=mvE;if(!E||!E.sel.includes(c))return '';const L=subsDe(c);if(!L.length&&!E.subOpen[c]&&E.subNew!==c)return '';
+  const cur=E.subs[c]||'',mas=E.subMas[c]||L.length<=2||(cur&&L.indexOf(cur)>=2),vis=mas?L:L.slice(0,2);
+  return `<div class="subin">${vis.map(x=>`<button class="chip chs ${cur===x?'on':''}" data-mvsub="${esc(c)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}${!mas?`<button class="chip chs" data-mvsubmas="${esc(c)}">Más ${L.length-2}</button>`:''}${E.subNew===c?`<input class="chip-in chs" data-mvsubin="${esc(c)}" placeholder="Nueva" enterkeyhint="done" aria-label="Nueva subcategoría de ${esc(c)}" style="width:12ch">`:`<button class="chip chs" data-mvsubnew="${esc(c)}" aria-label="Nueva subcategoría de ${esc(c)}" style="display:inline-grid;place-items:center;min-width:34px;padding-left:8px;padding-right:8px">${ic('M12 5v14M5 12h14')}</button>`}</div>`;
+}
+async function mvSubCrear(c,n){
+  n=(n||'').trim();if(!n||!mvE)return;
+  if(!subsDe(c).some(x=>x.toLowerCase()===n.toLowerCase())){const {data,error}=await sb.from('subcategorias').insert({cat:c,nombre:n,orden:subsDe(c).length}).select().single();if(error){toast('Error al añadir la subcategoría');return}mvSubL.push(data)}
+  mvE.subs[c]=subsDe(c).find(x=>x.toLowerCase()===n.toLowerCase())||n;mvE.subNew=null;mvE.subOpen[c]=true;mvE.subMas[c]=true;pintarMov();
+}
 function mvEditor(m,p,key){
   const E=mvE,lista=m.i>0?catsI():catsG(),multi=E.sel.length>1,S=mvSplit(m);
   const okDev=!E.sel.includes('Devolución')||!!E.dev,ok=E.sel.length&&okDev&&(!multi||S.rest===0);
@@ -834,11 +844,8 @@ function mvEditor(m,p,key){
   if(E.edit){
     h+=lista.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<input data-mvren="${esc(c)}" value="${esc(c)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría">${mvDelPend===c?`<button class="chip chip-del on" data-mvdel="${esc(c)}">Confirmar</button>`:`<button class="ibt" data-mvdel="${esc(c)}" aria-label="Eliminar ${esc(c)}">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button>`}</div>`+subsDe(c).map(x=>{const id=c+'|'+x;return `<div style="display:flex;gap:10px;align-items:center;padding:4px 0 4px 54px"><input data-mvrensub="${esc(id)}" value="${esc(x)}" style="flex:1;min-width:0;height:38px" aria-label="Nombre de la subcategoría">${mvDelPend===id?`<button class="chip chip-del on" data-mvdelsub="${esc(id)}">Confirmar</button>`:`<button class="ibt" data-mvdelsub="${esc(id)}" aria-label="Eliminar ${esc(x)}">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button>`}</div>`}).join('')).join('');
   }else{
-    h+=`<div class="chips">${lista.map(c=>E.renom===c?`<input class="chip-in" data-mvren="${esc(c)}" value="${esc(c)}" style="width:${Math.max(8,c.length+3)}ch" aria-label="Nombre de la categoría" enterkeyhint="done"><button class="chip chip-del ${mvDelPend===c?'on':''}" data-mvdel="${esc(c)}">${mvDelPend===c?'Confirmar eliminación':'Eliminar'}</button>`:`<button class="chip ${E.sel.includes(c)?'on':''}" data-mvsel="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-mvnueva aria-label="Nueva categoría" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
+    h+=`<div class="chips">${lista.map(c=>E.renom===c?`<input class="chip-in" data-mvren="${esc(c)}" value="${esc(c)}" style="width:${Math.max(8,c.length+3)}ch" aria-label="Nombre de la categoría" enterkeyhint="done"><button class="chip chip-del ${mvDelPend===c?'on':''}" data-mvdel="${esc(c)}">${mvDelPend===c?'Confirmar eliminación':'Eliminar'}</button>`:`<button class="chip ${E.sel.includes(c)?'on':''}" data-mvsel="${esc(c)}">${esc(c)}</button>${mvSubFila(c)}`).join('')}<button class="chip" data-mvnueva aria-label="Nueva categoría" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
   }
-  if(!E.edit)h+=E.sel.map(c=>{const L=subsDe(c);if(!L.length&&!E.subOpen[c])return '';const cur=E.subs[c]||'',mas=E.subMas[c]||L.length<=2||(cur&&L.indexOf(cur)>=2);
-    const vis=mas?L:L.slice(0,2);
-    return `<div class="subr"><span class="subt">${esc(c)}</span><div class="chips">${vis.map(x=>`<button class="chip chs ${cur===x?'on':''}" data-mvsub="${esc(c)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}${!mas?`<button class="chip chs" data-mvsubmas="${esc(c)}">Más (${L.length-2})</button>`:''}<button class="chip chs" data-mvsubnew="${esc(c)}" aria-label="Nueva subcategoría de ${esc(c)}" style="display:inline-grid;place-items:center;min-width:38px">${ic('M12 5v14M5 12h14')}</button></div>${E.subNew===c?`<form data-mvsubf="${esc(c)}" style="display:flex;gap:8px;margin-top:8px"><input name="n" placeholder="Nueva subcategoría de ${esc(c)}" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`:''}</div>`}).join('');
   if(E.nueva)h+=`<form data-mvnew data-tipo="${m.i>0?'ingreso':'gasto'}" style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Nombre de la categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
   if(E.sel.includes('Devolución')){
     h+=`<h4>Devolución de</h4><div class="chips">${catsG().map(c=>`<button class="chip ${E.dev===c?'on':''}" data-mvdev="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-mvnuevadev aria-label="Nueva categoría de gasto" style="display:inline-grid;place-items:center;min-width:44px;padding-left:12px;padding-right:12px">${ic('M12 5v14M5 12h14')}</button></div>`;
@@ -1126,9 +1133,11 @@ async function mvEliminarCat(c){
   mvDelPend=null;if(mvE){mvE.renom=null;mvE.sel=mvE.sel.filter(x=>x!==c);if(!mvE.sel.length)mvE.sel=['Sin categoría'];if(mvE.dev===c)mvE.dev=''}
   await montarMov();toast('Categoría eliminada'+(data?' · '+data+' movimientos a Revisar':''));
 }
-$('v-mov').addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('chip-in'))return;
+$('v-mov').addEventListener('keydown',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.mvsubin!=null){if(e.key==='Enter'){e.preventDefault();const v=t.value;t.dataset.done='1';mvSubCrear(t.dataset.mvsubin,v)}else if(e.key==='Escape'){t.dataset.done='1';if(mvE)mvE.subNew=null;pintarMov()}return}if(!t.classList||!t.classList.contains('chip-in'))return;
   if(e.key==='Enter'){e.preventDefault();t.blur()}else if(e.key==='Escape'){t.value=t.dataset.mvren;t.blur()}});
-$('v-mov').addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('chip-in')&&t.value.trim()===t.dataset.mvren&&mvE){setTimeout(()=>{if(mvE&&mvE.renom&&!mvDelPend&&!(document.activeElement&&document.activeElement.classList.contains('chip-in'))){mvE.renom=null;pintarMov()}},120)}});
+$('v-mov').addEventListener('focusout',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.mvsubin!=null&&!t.dataset.done){const v=t.value.trim(),c=t.dataset.mvsubin;setTimeout(()=>{if(v)mvSubCrear(c,v);else if(mvE&&mvE.subNew===c){mvE.subNew=null;pintarMov()}},120);return}if(t.classList&&t.classList.contains('chip-in')&&t.value.trim()===t.dataset.mvren&&mvE){setTimeout(()=>{if(mvE&&mvE.renom&&!mvDelPend&&!(document.activeElement&&document.activeElement.classList.contains('chip-in'))){mvE.renom=null;pintarMov()}},120)}});
 $('v-mov').addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.mvrensub!=null){const [c,viejo]=t.dataset.mvrensub.split('|'),nuevo=t.value.trim();if(!nuevo||nuevo===viejo){t.value=viejo;return}
@@ -1188,13 +1197,13 @@ $('v-mov').addEventListener('click',e=>{
   if(b=q('[data-mvdel]')){const c=b.dataset.mvdel;if(mvDelPend===c)mvEliminarCat(c);else{mvDelPend=c;pintarMov();const i=$('v-mov').querySelector('.chip-in');if(i)i.focus()}return}
   if(mvDelPend&&!q('[data-mvdel]')){mvDelPend=null}
   if(b=q('[data-mvsel]')){if(!mvE)return;const c=b.dataset.mvsel;
-    if(mvE.sel.length===1&&mvE.sel[0]===c){mvE.subOpen[c]=!mvE.subOpen[c];if(!mvE.subOpen[c]&&!subsDe(c).length)mvE.subNew=null;else if(mvE.subOpen[c]&&!subsDe(c).length)mvE.subNew=c;pintarMov();const i=$('v-mov').querySelector('[data-mvsubf] input');if(i)i.focus();return}
+    if(mvE.sel.length===1&&mvE.sel[0]===c){mvE.subOpen[c]=!mvE.subOpen[c];if(!mvE.subOpen[c]&&!subsDe(c).length)mvE.subNew=null;else if(mvE.subOpen[c]&&!subsDe(c).length)mvE.subNew=c;pintarMov();const i=$('v-mov').querySelector('[data-mvsubin]');if(i)i.focus();return}
     mvE.sel=mvE.sel.includes(c)?mvE.sel.filter(x=>x!==c):[...mvE.sel,c];
     const m=cur();if(m&&mvE.sel.length>1){mvE.man=(mvE.man||[]).filter(x=>mvE.sel.includes(x));if(mvE.sel.length===2&&!mvE.man.length){const t=mvE.modo==='pct'?100:Math.abs(m.i);mvE.vals={[mvE.sel[0]]:String(t).replace('.',','),[mvE.sel[1]]:''};mvE.man=[]}}
     return pintarMov()}
   if(b=q('[data-mvsub]')){if(mvE){const c=b.dataset.mvsub,v=b.dataset.v;mvE.subs[c]=mvE.subs[c]===v?'':v}return pintarMov()}
   if(b=q('[data-mvsubmas]')){if(mvE)mvE.subMas[b.dataset.mvsubmas]=true;return pintarMov()}
-  if(b=q('[data-mvsubnew]')){if(mvE){const c=b.dataset.mvsubnew;mvE.subNew=mvE.subNew===c?null:c;mvE.subOpen[c]=true}pintarMov();const i=$('v-mov').querySelector('[data-mvsubf] input');if(i)i.focus();return}
+  if(b=q('[data-mvsubnew]')){if(mvE){const c=b.dataset.mvsubnew;mvE.subNew=c;mvE.subOpen[c]=true}pintarMov();const i=$('v-mov').querySelector('[data-mvsubin]');if(i)i.focus();return}
   if(b=q('[data-mvdelsub]')){const id=b.dataset.mvdelsub;if(mvDelPend===id){const [c,x]=id.split('|');sb.rpc('eliminar_sub',{p_cat:c,p_nombre:x}).then(async({error})=>{if(error){toast('Error al eliminar');return}mvDelPend=null;mvSubL=mvSubL.filter(z=>!(z.cat===c&&z.nombre===x));mvR.forEach(m=>{if(m.cat===c&&m.sub===x)m.sub=''});if(mvE)Object.keys(mvE.subs).forEach(k=>{if(k===c&&mvE.subs[k]===x)mvE.subs[k]=''});toast('Subcategoría eliminada');await montarMov()})}else{mvDelPend=id;pintarMov()}return}
   if(b=q('[data-mvdev]')){if(mvE){mvE.dev=b.dataset.mvdev}return pintarMov()}
   if(b=q('[data-mvce]')){if(mvE){mvE.edit=!mvE.edit;mvE.nueva=false}return pintarMov()}
@@ -2098,7 +2107,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.65', ROOT='../';
+  var BUILD='V6.66', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

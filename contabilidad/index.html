@@ -145,6 +145,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .tst label.igc input{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;margin:0;border:1.5px solid var(--mut);border-radius:6px;background:transparent;display:grid;place-items:center;padding:0}
 .tst label.igc input:checked{background:var(--ac);border-color:var(--ac)}
 .tst label.igc input:checked::after{content:'';width:10px;height:6px;border-left:2.5px solid #000;border-bottom:2.5px solid #000;transform:translateY(-1px) rotate(-45deg)}
+.tst .igcr{display:flex;gap:16px;flex-wrap:wrap}
+.tst .igcr label.igc{padding:6px 0}
 .tst .igb{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin:10px 0 2px}
 .tst .igb.one{grid-template-columns:1fr}
 .tst .igb button{text-decoration:none;border:1px solid var(--bd);border-radius:12px;height:44px;padding:0 14px;font-weight:700;font-size:.92rem;color:var(--tx);background:transparent}
@@ -372,7 +374,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP</div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V6.68</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V6.69</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -888,7 +890,7 @@ function pintarMov(){
     const blk=(tit,arr,tipo)=>`<h4 style="font-size:.78rem;color:var(--mut);margin:14px 0 4px;text-transform:uppercase">${tit}</h4>${arr.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<input data-mvren="${esc(c)}" value="${esc(c)}" style="flex:1;min-width:0" aria-label="Nombre de la categoría">${mvDelPend===c?`<button class="chip chip-del on" data-mvdel="${esc(c)}">Confirmar</button>`:`<button class="ibt" data-mvdel="${esc(c)}" aria-label="Eliminar ${esc(c)}">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button>`}</div>`).join('')}
       <form data-mvnew data-tipo="${tipo}" style="display:flex;gap:8px;margin-top:6px"><input name="n" placeholder="Nueva categoría" style="flex:1;min-width:0" required><button class="chip on" type="submit">Añadir</button></form>`;
     h+=`<div class="bg"><b>Categorías</b>${blk('Gastos',catsG(),'gasto')}${blk('Ingresos',catsI(),'ingreso')}</div>`;
-    h+=`<div class="bg"><b>Reglas</b><p class="m" style="font-size:.8rem;margin:4px 0 6px">Se aplican solas a los movimientos nuevos del mismo comercio.</p>${mvReglas.length?mvReglas.map(r=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nombre||r.g)}</span><span class="m" style="font-size:.78rem">${esc(r.cat||'')} · ${r.share==null?'No computa':'DG '+pctT(Number(r.share)*100)}${r.confirmar?' · se confirma':' · queda pendiente'}</span></span><button class="ibt" data-mvregq="${r.id}" aria-label="Quitar regla">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button></div>`).join(''):'<p class="m" style="font-size:.85rem">Sin reglas.</p>'}</div>`;
+    h+=`<div class="bg"><b>Reglas</b><p class="m" style="font-size:.8rem;margin:4px 0 6px">Se aplican solas a los movimientos nuevos del mismo comercio.</p>${mvReglas.length?mvReglas.map(r=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.nombre||r.g)}</span><span class="m" style="font-size:.78rem">${esc(r.cat||'')} · ${r.share==null?'No computa':'DG '+pctT(Number(r.share)*100)}${' · coincide '+[r.cr_nom!==false?'nombre':'',(r.cr_cta??!!r.grupo)?'cuenta':'',r.cr_imp?'cantidad '+f2(Number(r.importe)):''].filter(Boolean).join(', ')}${r.confirmar?' · se confirma':' · queda pendiente'}</span></span><button class="ibt" data-mvregq="${r.id}" aria-label="Quitar regla">${ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}</button></div>`).join(''):'<p class="m" style="font-size:.85rem">Sin reglas.</p>'}</div>`;
   }
   if(mvEst==='revisar')L.sort((a,b)=>((Date.parse(b.ra)||0)-(Date.parse(a.ra)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
   if(mvEst==='confirmado')L.sort((a,b)=>((Date.parse(b.ca)||0)-(Date.parse(a.ca)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
@@ -1019,7 +1021,7 @@ async function mvGuardar(m,cambio,est,filas,silent){
   if(mvAb===key&&est!=='confirmado'&&mvEst==='confirmado')mvAb=null;
   pintarMov();
   const txt=est==='confirmado'?'Movimiento confirmado':est==='revisar'?'Enviado a Revisar':'Movimiento pendiente';
-  const C=est==='confirmado'?mvIguales(m):[];
+  const C=est==='confirmado'?(mvIguales(m,{nom:true,cta:true}).length||mvIguales(m,{nom:true}).length?mvIguales(m,{nom:true,cta:true}):[]):[];
   if(C.length)toastIguales(txt,m,S,C);else toast(txt,()=>mvRestore(m,S));
   return S;
 }
@@ -1037,8 +1039,8 @@ function mvCambioPara(x,c){
   if(c.share==null)return null;const pct=Math.round(c.share*10000)/100;
   return {cat:c.cat,sub:c.sub||'',dev:c.dev,pct,etq:x.k==='s'?'Inversión Piso':pct>=100?'DG':(c.con==='Inversión Piso'?'Inversión Piso':'DV')};
 }
-function mvIguales(m){const k=mvCom(m);if(!k)return [];const c=mvCls(m);
-  return mvR.filter(x=>{if(x===m||(x.i<0?-1:1)!==c.signo||mvCom(x)!==k)return false;const cb=mvCambioPara(x,c);if(!cb)return false;
+function mvIguales(m,cr){cr=cr||{nom:true,cta:false,imp:false};const k=mvCom(m);if(cr.nom&&!k)return [];if(!cr.nom&&!cr.imp)return [];const c=mvCls(m);
+  return mvR.filter(x=>{if(x===m||(x.i<0?-1:1)!==c.signo||(cr.nom&&mvCom(x)!==k)||(cr.cta&&mvGrp(x)!==mvGrp(m))||(cr.imp&&Math.abs(x.i-m.i)>0.005))return false;const cb=mvCambioPara(x,c);if(!cb)return false;
     if(x.est!=='confirmado')return true;const p=mvProp(x);return p.cat!==cb.cat||(p.sub||'')!==(cb.sub||'')||(x.k==='d'?(p.t!==cb.t||(cb.t==='comp'&&(p.pm??.5)!==(cb.pm??.5))):Number(p.pct)!==cb.pct||(cb.pct<100&&(p.etq||'')!==cb.etq))})}
 async function mvAplicarCls(x,c,confirmar){
   const cb=mvCambioPara(x,c);if(!cb)return null;
@@ -1046,19 +1048,23 @@ async function mvAplicarCls(x,c,confirmar){
   if(filas&&filas.length){const dif=Math.round((x.i-filas.reduce((a,f)=>a+f.importe,0))*100)/100;filas[filas.length-1].importe=Math.round((filas[filas.length-1].importe+dif)*100)/100}
   return await mvGuardar(x,cb,(confirmar||x.est==='confirmado')?'confirmado':'pendiente',filas,true);
 }
-function toastIguales(txt,m,S0,C){
+function toastIguales(txt,m,S0,C0){
   let t=document.getElementById('tst');
   if(!t){t=document.createElement('div');t.id='tst';t.className='tst';t.setAttribute('role','status');document.body.appendChild(t)}
-  const c=mvCls(m),st={ab:false,elegir:false,fut:false,conf:true,sel:new Set(C.filter(x=>!x.nota&&mvGrp(x)===mvGrp(m)).map(x=>x.k+':'+x.id))};
+  const c=mvCls(m),st={ab:false,elegir:false,fut:false,conf:true,cr:{nom:true,cta:true,imp:false}};let C=C0;
+  const recal=()=>{C=mvIguales(m,st.cr);st.sel=new Set(C.filter(x=>!x.nota).map(x=>x.k+':'+x.id))};recal();
+  if(!C.length){st.cr.cta=false;recal()}
   const pint=()=>{
     t.classList.add('on','ig');clearTimeout(tstT);if(!st.ab)tstT=setTimeout(()=>{t.classList.remove('on','ig')},10000);
-    const DEF=C.filter(x=>!x.nota&&mvGrp(x)===mvGrp(m)),nn=DEF.length,otras=C.filter(x=>mvGrp(x)!==mvGrp(m)).length;
-    t.innerHTML=`<div class="igh"><div class="tx">${esc(txt.replace('Movimiento confirmado','Confirmado'))} · ${C.length} ${C.length===1?'igual':'iguales'}<small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.c||'')}</small></div><button data-i="des">Deshacer</button><button data-i="ver" class="igv" aria-expanded="${st.ab}" aria-label="${st.ab?'Cerrar':'Ver iguales'}">${st.ab?'':'Ver '}<span style="display:inline-flex;transform:rotate(${st.ab?180:0}deg)">${ic('M6 15l6-6 6 6')}</span></button></div>`+(st.ab?`<div class="igx">
-      ${otras?`<div class="igd">Los de otras cuentas (${otras}) solo se cambian si los marcas en Elegir.</div>`:''}
-      <div class="igd">Aplicar <b>${esc(c.cat||'Sin categoría')}${c.sub?' · '+esc(c.sub):''} · ${c.share==null?'No computa':mvPartes(m,mvProp(m))}</b></div>
+    const DEF=C.filter(x=>!x.nota),nn=DEF.length;
+    t.innerHTML=`<div class="igh"><div class="tx">${esc(txt.replace('Movimiento confirmado','Confirmado'))} · ${C0.length} ${C0.length===1?'igual':'iguales'}<small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.c||'')}</small></div><button data-i="des">Deshacer</button><button data-i="ver" class="igv" aria-expanded="${st.ab}" aria-label="${st.ab?'Cerrar':'Ver iguales'}">${st.ab?'':'Ver '}<span style="display:inline-flex;transform:rotate(${st.ab?180:0}deg)">${ic('M6 15l6-6 6 6')}</span></button></div>`+(st.ab?`<div class="igx">
+      <div class="igd" style="margin-top:6px">Aplicar <b>${esc(c.cat||'Sin categoría')}${c.sub?' · '+esc(c.sub):''} · ${c.share==null?'No computa':mvPartes(m,mvProp(m))}</b></div>
+      <div class="igd">Criterio: tienen que coincidir</div>
+      <div class="igcr"><label class="igc"><input type="checkbox" data-i="cr" data-cr="nom" ${st.cr.nom?'checked':''}>Nombre</label><label class="igc"><input type="checkbox" data-i="cr" data-cr="cta" ${st.cr.cta?'checked':''}>Cuenta</label><label class="igc"><input type="checkbox" data-i="cr" data-cr="imp" ${st.cr.imp?'checked':''}>Cantidad</label></div>
+      ${!st.cr.nom&&!st.cr.imp?'<div class="igd">Marca al menos Nombre o Cantidad.</div>':''}
       <label class="igc"><input type="checkbox" data-i="fut" ${st.fut?'checked':''}>Aplicar también a los futuros</label>
       <label class="igc"><input type="checkbox" data-i="conf" ${st.conf?'checked':''}>Confirmar con esta clasificación</label>
-      <div class="igb"><button class="pri" data-i="todos" ${nn?'':'disabled'}>${st.conf?'Confirmar':'Aplicar a'} ${nn}${nn?'':''} de ${esc(MVK[m.k]==='EFE'?'BBDG/EFE':MVK[m.k])}</button><button data-i="elegir">${st.elegir?'Ocultar':'Elegir'}</button><button data-i="no">No</button></div>
+      <div class="igb"><button class="pri" data-i="todos" ${nn?'':'disabled'}>${st.conf?'Confirmar':'Aplicar a'} ${nn}</button><button data-i="elegir">${st.elegir?'Ocultar':'Elegir'}</button><button data-i="no">No</button></div>
       ${st.elegir?`<div class="igl">${C.map(x=>{const k=x.k+':'+x.id;return `<label class="igc"><input type="checkbox" data-ik="${k}" ${st.sel.has(k)?'checked':''}><span style="flex:1;min-width:0"><span style="display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.c||'')}</span><span class="m2">${ctaB(x.k)} ${fesp(x.f)} · ${f2(x.i)}${x.est==='confirmado'?' · confirmado':''}</span><span class="m2">Ahora: ${esc(mvProp(x).cat||'Sin categoría')}${mvProp(x).sub?' · '+esc(mvProp(x).sub):''} · ${esc(mvPartes(x,mvProp(x)))}</span>${x.nota?`<span class="m2">Nota: ${esc(x.nota)}</span>`:''}</span></label>`}).join('')}
         <div class="igb one"><button class="pri" data-i="sel">${st.conf?'Confirmar':'Aplicar a'} ${st.sel.size} seleccionados</button></div></div>`:''}</div>`:'');
   };
@@ -1068,7 +1074,7 @@ function toastIguales(txt,m,S0,C){
     const SS=[];let fallos=0,n=0;
     for(const x of L){n++;t.innerHTML=`<span>Aplicando ${n} de ${L.length}…</span>`;
       try{const r=await mvAplicarCls(x,c,st.conf);if(r){SS.push([x,r]);mvMarc.add(x.k+':'+x.id)}else fallos++}catch(_){fallos++}}
-    if(st.fut){const {error}=await sb.from('reglas_mov').insert({g:c.g,grupo:c.grupo,nombre:c.nombre,signo:c.signo,piso:c.piso,cat:c.cat,sub:c.sub||null,dev:c.dev||null,share:c.share,con:c.con||null,divs:c.divs,confirmar:st.conf});if(!error)await mvCargarReglas()}
+    if(st.fut){const {error}=await sb.from('reglas_mov').insert({g:c.g,grupo:c.grupo,cr_nom:st.cr.nom,cr_cta:st.cr.cta,cr_imp:st.cr.imp,importe:m.i,nombre:c.nombre,signo:c.signo,piso:c.piso,cat:c.cat,sub:c.sub||null,dev:c.dev||null,share:c.share,con:c.con||null,divs:c.divs,confirmar:st.conf});if(!error)await mvCargarReglas()}
     mvMarc.add(m.k+':'+m.id);
     {const sc=document.querySelector('#app .scr'),y=sc?sc.scrollTop:0;pintarMov();if(sc)sc.scrollTop=y}
     toast(`${st.conf?'Confirmados':'Aplicado a'} ${SS.length} ${SS.length===1?'movimiento':'movimientos'}${st.fut?' · regla para los futuros':''}${fallos?` · ${fallos} sin cambiar`:''}`,async()=>{for(const [x,S] of SS)await mvRestore(x,S);await mvRestore(m,S0)});
@@ -1080,7 +1086,8 @@ function toastIguales(txt,m,S0,C){
     if(i==='conf'){st.conf=b.checked;return pint()}
     if(i==='no'){cerrar();return}
     if(i==='elegir'){st.elegir=!st.elegir;return pint()}
-    if(i==='todos'){aplicar(C.filter(x=>!x.nota&&mvGrp(x)===mvGrp(m)));return}
+    if(i==='cr'){st.cr[b.dataset.cr]=b.checked;recal();return pint()}
+    if(i==='todos'){aplicar(C.filter(x=>!x.nota));return}
     if(i==='sel'){aplicar(C.filter(x=>st.sel.has(x.k+':'+x.id)));return}};
   t.onchange=e=>{const k=e.target.dataset.ik;if(!k)return;if(e.target.checked)st.sel.add(k);else st.sel.delete(k);const b=t.querySelector('[data-i="sel"]');if(b)b.textContent=`${st.conf?'Confirmar':'Aplicar a'} ${st.sel.size} seleccionados`};
   pint();
@@ -1092,9 +1099,10 @@ async function mvAplicarReglas(){
   if(!mvReglas.length)return 0;let n=0;
   for(const r of mvReglas){
     const c={...r,sub:r.sub||'',share:r.share==null?null:Number(r.share),divs:r.divs||[]};
-    mvR.forEach(x=>{if(mvCom(x)!==r.g||(x.i<0?-1:1)!==r.signo||(r.grupo&&mvGrp(x)!==r.grupo))return;const cb=mvCambioPara(x,c);if(!cb)return;
+    const ok=x=>(x.i<0?-1:1)===r.signo&&(r.cr_nom===false||mvCom(x)===r.g)&&(!(r.cr_cta??!!r.grupo)||!r.grupo||mvGrp(x)===r.grupo)&&(!r.cr_imp||Math.abs(x.i-Number(r.importe))<=0.005);
+    if(r.cr_nom!==false&&!r.cr_imp)mvR.forEach(x=>{if(!ok(x))return;const cb=mvCambioPara(x,c);if(!cb)return;
       mvLearn[x.k+'|'+x.g]=x.k==='d'?{t:cb.t,cat:cb.cat,dev:cb.dev,sub:cb.sub}:{pct:cb.pct,etq:cb.etq,cat:cb.cat,dev:cb.dev,sub:cb.sub}});
-    if(r.confirmar){for(const x of mvR.filter(x=>mvCom(x)===r.g&&(!r.grupo||mvGrp(x)===r.grupo)&&x.est==='pendiente'&&(x.i<0?-1:1)===r.signo)){if(await mvAplicarCls(x,c,true))n++}}
+    for(const x of mvR.filter(x=>ok(x)&&x.est==='pendiente'&&(r.confirmar||!x.cat))){if(await mvAplicarCls(x,c,!!r.confirmar))n++}
   }
   return n;
 }
@@ -2116,7 +2124,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V6.68', ROOT='../';
+  var BUILD='V6.69', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

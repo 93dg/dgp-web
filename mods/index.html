@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (19)</span><span>Estilos de ropa v0.11. Bolsas: en el maletero vuelven el «+» y las 4 bolsas (mochila 35 L, deporte 110 L, tela 18 L, maletín 10 L); con LT/RT se coge la que se ve, sin más botones; de momento se lleva a la espalda o al costado y se pierde al morir. Pañuelo: en Ropa salen también los pañuelos, gafas, gorras, máscaras, bragas de cuello y joyas que el juego dice que llevas encima, aunque nunca te los hayas puesto, con Poner y Quitar (si el juego contara todo el armario, más de 12, no se usa y queda apuntado). Nuevo mod de prueba «Rastreo de bolsas» (plugins): solo mira y apunta qué hace el propio juego con la bolsa de alijo (coger del maletero, subir y bajar del coche, soltar con B, recoger), para hacer las bolsas con su sistema; no da órdenes al juego y se apaga solo a los 45 minutos. No pasa a la carpeta del otro PC.</span></div>
 <div class="fila"><span class="n">28/12 (18)</span><span>Nueva carpeta en pCloud «7 Mods Instalados»: todos los mods tal como están instalados ahora (VISE, plugins, scripts, iconos, mods y perfiles), sin registros, copias ni datos de este PC. Se copia entera en la carpeta del juego del otro PC (Vodka Continued: su carpeta; LarpMoreBetter: bin). El actualizador (v3) la pone al día solo cada 2 horas, sin borrar nada.</span></div>
 <div class="fila"><span class="n">28/12 (17)</span><span class="v">Error mío: la prueba de dejar la bolsa en el suelo como objeto cargable colgó el juego (el registro muestra el fallo al llamar a la función del juego que asigna el objeto a la bolsa con un dato que no era el que espera). Quitada entera: ya no se saca ninguna bolsa al suelo ni se toca nada de los objetos cargables, y el hueco de bolsas del maletero en Ropa se quita por ahora. Lo que queda de bolsas: solo mira qué bolsas del juego llevas encima para los litros. Además, la foto del fondo para tapar el texto del centro fallaba desde la segunda partida (el juego no deja sobrescribir la foto anterior): ahora cada foto lleva un nombre nuevo</span></div>
 <div class="fila"><span class="n">28/12 (16)</span><span class="v">Vídeo del 28/12 (12:53) y registro: la bolsa de alijo que lleva el personaje es el objeto del juego «prop_am_con_bag_player_duffle_01a» (el mismo modelo que la bolsa de deporte), pegado a la mano; con dos bolsas, dos objetos (uno en cada mano, 1 / 2 en Artículos); al soltarla queda en el suelo con su botón para cogerla. El juego tiene un sistema de objetos «cargables» para esto. Prueba nueva: en el maletero, en Ropa, eliges la bolsa con LT y RT y al cerrar la rueda se deja en el suelo a tus pies con su modelo del juego, marcada como cargable y con su objeto (mochila, bolsa de deporte, de tela o maletín), para cogerla con el botón propio del juego. Ya no se pega la bolsa al cuerpo a nuestra manera. Lo que cabe (litros) se calcula con las bolsas del juego que llevas pegadas; si las guardas junto al maletero, lo de dentro se queda en el maletero; si te matan, se pierde lo de dentro</span></div>
@@ -618,7 +619,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.52</span></p>
+<p class="pie"><span id="version">V7.53</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -647,7 +648,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.52', ROOT='../';
+  var BUILD='V7.53', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

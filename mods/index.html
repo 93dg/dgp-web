@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (27)</span><span>Estilos de ropa v0.19. Soltar tu bolsa o mochila es como en Artículos del juego: en Ropa, sobre el hueco de Bolsas con la tuya puesta, B mantenido 0,8 s. Abajo a la derecha sale «SOLTAR» con la B en un círculo blanco y un aro gris que se va llenando de blanco mientras lo mantienes, igual que el aviso del juego (medido en el vídeo). Al llenarse se la quita con el gesto y la deja en el suelo sin esperar a cerrar la rueda. Se quita el X de la v0.18. Copias: copias_ropa\estilos_ropa v0.18.luau, pCloud 1 Mis mods\Estilos de ropa v0.19 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (26)</span><span>Estilos de ropa v0.18: soltar y recoger tu bolsa o mochila. Fuera del maletero, en Ropa, en el hueco de Bolsas con la tuya puesta, X (SOLTAR) la deja en el suelo al cerrar la rueda: se la quita con el gesto del juego y a mitad la deja delante, a la izquierda, con su física; la ropa que llevaba dentro va con ella. El botón apagado del juego no sale para esa bolsa (_BLOCK_ENTITY_INTERACTION). Junto a ella sale abajo a la derecha «COGER (Y)», como los avisos del juego: con triángulo el personaje la recoge con la tarea de coger bolsas del juego (TASK_CARRIABLE) y se la echa a la espalda con el gesto; la ropa vuelve a estar dentro. Si la bolsa del suelo desaparece del mundo, se apunta en el registro. Copias: copias_ropa\estilos_ropa v0.17.luau, pCloud 1 Mis mods\Estilos de ropa v0.18 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (25)</span><span>Estilos de ropa v0.17, tras el segundo vídeo de prueba. B en Ropa ya no hace nada (antes volvía a Artículos). Los gestos de ponerse y quitarse la mochila no cargaban: el nombre del diccionario se pasaba al juego como número sin signo y la llamada lo rechazaba; ahora va con signo. Al pasar la bolsa a la espalda, el juego deja de llevarla en la mano (_REMOVE_TASK_CARRIABLE): antes seguía saliendo SOLTAR y la bolsa aparecía en Artículos como bolsa del juego; al soltarla así, el mod la daba por perdida y la borraba. Ahora, si una bolsa tuya se suelta y sigue en el mundo, no se borra. Antes de pasarla a la espalda espera al menos 0,8 s con ella en la mano para no cortar la animación de sacarla. Copias: copias_ropa\estilos_ropa v0.16.luau, pCloud 1 Mis mods\Estilos de ropa v0.17 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (24)</span><span>Estilos de ropa v0.16, tras el vídeo de prueba de la v0.15. Al sacarla del maletero ya no se pasea 6 s con la mochila en la mano: en cuanto acaba de sacarla hace el gesto del juego de echársela a la espalda (clip trans_to_back_2h de la mochila, el que encontró el mod Daypack) y a los 2/3 del gesto pasa a la espalda. Para Lucía la mochila va 3,5 cm más pegada (la posición de Daypack está medida en Jason). La bolsa de deporte va también en la columna, pegada a la espalda (en la raíz del cuerpo se movía sola como una joroba). Dentro del coche no se ve (atravesaba el asiento). Al dejarla, se la quita con el gesto del juego, la coge en la mano y la mete en el maletero con la tarea del juego de guardar bolsas. Llevando una, en el maletero salen también las demás para cambiarla. B en Ropa vuelve a Artículos sin quitar la pestaña Ropa. Pendiente: las correas de la mochila. Copias: copias_ropa\estilos_ropa v0.15.luau, pCloud 1 Mis mods\Estilos de ropa v0.16 y carpeta 7.</span></div>
@@ -626,7 +627,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.67</span></p>
+<p class="pie"><span id="version">V7.68</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -655,7 +656,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.67', ROOT='../';
+  var BUILD='V7.68', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

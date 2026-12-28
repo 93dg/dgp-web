@@ -417,7 +417,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.30</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.31</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -926,6 +926,7 @@ function mvEditor(m,p,key){
     h+=E.sel.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0">${avc(c,c)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><input data-mvdv="${esc(c)}" inputmode="decimal" value="${esc(E.vals[c]||'')}" placeholder="0" style="width:110px;text-align:right" aria-label="${S.pct?'Porcentaje':'Importe'} de ${esc(c)}"><span class="m" style="width:16px">${S.pct?'%':'€'}</span></div>`).join('');
     h+=`<div style="display:flex;justify-content:space-between;margin-top:6px"><span class="m">Total ${S.pct?'100 %':f2(S.tot)}</span><b class="num ${S.rest===0?'pos':'neg'}" data-mvrest>${S.rest===0?'Cuadra':'Falta '+(S.pct?String(S.rest).replace('.',',')+' %':f2(S.rest))}</b></div>`;
   }
+  if(m.k==='d'&&m.i>0&&E.sel.includes(DEUDA)){h+=`<h4>Reparto</h4><p class="m" style="font-size:.85rem;margin:2px 0 8px">Pago de DG a DV: resta ${nf(Math.abs(m.i),2)} de la Deuda DG-DV.</p>`}else
   {const tot=Math.abs(m.i),pc=E.om==='pct',fx=v=>String(Math.round(v*100)/100).replace('.',','),dc=m.k==='s'||E.etq==='Inversión Piso',otroN=dc?'DC':'DV',sh=E.pm;
    const mi=sh*(pc?100:tot),ot=(1-sh)*(pc?100:tot),on=v=>!E.ign&&Math.abs(sh-v)<1e-6?'on':'';
    const selP=(w,v,lab)=>{const r=Math.round(v);let o='';for(let x=0;x<=100;x+=5)o+=`<option value="${x}" ${x===r?'selected':''}>${x} %</option>`;if(r%5)o=`<option value="${r}" selected>${r} %</option>`+o;return `<select data-mvps="${w}" aria-label="${lab}" ${E.ign?'disabled':''}>${o}</select>`};
@@ -2282,7 +2283,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.30', ROOT='../';
+  var BUILD='V7.31', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

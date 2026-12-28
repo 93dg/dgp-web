@@ -63,7 +63,22 @@ DESC = {c: d for c, d, _ in REGLAS}
 DESC['texto-coloquial'] = 'Texto coloquial: escríbelo en registro profesional'
 DESC['relleno-en-seleccionado'] = 'Seleccionado = SOLO borde de color, nunca relleno'
 
+def sin_zoom():
+    """Regla de Daniel (28/12/2026): ninguna app permite zoom. Toda página carga sinzoom.js justo después de la etiqueta viewport."""
+    malas = []
+    for raiz, _, ficheros in os.walk(RAIZ):
+        if '.git' in raiz.split(os.sep): continue
+        for n in ficheros:
+            if not n.endswith('.html'): continue
+            ruta = os.path.join(raiz, n); txt = open(ruta, encoding='utf-8').read()
+            if 'name="viewport"' in txt and 'http-equiv="refresh"' not in txt and 'sinzoom.js' not in txt:
+                malas.append(os.path.relpath(ruta, RAIZ))
+    return malas
+
 if __name__ == '__main__':
+    z = sin_zoom()
+    if z:
+        print('❌ DISEÑO: estas páginas permiten zoom (falta sinzoom.js después de la etiqueta viewport):', ', '.join(z)); sys.exit(1)
     h = hallazgos(); c = cuenta(h)
     if '--baseline' in sys.argv:
         json.dump(c, open(BASE, 'w'), indent=0); print('baseline guardada:', len(h)); sys.exit(0)

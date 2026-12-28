@@ -4,7 +4,7 @@
 <script src="../acceso.js"></script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script src="../sinzoom.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cocina">
@@ -236,8 +236,8 @@ function tomCalcHtml(){ const g=TCG||400, f1=n=>String(Math.round(n*10)/10).repl
    '<div class="ln2"><span>Da para</span><b>'+Math.floor(g/80)+'-'+Math.floor(g/60)+' pizzas</b></div>'+
    '<div class="meta" style="margin-top:6px">Para '+PZ.n+' '+(PZ.n===1?'pizza':'pizzas')+' necesitas '+Math.round(PZ.n*PZ.g/250*60)+'-'+Math.round(PZ.n*PZ.g/250*80)+' g de tomate.</div>'; }
 function pintaCalc(){ return '<div class="pz">'+
- '<div class="campo"><label>Comensales</label><div class="fila"><button id="pzCM" class="sm">−</button><b id="pzC" style="min-width:40px;text-align:center;font-size:1.3rem"></b><button id="pzCP" class="sm">+</button></div></div>'+
- '<div class="campo"><label>Número de pizzas</label><div class="fila"><button id="pzM" class="sm">−</button><b id="pzN" style="min-width:40px;text-align:center;font-size:1.3rem"></b><button id="pzP" class="sm">+</button></div></div>'+
+ '<div style="display:flex;gap:12px"><div class="campo" style="flex:1;min-width:0"><label>Comensales</label><div class="fila" style="flex-wrap:nowrap"><button id="pzCM" class="sm">−</button><b id="pzC" style="min-width:32px;text-align:center;font-size:1.3rem"></b><button id="pzCP" class="sm">+</button></div></div>'+
+ '<div class="campo" style="flex:1;min-width:0"><label>Pizzas</label><div class="fila" style="flex-wrap:nowrap"><button id="pzM" class="sm">−</button><b id="pzN" style="min-width:32px;text-align:center;font-size:1.3rem"></b><button id="pzP" class="sm">+</button></div></div></div>'+
  '<div class="campo"><label>Tipo de pizza</label><div class="seg" id="pzG">'+[[250,'Normal · 250 g'],[300,'Extra · 300 g']].map(x=>'<button data-g="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="meta" id="pzGm" style="margin-top:4px"></div></div>'+
  '<div class="campo"><label>Hidratación: <b id="pzHv"></b></label><input type="range" id="pzH" min="60" max="65" step="0.5"></div>'+
  '<div class="campo"><label>Fermentación en frigorífico (3-4 °C)</label><div class="seg" id="pzT">'+[24,48,72].map(t=>'<button data-t="'+t+'">'+t+' h</button>').join('')+'</div></div>'+
@@ -583,7 +583,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&$('sheet
 <script>
 /* Actualización automática */
 (function(){
-  var BUILD='V7.47', ROOT='../';
+  var BUILD='V7.48', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

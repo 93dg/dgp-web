@@ -222,7 +222,9 @@ function pintaMenu(){ const recs=R.filter(r=>(r.tipo||'receta')==='receta').sort
   return DIAS.map((d,i)=>'<div class="dia"><b>'+d.slice(0,3)+'</b><select data-m="'+i+'c">'+op((U.menu[i+'c']))+'</select><select data-m="'+i+'n">'+op((U.menu[i+'n']))+'</select></div>').join('')+'<div class="meta" style="margin:6px 0">Primera columna comida, segunda cena.</div><div class="fila"><button class="pri" id="menuCompra">Ingredientes de la semana → compra</button><button id="menuBorra">Vaciar menú</button></div>'; }
 /* ---------- calculadora de pizza ---------- */
 const PZ_SAL=0.0286, PZ_LEV={24:0.08,48:0.048,72:0.032};
-let PZ={n:2,g:250,h:62,t:48}; try{ Object.assign(PZ,JSON.parse(localStorage.getItem('dgp-cocina-pz')||'{}')); }catch(e){}
+let PZ={n:2,g:250,h:62,t:48,c:2}; try{ Object.assign(PZ,JSON.parse(localStorage.getItem('dgp-cocina-pz')||'{}')); }catch(e){}
+const PZ_RAC=250, pzNdeC=c=>Math.max(1,Math.ceil(c*PZ_RAC/PZ.g-1e-9)), pzCdeN=n=>Math.max(1,Math.floor(n*PZ.g/PZ_RAC+1e-9));
+if(!(PZ.c>0)) PZ.c=pzCdeN(PZ.n);
 const f0=n=>String(Math.round(n)), f1=n=>(Math.round(n*10)/10).toFixed(1).replace('.',','), f2=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',');
 function pzCalc(){ const total=PZ.n*PZ.g, y=PZ_LEV[PZ.t], harina=total/(1+PZ.h/100+PZ_SAL+y/100); return {total,y,harina,agua:harina*PZ.h/100,sal:harina*PZ_SAL,lev:harina*y/100}; }
 let TCG=null; try{ TCG=+localStorage.getItem('dgp-cocina-tcg')||null; }catch(e){}
@@ -232,10 +234,11 @@ function tomCalcHtml(){ const g=TCG||400, f1=n=>String(Math.round(n*10)/10).repl
    '<div class="ln2"><span>Sal</span><b>'+f1(g*0.007)+'-'+f1(g*0.01)+' g</b></div>'+
    '<div class="ln2"><span>Azúcar (opcional)</span><b>'+f1(g*0.005)+'-'+f1(g*0.01)+' g</b></div>'+
    '<div class="ln2"><span>Da para</span><b>'+Math.floor(g/80)+'-'+Math.floor(g/60)+' pizzas</b></div>'+
-   '<div class="meta" style="margin-top:6px">Para '+PZ.n+' '+(PZ.n===1?'pizza':'pizzas')+' necesitas '+(PZ.n*60)+'-'+(PZ.n*80)+' g de tomate.</div>'; }
+   '<div class="meta" style="margin-top:6px">Para '+PZ.n+' '+(PZ.n===1?'pizza':'pizzas')+' necesitas '+Math.round(PZ.n*PZ.g/250*60)+'-'+Math.round(PZ.n*PZ.g/250*80)+' g de tomate.</div>'; }
 function pintaCalc(){ return '<div class="pz">'+
+ '<div class="campo"><label>Comensales</label><div class="fila"><button id="pzCM" class="sm">−</button><b id="pzC" style="min-width:40px;text-align:center;font-size:1.3rem"></b><button id="pzCP" class="sm">+</button></div></div>'+
  '<div class="campo"><label>Número de pizzas</label><div class="fila"><button id="pzM" class="sm">−</button><b id="pzN" style="min-width:40px;text-align:center;font-size:1.3rem"></b><button id="pzP" class="sm">+</button></div></div>'+
- '<div class="campo"><label>Peso por pizza</label><div class="seg" id="pzG">'+[240,250,260].map(g=>'<button data-g="'+g+'">'+g+' g</button>').join('')+'</div></div>'+
+ '<div class="campo"><label>Tipo de pizza</label><div class="seg" id="pzG">'+[[250,'Normal · 250 g'],[300,'Extra · 300 g']].map(x=>'<button data-g="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="meta" id="pzGm" style="margin-top:4px"></div></div>'+
  '<div class="campo"><label>Hidratación: <b id="pzHv"></b></label><input type="range" id="pzH" min="60" max="65" step="0.5"></div>'+
  '<div class="campo"><label>Fermentación en frigorífico (3-4 °C)</label><div class="seg" id="pzT">'+[24,48,72].map(t=>'<button data-t="'+t+'">'+t+' h</button>').join('')+'</div></div>'+
  '<h3>Resultado</h3><div class="res" id="pzR"></div>'+
@@ -453,7 +456,7 @@ function pintaMontaje0(){ EL.mdone=EL.mdone||{}; let p=todasPizzas().find(x=>x.i
   {t:'Horneado',s:'',html:lineasHtml('tx-m3')}];
   const cur=S.findIndex((_,i)=>!EL.mdone[i]);
   return S.map((x,i)=>{ const hecho=!!EL.mdone[i], act=i===cur; return tarj('m'+i,i+1,x.t,x.s,act,x.html+'<button class="ck'+(hecho?' on':'')+'" data-md="'+i+'" aria-label="Hecho">'+(hecho?'✓':'')+'</button>',{hecho,act}); }).join('')+'<div class="fila" style="margin-top:10px"><button data-mrs="1">Empezar de nuevo</button></div>'; }
-function calcPizza(){ if(!$('pzN')) return; const c=pzCalc(); $('pzN').textContent=PZ.n; $('pzH').value=PZ.h; $('pzHv').textContent=String(PZ.h).replace('.',',')+' %';
+function calcPizza(){ if(!$('pzN')) return; const c=pzCalc(); $('pzN').textContent=PZ.n; $('pzC').textContent=PZ.c; $('pzGm').textContent=PZ.g===300?'Para estirar en la pala de 25 × 25 cm':''; $('pzH').value=PZ.h; $('pzHv').textContent=String(PZ.h).replace('.',',')+' %';
   document.querySelectorAll('#pzG button').forEach(b=>b.classList.toggle('on',+b.dataset.g===PZ.g)); document.querySelectorAll('#pzT button').forEach(b=>b.classList.toggle('on',+b.dataset.t===PZ.t));
   $('pzR').innerHTML='<div><small>Harina de fuerza Gallo</small><b>'+f0(c.harina)+' g</b></div><div><small>Agua</small><b>'+f0(c.agua)+' g</b></div><div><small>Sal</small><b>'+f1(c.sal)+' g</b></div><div><small>Levadura seca</small><b>'+f2(c.lev)+' g</b></div><div><small>Peso total de la masa</small><b>'+f0(c.total)+' g</b></div><div><small>Bolas</small><b>'+PZ.n+' × '+PZ.g+' g</b></div><div class="full"><small>Fermentación en frigorífico</small><b>'+PZ.t+' horas</b></div>';
   try{ localStorage.setItem('dgp-cocina-pz',JSON.stringify(PZ)); }catch(e){} }
@@ -525,7 +528,7 @@ $('main').onclick=e=>{ if(V==='pizza'){ const tp=e.target.closest('[data-tp]'); 
   if(b.dataset.tf){ const k=b.dataset.tf; TS.f[k]=tF(k)==='antes'?'despues':'antes'; guardaTS(); pintar(); return; }
   if(b.dataset.dgs){ const c=pzCalc(); U.diario=U.diario||[]; const p=todasPizzas().find(x=>x.id===PZSEL); U.diario.push({id:Date.now(),fecha:new Date().toISOString(),n:PZ.n,g:PZ.g,h:PZ.h,t:PZ.t,harina:f0(c.harina),agua:f0(c.agua),sal:f1(c.sal),lev:f2(c.lev),a1:!(EL.omit&&EL.omit[1]),a2:!(EL.omit&&EL.omit[3]),fridge:EL.fridge||null,pizza:p?p.nombre:'',nota:null,com:''}); guardaU('diario'); b.textContent='✓ Guardada en el Diario'; return; }
   if(b.dataset.dgx){ if(b.dataset.c!=='1'){ b.dataset.c='1'; b.textContent='¿Seguro?'; return; } U.diario=(U.diario||[]).filter(x=>String(x.id)!==b.dataset.dgx); guardaU('diario'); pintar(); return; }
-  if(b.dataset.dgr){ const d=(U.diario||[]).find(x=>String(x.id)===b.dataset.dgr); if(d){ PZ.n=d.n; PZ.g=d.g; PZ.h=d.h; PZ.t=d.t; EL.omit={1:!d.a1,3:!d.a2}; EL.done={}; EL.open={}; EL.fridge=null; guardaEL(); PZV='calc'; pintar(); $('main').scrollTop=0; } return; }
+  if(b.dataset.dgr){ const d=(U.diario||[]).find(x=>String(x.id)===b.dataset.dgr); if(d){ PZ.n=d.n; PZ.g=d.g; PZ.c=pzCdeN(d.n); PZ.h=d.h; PZ.t=d.t; EL.omit={1:!d.a1,3:!d.a2}; EL.done={}; EL.open={}; EL.fridge=null; guardaEL(); PZV='calc'; pintar(); $('main').scrollTop=0; } return; }
   if(b.dataset.te){ editTxt(b.dataset.te); return; }
   if(b.dataset.nt){ formTopping(); return; }
   if(b.dataset.nte){ formTopping(TOPf().find(x=>x.k===b.dataset.nte)); return; }
@@ -549,7 +552,7 @@ $('main').onclick=e=>{ if(V==='pizza'){ const tp=e.target.closest('[data-tp]'); 
   if(b.dataset.tg){ const n=+b.dataset.tg, t=TM[n]||(TM[n]={run:false,rem:DUR[n],end:0}); if(t.run){ t.rem=(t.end-Date.now())/1000; t.run=false; } else { if(t.rem<=0) t.rem=DUR[n]; t.end=Date.now()+t.rem*1000; t.run=true; } pintar(); return; }
   if(b.dataset.tr){ delete TM[+b.dataset.tr]; pintar(); return; }
   if(b.dataset.fn){ EL.fridge=new Date().toISOString(); guardaEL(); pintar(); return; }
-  if(b.dataset.rs){ EL.done={}; EL.open={}; EL.omit={}; EL.fridge=null; TM={}; guardaEL(); pintar(); return; } if(b.id==='pzM') PZ.n=Math.max(1,PZ.n-1); else if(b.id==='pzP') PZ.n=Math.min(20,PZ.n+1); else if(b.dataset.g) PZ.g=+b.dataset.g; else if(b.dataset.t) PZ.t=+b.dataset.t; else if(b.id==='pzSave'){ guardaPizza(b); return; } calcPizza(); return; }
+  if(b.dataset.rs){ EL.done={}; EL.open={}; EL.omit={}; EL.fridge=null; TM={}; guardaEL(); pintar(); return; } if(b.id==='pzM'){ PZ.n=Math.max(1,PZ.n-1); PZ.c=pzCdeN(PZ.n); } else if(b.id==='pzP'){ PZ.n=Math.min(60,PZ.n+1); PZ.c=pzCdeN(PZ.n); } else if(b.id==='pzCM'){ PZ.c=Math.max(1,PZ.c-1); PZ.n=pzNdeC(PZ.c); } else if(b.id==='pzCP'){ PZ.c=Math.min(60,PZ.c+1); PZ.n=pzNdeC(PZ.c); } else if(b.dataset.g){ PZ.g=+b.dataset.g; PZ.n=pzNdeC(PZ.c); } else if(b.dataset.t) PZ.t=+b.dataset.t; else if(b.id==='pzSave'){ guardaPizza(b); return; } calcPizza(); return; }
   const c=e.target.closest('.card'); if(c){ abrir(c.dataset.id); return; } const b=e.target.closest('button'); if(!b) return;
   if(b.id==='addI'){ const i=$('nuevoI'), v=i.value.trim(); if(!v) return; U[b.dataset.k].push({t:v,ok:false}); guardaU(b.dataset.k); pintar(); $('nuevoI').focus(); }
   else if(b.dataset.quita){ const k=b.dataset.quita; U[k]=U[k].filter(x=>!x.ok); guardaU(k); pintar(); }
@@ -580,7 +583,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&$('sheet
 <script>
 /* Actualización automática */
 (function(){
-  var BUILD='V7.44', ROOT='../';
+  var BUILD='V7.45', ROOT='../';
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
   async function recargar(){ intentos(intentos()+1); try{ await fetch(location.href.split('#')[0],{cache:'reload'}); }catch(e){} location.reload(); }

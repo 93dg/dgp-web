@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (24)</span><span>Estilos de ropa v0.16, tras el vídeo de prueba de la v0.15. Al sacarla del maletero ya no se pasea 6 s con la mochila en la mano: en cuanto acaba de sacarla hace el gesto del juego de echársela a la espalda (clip trans_to_back_2h de la mochila, el que encontró el mod Daypack) y a los 2/3 del gesto pasa a la espalda. Para Lucía la mochila va 3,5 cm más pegada (la posición de Daypack está medida en Jason). La bolsa de deporte va también en la columna, pegada a la espalda (en la raíz del cuerpo se movía sola como una joroba). Dentro del coche no se ve (atravesaba el asiento). Al dejarla, se la quita con el gesto del juego, la coge en la mano y la mete en el maletero con la tarea del juego de guardar bolsas. Llevando una, en el maletero salen también las demás para cambiarla. B en Ropa vuelve a Artículos sin quitar la pestaña Ropa. Pendiente: las correas de la mochila. Copias: copias_ropa\estilos_ropa v0.15.luau, pCloud 1 Mis mods\Estilos de ropa v0.16 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (23)</span><span>Estilos de ropa v0.15. Decidido con Daniel: la bolsa o mochila del maletero es suya, para llevar ropa (por litros), y no es la bolsa de los robos, que la saca el juego al robar y se vende. En el maletero, al soltar LB con una elegida, el personaje hace la tarea del juego de sacar una bolsa del maletero, con su animación (el coche entrega una bolsa del modelo y aspecto elegidos, como en Hitch Your Stash y Trailer Hoes); al acabar, el mod la pasa a la espalda: la mochila en el sitio medido por el mod Daypack (hueso SKEL_Spine4) y la bolsa de deporte detrás, sin ocupar el hueco de llevar bolsa del juego. Con VACÍO se deja en el coche con lo que lleva dentro. El aspecto 49817119 se quita de la lista porque con él el juego saca una bolsa guardada de verdad. La bolsa de los robos vuelve a ser la del juego. Pendiente: soltarla y recogerla con triángulo. Copias: copias_ropa\estilos_ropa v0.14.luau, pCloud 1 Mis mods\Estilos de ropa v0.15 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (22)</span><span>Estilos de ropa v0.14. Arreglos tras el vídeo de fallos: si ya llevas una bolsa, el hueco de Bolsas la muestra con sus litros (antes salía vacío por un fallo al comparar mayúsculas del modelo); al cerrar, Ropa se desvanece a la vez que la rueda del juego (0,11 s, medido en el vídeo a 60 imágenes por segundo) y ya no asoma Artículos debajo; los estilos que el juego no nombra salen como «Estilo 3» en vez de «Estilo aún sin nombre», y el pañuelo bajado es «Bajado al cuello»; las bolsas toman el nombre que les da el juego y un dibujo del color de ese nombre. Investigado el botón apagado al recoger una bolsa del suelo: en el juego una bolsa vacía no existe (el juego la borra en cuanto se queda vacía), por eso una bolsa vacía creada por el mod no se puede recoger. Pendiente de decidir cómo seguir. Copias: copias_ropa\estilos_ropa v0.13.luau, pCloud 1 Mis mods\Estilos de ropa v0.14 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (21)</span><span>Estilos de ropa v0.13 y nuevo mod «Bolsas del juego» v0.1 (plugins\bolsas_juego.asi). En el maletero, el hueco de Bolsas sale vacío con su «+» si no llevas ninguna; con LT/RT se pasa a la mochila o a una de las 19 bolsas de alijo y, al soltar LB, el juego te la da. La bolsa es la del propio juego (objeto «kit» creado con _CREATE_KIT_OBJECT_ASYNC y puesto en el hombro con TASK_CARRIABLE, como hace VITrainer): llevarla, el coche, soltarla con B y recogerla es del juego. Código adaptado de VITrainer (GPL-3.0); el fuente va en pCloud con la licencia. La mochila usa la forma de llevarla que vio Daypack (F2ED335C) y queda por comprobar en partida; si el juego no la acepta, se borra sin tocar nada y queda apuntado.</span></div>
@@ -623,7 +624,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.64</span></p>
+<p class="pie"><span id="version">V7.65</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -652,7 +653,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.64', ROOT='../';
+  var BUILD='V7.65', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

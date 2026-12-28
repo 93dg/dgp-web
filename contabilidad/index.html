@@ -418,7 +418,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.34</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.35</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -792,8 +792,7 @@ function deudaBloque(){
    <span style="display:flex;align-items:center;gap:8px"><b class="num ${R.total>0?'neg':'pos'}" style="font-size:1.15rem">${f2(Math.abs(R.total))}</b><span style="display:inline-flex;transform:rotate(${ab?180:0}deg);transition:transform .15s">${ic('M6 9l6 6 6-6')}</span></span></button>
    ${ab?`<div style="margin-top:10px">${fila('Deuda anterior',R.previo)}${fila('Alquiler',R.alq,R.meses+' meses')}${fila('Compartidos, parte de DG',R.comp)}${fila('De DG al 100 %',R.mio)}${fila('Pagos',-R.pagos)}${(()=>{const L=mvDRaw.filter(r=>r.datos&&!r.datos.s&&['comp','mio','pago'].includes(r.datos.t)).map(r=>{const d=r.datos,i=Number(d.i)||0,ef=d.t==='pago'?-i:d.t==='mio'?-i:-i*(d.pm!=null?Number(d.pm):.5);return {f:d.f||'',c:d.c||'',ef,por:d.t==='pago'?'Pago de DG':d.t==='mio'?(i>0?'DV recibe dinero de DG':'DV paga algo de DG'):(i>0?'Ingreso compartido':'DV paga un gasto compartido')}}).filter(x=>Math.abs(x.ef)>=0.005).sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0).slice(0,8);
      return L.length?`<h4 style="margin:14px 0 4px">Últimos cambios</h4>`+L.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.c)}</span><span class="m" style="font-size:.75rem">${fesp(x.f)} · ${x.por}</span></span><b class="num ${x.ef>0?'neg':'pos'}">${x.ef>0?'+':'−'}${f2(Math.abs(x.ef))}</b></div>`).join(''):''})()}
-   ${R.np?`<p class="m" style="font-size:.78rem;margin:8px 0 0">${R.np} movimientos de BBDV pendientes de revisar.</p>`:''}
-   <button class="chip" data-dgdvver style="margin-top:10px">Ver detalle</button></div>`:''}</div>`;
+   ${R.np?`<p class="m" style="font-size:.78rem;margin:8px 0 0">${R.np} movimientos de BBDV pendientes de revisar.</p>`:''}</div>`:''}</div>`;
 }
 function pintarStats(){
   const el=$('v-mov');
@@ -1355,7 +1354,6 @@ mvOn('click',e=>{
   if(b=q('[data-stm]')){const ms=[...new Set(mvR.map(m=>m.f.slice(0,7)))].sort();const i=ms.indexOf(stMes)+Number(b.dataset.stm);if(ms[i]){stMes=ms[i];stCat=null}return pintarMov()}
   if(b=q('[data-mvregq]')){const id=b.dataset.mvregq,r=mvReglas.find(x=>x.id===id);sb.from('reglas_mov').update({activa:false}).eq('id',id).then(({error})=>{if(error){toast('Error al guardar. Inténtalo de nuevo');return}mvReglas=mvReglas.filter(x=>x.id!==id);pintarMov();toast('Regla quitada',async()=>{await sb.from('reglas_mov').update({activa:true}).eq('id',id);await mvCargarReglas();pintarMov()})});return}
   if(b=q('[data-dgdv]')){setUI('deuda_ab',!UI.deuda_ab);return pintarMov()}
-  if(b=q('[data-dgdvver]')){const ds=secs.find(x=>x.slug==='deuda-diana');if(ds)abrir(ds.slug);return}
   if(b=q('[data-stq]')){stQuien=b.dataset.stq;stCat=null;return pintarMov()}
   if(b=q('[data-stgo]')){stMes=b.dataset.stgo;stCat=null;return pintarMov()}
   if(b=q('[data-stc]')){stCat=stCat===b.dataset.stc?null:b.dataset.stc;return pintarMov()}
@@ -2292,7 +2290,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.34', ROOT='../';
+  var BUILD='V7.35', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

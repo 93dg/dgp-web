@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (15)</span><span class="v">Vídeo del 28/12 (12:42) con la bolsa de alijo: el juego ya tiene su propio hueco «Bolsas» en Artículos (abajo del todo). Ahí sale la bolsa que llevas, con su dibujo, el panel de capacidad (narcóticos, joyas, billetes marcados), «Soltar» con B, y arriba a la derecha el dinero que llevas en ella. La bolsa se lleva en la mano, con animaciones propias para subir y bajar del coche y para guardarla. Conclusión: la mochila tiene que entrar en ese sistema del juego, y el hueco «Bolsas» de Ropa sobraría cuando funcione. La sonda anterior no sirvió porque el registro corta las líneas largas; rehecha con una línea corta por cosa: bolsas en el inventario del jugador, de cada personaje y del coche (incluidas las ocultas), y los objetos que tienes encima o pegados</span></div>
 <div class="fila"><span class="n">28/12 (14)</span><span class="v">Resultado de la prueba de Daniel con la bolsa de alijo (cogerla del maletero, subir y bajar del coche, guardarla): el juego no la mete en el inventario (el jugador y el coche siguen con 0 bolsas): la lleva como un objeto del mundo, con sus animaciones propias. La sonda ahora apunta también los objetos que tienes encima o pegados (modelo y si van pegados), para saber qué objeto es. Siguiente paso: probar si el modelo de mochila del juego dejado en el suelo sale con el botón de coger propio del juego</span></div>
 <div class="fila"><span class="n">28/12 (13)</span><span class="v">Mochila: funciona, pero Daniel quiere el sistema propio del juego para las bolsas (cómo se lleva puesta, el gesto de quitársela al entrar en el coche, soltarla y poder recogerla del suelo con su botón), no un objeto pegado al cuerpo a nuestra manera. El juego no da una bolsa directamente; hay que averiguar cómo la pasa del maletero al jugador. Añadida una sonda que solo mira: junto al maletero abierto, cada 2 s, cuántas bolsas de cada tipo hay en el inventario del coche y en el del jugador, apuntando solo los cambios (para ver qué hace el juego al coger una bolsa de alijo con su propio menú del maletero)</span></div>
 <div class="fila"><span class="n">28/12 (12)</span><span class="v">Vídeo del 28/12 (12:17): el juego aceptaba la petición de dar la bolsa pero no llegaba nunca al inventario (el juego no da bolsas así). Cambio de sistema: las bolsas del maletero las lleva el mod y se ven en el cuerpo (el objeto del propio juego sujeto al personaje con el módulo de VISE para llevar objetos): mochila a la espalda, bolsa de deporte cruzada a la espalda, bolsa de tela y maletín al costado; lo que cabe va por litros; se guarda entre partidas. Coger como en el Arsenal del juego (ejemplo de Daniel con las armas): el hueco de bolsas, junto al maletero, empieza en «Vacío» con una cruz fina, y con LT y RT pasas por las bolsas; la que se ve es la que llevas, sin pulsar nada más; volver a «Vacío» la deja en el maletero con lo que lleve dentro. Debajo, 0 / 4 como el juego. Si te matan, la bolsa y lo que llevaba se pierden; en el maletero siempre hay otra. El hueco 8 queda solo para bolsas (guantes, muñequera y toalla pasan a «Joyas y accesorios»). La bolsa genérica se quita por no tener modelo propio. La pastilla RB, un poco mayor (la del juego asomaba por la esquina). Copiado el módulo de VISE body_prop a Vodka 2. Pendiente de ver: que la bolsa quede bien colocada en el cuerpo</span></div>
@@ -614,7 +615,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.48</span></p>
+<p class="pie"><span id="version">V7.49</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -643,7 +644,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.48', ROOT='../';
+  var BUILD='V7.49', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

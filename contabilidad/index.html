@@ -240,10 +240,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .fch svg{width:12px;height:12px}
 .fch input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .pls{display:flex;gap:5px;flex-wrap:nowrap}
-.pl{flex:1 1 auto;text-align:center;white-space:nowrap;border:1px solid var(--bd);border-radius:999px;padding:6px 8px;font-weight:700;font-size:.86rem;background:transparent;color:var(--mut)}
-.pl.gasto.on{background:color-mix(in srgb,var(--neg) 25%,transparent);border-color:var(--neg);color:var(--tx)}
-.pl.ingreso.on{background:color-mix(in srgb,var(--pos) 25%,transparent);border-color:var(--pos);color:var(--tx)}
-.pl.pDG.on{background:#2f6df6;border-color:#2f6df6;color:#fff}.pl.pDV.on{background:#c77ddb;border-color:#c77ddb;color:#fff}.pl.pDC.on{background:#fff;border-color:#fff;color:#111}
+.pl{flex:1 1 auto;text-align:center;white-space:nowrap;border:1.5px solid;border-radius:999px;padding:6px 8px;font-weight:700;font-size:.86rem;opacity:1}
+.pl.gasto{border-color:#e5484d;background:rgba(229,72,77,.22);color:var(--tx)}
+.pl.ingreso{border-color:#30a46c;background:rgba(48,164,108,.22);color:var(--tx)}
+.pl.pDG{border-color:#2f6df6;background:rgba(47,109,246,.25);color:var(--tx)}
+.pl.pDV{border-color:#c77ddb;background:rgba(199,125,219,.25);color:var(--tx)}
+.pl.pDC{border-color:#9aa0a6;background:rgba(160,160,160,.22);color:var(--tx)}
+.pl.on{color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.pl.gasto.on{background:#e5484d}.pl.ingreso.on{background:#30a46c}.pl.pDG.on{background:#2f6df6}.pl.pDV.on{background:#c77ddb}.pl.pDC.on{background:#fff;color:#111;border-color:#fff}
 .pls .sep{width:1px;background:var(--bd);margin:2px 4px}
 .mvap{position:relative}
 .mvap::before{content:'';position:absolute;left:-12px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--ac)}
@@ -280,9 +284,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .chips{display:flex;gap:6px 8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{border:1px solid var(--bd);border-radius:999px;padding:5px 13px;color:var(--tx);font-weight:500;font-size:.88rem}
 .chip.on{border-color:var(--ac);font-weight:700}
-.chip.chc{border-color:hsl(var(--h) 55% 52% / .55);background:hsl(var(--h) 60% 50% / .10)}
-.chip.chc.chs{border-color:hsl(var(--h) 55% 52% / .35);background:hsl(var(--h) 60% 50% / .05)}
-.chip.chc.on{border-color:hsl(var(--h) 70% 60%);background:hsl(var(--h) 65% 50% / .32);box-shadow:inset 0 0 0 1px hsl(var(--h) 70% 60%)}
+.chip.chc{border-color:hsl(var(--h) 75% 58%);background:hsl(var(--h) 70% 50% / .30);color:var(--tx)}
+.chip.chc.chs{border-color:hsl(var(--h) 70% 58% / .8);background:hsl(var(--h) 70% 45% / .20)}
+.chip.chc.on{border-color:hsl(var(--h) 85% 70%);background:hsl(var(--h) 75% 50%);color:#fff;box-shadow:0 0 0 2px hsl(var(--h) 85% 65% / .45)}
 .chip.chc.del{border-color:var(--neg)}
 .chip:hover{background:var(--s2);filter:none}
 .hero{display:grid;grid-template-columns:1fr;gap:22px;padding:22px;border:1px solid var(--bd);border-radius:22px;background:linear-gradient(155deg,var(--s2),var(--s1));margin-bottom:18px}
@@ -418,7 +422,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.21</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.22</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -2277,7 +2281,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.21', ROOT='../';
+  var BUILD='V7.22', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

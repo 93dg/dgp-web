@@ -106,9 +106,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .sgc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:3px;margin:0 0 14px}
 .sgc button{border:0;padding:10px 6px;border-radius:9px;font-weight:600;font-size:.9rem;color:var(--mut);text-align:center}
 .sgc button.on{background:var(--s2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.tb2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--bd);margin:0 0 12px}
+.tb2{display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,1fr) auto;border-bottom:1px solid var(--bd);margin:0 0 12px}
 .tb2 button{border-radius:0;padding:12px 4px 11px;font-weight:600;font-size:.92rem;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center;display:flex;justify-content:center;align-items:center;gap:6px}
 .tb2 button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.tb2 .tbi{flex:0 0 auto;padding-left:14px;padding-right:14px}.tb2 .tbi svg{width:20px;height:20px}
 .tb2 i{font-style:normal;font-size:.72rem;font-weight:700;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--warn);color:#000}
 .flt{display:flex;gap:8px;align-items:center;margin:0 0 12px}
 .flt .sgc{flex:1;margin:0}
@@ -417,7 +418,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.33</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.34</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -946,7 +947,7 @@ function pintarMov(){
   const n={pendiente:0,revisar:0,confirmado:0};base.forEach(m=>n[m.est]++);
   const L=base.filter(m=>m.est===mvEst);
   let h=VISTA()+`<div class="flt"><div class="sgc">${[['','Todas'],['b','BBDG'],['d','BBDV'],['s','SAB'],['e','EFE']].map(([k,t])=>`<button data-mvc="${k}" class="${mvCta===k?'on':''}">${k?ctaB(k):t}</button>`).join('')}</div><button class="ibt ${mvCatOp?'on':''}" data-mvcats aria-label="Categorías">${ic('M3 12V4h8l10 10-8 8zM7.5 8h.01')}</button></div>
-  <div class="tb2">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<i>${n[k]}</i>`:''}</button>`).join('')}</div>`;
+  <div class="tb2">${[['pendiente','Pendientes'],['revisar','Revisar'],['confirmado','Confirmados']].map(([k,t])=>`<button data-mve="${k}" class="${mvEst===k?'on':''}">${t}${k!=='confirmado'&&n[k]?`<i>${n[k]}</i>`:''}</button>`).join('')}<button data-mve="prog" class="tbi ${mvEst==='prog'?'on':''}" aria-label="Programados" title="Programados">${ic('M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v5M3 6v13a2 2 0 0 0 2 2h6M17 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 15.5V17l1 1')}</button></div>`;
   if(mvCatOp){
     const pp=(nom,ren,id,isSub)=>ren?`<input class="chip-in${isSub?' chs':''}" ${isSub?'data-mvrensub':'data-mvren'}="${esc(id)}" value="${esc(nom)}" style="width:${Math.max(6,nom.length+3)}ch" aria-label="Nuevo nombre" enterkeyhint="done">`
       :`<span class="chip chc chx${isSub?' chs':''}${mvDelPend===id?' del':''}" style="--h:${hueC(isSub?id.split('|')[0]:nom)}"><button class="chn" ${isSub?'data-mvpanrensub':'data-mvpanren'}="${esc(id)}">${esc(nom)}</button><button class="chxx" ${isSub?'data-mvdelsub':'data-mvdel'}="${esc(id)}" aria-label="${mvDelPend===id?'Confirmar eliminar':'Eliminar'} ${esc(nom)}">${mvDelPend===id?'Eliminar':'×'}</button></span>`;
@@ -956,6 +957,7 @@ function pintarMov(){
   }
   if(mvEst==='revisar')L.sort((a,b)=>((Date.parse(b.ra)||0)-(Date.parse(a.ra)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
   if(mvEst==='confirmado')L.sort((a,b)=>((Date.parse(b.ca)||0)-(Date.parse(a.ca)||0))||(a.f<b.f?1:a.f>b.f?-1:0));
+  if(mvEst==='prog'){el.innerHTML=h+progLista();efeHost();return}
   if(!L.length){el.innerHTML=h+'<div class="bg"><p class="m">Sin movimientos</p></div>';efeHost();return}
   h+='<div class="bg">'+L.slice(0,mvMax).map(mvRow).join('')+'</div>';
   if(L.length>mvMax)h+=`<button class="chip" data-mvmas style="margin:6px auto;display:block">Mostrar más (${L.length-mvMax})</button>`;
@@ -1020,6 +1022,14 @@ async function efeGenerar(){
     (ins||[]).forEach(x=>{const m={k:'e',pag:x.pagador||'DG',id:x.id,f:String(x.f),i:Number(x.i),c:x.c,cat:x.cat,pct:Number(x.pct??100),etq:x.etq||'',est:'confirmado',raw:x};mvSyncPago(m)});
   }
   return n;
+}
+let efeFinPend=null;
+function progLista(){
+  const per={semanal:'Cada semana',mensual:'Cada mes',anual:'Cada año'};
+  const L=Object.values(efeRec||{}).filter(r=>!mvCta||mvCta==='e').sort((a,b)=>{const x=efeSig(a.ultimo||a.inicio,a.periodo),y=efeSig(b.ultimo||b.inicio,b.periodo);return x<y?-1:x>y?1:0});
+  if(!L.length)return '<div class="bg"><p class="m">No hay movimientos programados. Créalos desde el + eligiendo una repetición.</p></div>';
+  return '<div class="bg">'+L.map(r=>{const prox=efeSig(r.ultimo||r.inicio,r.periodo),i=Number(r.i),pc=Number(r.pct??100),pg=r.pagador||'DG';
+    return `<div class="mvr">${avc(r.cat||'',r.c)}<div class="mvb"><div class="t">${esc(r.c||'')}</div><div class="s">${ctaB('e')} ${ppB(pg)} ${per[r.periodo]||r.periodo}</div><div class="s">Próximo ${fesp(prox)}${r.fin?' · hasta '+fesp(r.fin):' · sin fin'}</div><div class="s">${esc(r.cat||SINC)}${r.sub?' · '+esc(r.sub):''} · ${pc>=100?'DG 100 %':pc<=0?'DV 100 %':'DG '+pctT(pc)+' · DV '+pctT(100-pc)}</div>${r.nota?`<div class="s" style="font-style:italic">${esc(r.nota)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="a ${i<0?'neg':'pos'}" style="font-weight:700;color:var(${i<0?'--neg':'--pos'})">${nf(i,2)}</div><button class="chip chip-del ${efeFinPend===r.id?'on':''}" data-progfin="${r.id}">${efeFinPend===r.id?'Confirmar':'Terminar'}</button></div></div>`}).join('')+'</div>';
 }
 async function efeTerminar(id){
   const r=efeRec[id];if(!r)return;
@@ -1389,6 +1399,7 @@ mvOn('click',e=>{
   if(b=q('[data-eferep]')){if(mvNuevo){mvNuevo.per=b.dataset.eferep;if(!mvNuevo.per)mvNuevo.fin=''}return pintarMov()}
   if(b=q('[data-efesinfin]')){if(mvNuevo)mvNuevo.fin='';return pintarMov()}
   if(b=q('[data-efefin]')){efeTerminar(b.dataset.efefin);return}
+  if(b=q('[data-progfin]')){const id=b.dataset.progfin;if(efeFinPend===id){efeFinPend=null;efeTerminar(id)}else{efeFinPend=id;pintarMov();setTimeout(()=>{if(efeFinPend===id){efeFinPend=null;pintarMov()}},4000)}return}
   if(b=q('[data-efesg]')){if(mvNuevo){const sg=Number(b.dataset.efesg);if(sg!==mvNuevo.sg){mvNuevo.sg=sg;mvNuevoSync();mvE.sel=[];mvE.dev=''}}return pintarMov()}
   if(b=q('[data-mvetq]')){const k=b.dataset.mvetq;mvMenu=mvMenu===k?null:k;mvMenuNew=false;return pintarMov()}
   if(b=q('[data-mvetqv]')){const m=find(b.dataset.k);if(m)mvSetEtq(m,b.dataset.mvetqv);return}
@@ -2281,7 +2292,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.33', ROOT='../';
+  var BUILD='V7.34', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

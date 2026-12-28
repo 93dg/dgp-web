@@ -174,6 +174,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .sgc4 button{padding-left:4px;padding-right:4px;font-size:.84rem;white-space:nowrap}
 .flt .sgc button{white-space:nowrap;padding-left:5px;padding-right:5px;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .flt .sgc .pto{margin:0}
+#efe-fab{display:none!important}
+@media(min-width:900px){#efe-fab{display:grid!important}}
+.tabbar .tbadd{flex:0 0 64px;justify-content:center;border-top-color:transparent!important}
+.tabbar .tbadd i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ac);color:#111}
+.tabbar .tbadd i svg{width:26px;height:26px;stroke-width:2.6}
 #efe-fab{position:fixed;left:8px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;border-radius:0;background:none;border:0;box-shadow:none;color:var(--ac);display:grid;place-items:center;padding:0}
 #efe-fab svg{width:30px;height:30px;stroke-width:2.6;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 @media(min-width:900px){#efe-fab{bottom:24px;left:auto;right:24px}}
@@ -423,7 +428,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.62</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.63</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -531,7 +536,8 @@ async function cargarSecciones(){
   const items=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):s.tipo==='piso'?ic(TICO.i):s.tipo==='mov'?ic('M4 6h16M4 12h16M4 18h10'):icoSec(s)}<span>${esc(s.nombre)}</span></button>`).join('');
   $('nav').innerHTML=items;
   const tb=$('tabbar');tb.className='tabbar';tb.style.display='';
-  tb.innerHTML=items+`<button data-mas aria-pressed="false">${ic(TICO.mas)}<span>Más</span></button>`;
+  const it=APP.map(s=>`<button data-s="${s.slug}" aria-pressed="false">${s.tipo==='balance'?ic(TICO.bal):s.tipo==='piso'?ic(TICO.i):ic('M4 6h16M4 12h16M4 18h10')}<span>${esc(s.nombre)}</span></button>`);
+  tb.innerHTML=it[0]+it[1]+`<button class="tbadd" data-efeadd aria-label="Añadir movimiento en efectivo"><i>${ic('M12 5v14M5 12h14')}</i></button>`+it.slice(2).join('')+`<button data-mas aria-pressed="false">${ic(TICO.mas)}<span>Más</span></button>`;
   abrir((APP.find(s=>s.slug===UI.seccion)||APP[0]).slug);
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){try{localStorage.setItem('dgp-ultimo',g.dataset.go)}catch(_){}location.href=g.dataset.go;return}const b=e.target.closest('[data-s]');if(b&&(b.closest('#nav')||b.closest('#tabbar')))abrir(b.dataset.s)});
@@ -1808,9 +1814,9 @@ function abrirMas(){
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b){irA(b.dataset.dt);irArriba()}});
 $('tabbar').addEventListener('click',e=>{if(e.target.closest('[data-mas]'))abrirMas()});
 (()=>{const f=document.createElement('button');f.id='efe-fab';f.setAttribute('aria-label','Añadir movimiento en efectivo');f.innerHTML=ic('M12 5v14M5 12h14');document.body.appendChild(f);
-  f.addEventListener('click',async()=>{const t=document.querySelector('#tabbar [data-s="mov"],#nav [data-s="mov"]');const v=$('v-mov');
+  const go=async()=>{const t=document.querySelector('#tabbar [data-s="mov"],#nav [data-s="mov"]');const v=$('v-mov');
     if(t&&(!v||v.offsetParent===null)){t.click();for(let n=0;n<40&&!mvR.length;n++)await new Promise(r=>setTimeout(r,100))}
-    mvAbrirNuevo()})})();
+    mvAbrirNuevo()};f.addEventListener('click',go);$('tabbar').addEventListener('click',e=>{if(e.target.closest('[data-efeadd]'))go()})})();
 $('dlist').addEventListener('click',e=>{const mm=e.target.closest('[data-mes]');if(mm&&!mm.disabled){const ms=mesesG();mesG=ms[ms.indexOf(mesG)+Number(mm.dataset.mes)]||mesG;pintarLista();return}const b=e.target.closest('[data-goto]');if(b){if(b.dataset.visto&&avisoInf.length){sb.from('importaciones').update({visto:true}).in('id',avisoInf.map(x=>x.id)).then(()=>{});avisoInf=[]}irA(b.dataset.goto);irArriba()}});
 $('dtabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(b)irA(b.dataset.dt)});
 const ORD0={g:{k:'i',d:'desc'},m:{k:'f',d:'desc'},a:{k:'f',d:'asc'}};
@@ -2356,7 +2362,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.62', ROOT='../';
+  var BUILD='V7.63', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

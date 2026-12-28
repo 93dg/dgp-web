@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (2)</span><span class="v">Inventario realista, reglas de lo que llevas encima (dadas por Daniel). No se toca lo que el juego ya hace bien: un arma larga colgada, otra en la mano izquierda y casi cualquier cosa en la derecha (linterna, arma pequeña, bate). Sin mochila: una sola arrojadiza en total (granada, molotov o bomba adhesiva); una linterna sí, prismáticos y caña de pescar no; dos pistolas guardadas en el pantalón sí; el subfusil no cabe encima y cuenta como arma larga, salvo el pequeño (tipo Uzi), que va como una pistola; chaleco y paracaídas, puestos o nada, y quitártelos sin mochila es dejarlos en el suelo; gafas, gorra y gorro de tela siempre; el sombrero se puede llevar puesto, pero quitártelo sin mochila es dejarlo en el suelo y recogerlo luego, como en Red Dead Redemption. Con mochila, lo que quepa por litros y largo</span></div>
 <div class="fila"><span class="n">28/12</span><span class="v">Estilos de ropa v0.9p: fuera la prueba de estilos con Y (dependía demasiado de ti). En su lugar el mod le pregunta a la base de datos de objetos del propio juego por los textos de cada prenda que llevas (los nombres que pone el armario del juego) y lo apunta en el registro, solo leyendo; con eso se ponen los nombres sin que tengas que hacer nada. Mientras tanto, un estilo sin nombre pone «ESTILO AÚN SIN NOMBRE». Copia en pCloud, 1 Mis mods\Estilos de ropa v0.9p</span></div>
 <div class="fila"><span class="n">27/12 (18)</span><span class="v">Estilos de ropa v0.9o: cada estilo con su nombre según la prenda. Las prendas sin capucha (chaqueta, cazadora, americana, camisa…) ya no hablan de capucha: la normal es «Abierta» y la otra «Cerrada»; la camisa de cuadros atada a la cintura es «Anudada»; nunca salen dos estilos con el mismo nombre. Para nombrar los que faltan, prueba de estilos: Y en una prenda de Ropa y, al soltar LB, se pone cada estilo 3 s con su código arriba para grabarlo con F2; al acabar la ropa vuelve como estaba. Mochila realista aprobada (litros y largo, con margen). Copia en pCloud, 1 Mis mods\Estilos de ropa v0.9o</span></div>
 <div class="fila"><span class="n">27/12 (17)</span><span class="v">Mochila realista, más permisiva: las bolsas se llenan a presión y se deja asomar un poco (mochila 35 L y hasta 65 cm, bolsa de alijo 75 L y 90 cm, bolsa de deporte grande 110 L y 115 cm). En la mochila ya entra un subfusil o una recortada; en la bolsa de alijo, un fusil de asalto o una escopeta</span></div>
@@ -601,7 +602,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.25</span></p>
+<p class="pie"><span id="version">V7.26</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -630,7 +631,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.25', ROOT='../';
+  var BUILD='V7.26', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

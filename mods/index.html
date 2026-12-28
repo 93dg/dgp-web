@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (29)</span><span>Estilos de ropa v0.21, tras repasar el vídeo de la v0.19 a 3 imágenes por segundo (12 fallos apuntados). Mantener B cuenta tiempo real (con la rueda abierta el juego va a cámara lenta y costaba 2-4 s). Soltar: en vez del gesto propio (levantaba el brazo y la bolsa aparecía en el suelo) se pasa la bolsa a la mano con el sistema de llevar bolsas del juego y la suelta el juego (DETACH_CARRIABLE_ENTITY). Las correas rojas que pone el juego al llevar la mochila se quitan al soltarla o guardarla. Del maletero espera 2,5 s a que el juego acabe de sacarla antes del gesto, y si el juego la vuelve a coger en la mano, la devuelve a la espalda. Al abrir la rueda, la pestaña Ropa sale desde la primera imagen. Para el fundido al cerrar (sigue viéndose Artículos), el registro apunta qué dibuja Ropa en cada imagen tras cerrar. Copias: copias_ropa\estilos_ropa v0.20.luau, pCloud 1 Mis mods\Estilos de ropa v0.21 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (28)</span><span>Estilos de ropa v0.20, tras el vídeo de soltar y recoger. En el vídeo, la bolsa soltada tiene el aviso del propio juego «Y BOLSA», activo (no apagado): la saca del maletero la tarea del juego, así que el juego la reconoce. Salían dos avisos (el del juego y el «COGER» del mod) y el mod además lanzaba su propia tarea de coger, que con la mochila no llegaba a cogerla (se agachaba y no la cogía). Ahora la recoge el juego con su «Y BOLSA» y su animación; el mod ve que la tienes en la mano y te la echa a la espalda con la ropa que llevaba dentro. Se quita el «COGER» del mod. Las bolsas soltadas van en una lista: antes, si soltabas una y sacabas otra, la primera quedaba olvidada en el suelo. Copias: copias_ropa\estilos_ropa v0.19.luau, pCloud 1 Mis mods\Estilos de ropa v0.20 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (27)</span><span>Estilos de ropa v0.19. Soltar tu bolsa o mochila es como en Artículos del juego: en Ropa, sobre el hueco de Bolsas con la tuya puesta, B mantenido 0,8 s. Abajo a la derecha sale «SOLTAR» con la B en un círculo blanco y un aro gris que se va llenando de blanco mientras lo mantienes, igual que el aviso del juego (medido en el vídeo). Al llenarse se la quita con el gesto y la deja en el suelo sin esperar a cerrar la rueda. Se quita el X de la v0.18. Copias: copias_ropa\estilos_ropa v0.18.luau, pCloud 1 Mis mods\Estilos de ropa v0.19 y carpeta 7.</span></div>
 <div class="fila"><span class="n">28/12 (26)</span><span>Estilos de ropa v0.18: soltar y recoger tu bolsa o mochila. Fuera del maletero, en Ropa, en el hueco de Bolsas con la tuya puesta, X (SOLTAR) la deja en el suelo al cerrar la rueda: se la quita con el gesto del juego y a mitad la deja delante, a la izquierda, con su física; la ropa que llevaba dentro va con ella. El botón apagado del juego no sale para esa bolsa (_BLOCK_ENTITY_INTERACTION). Junto a ella sale abajo a la derecha «COGER (Y)», como los avisos del juego: con triángulo el personaje la recoge con la tarea de coger bolsas del juego (TASK_CARRIABLE) y se la echa a la espalda con el gesto; la ropa vuelve a estar dentro. Si la bolsa del suelo desaparece del mundo, se apunta en el registro. Copias: copias_ropa\estilos_ropa v0.17.luau, pCloud 1 Mis mods\Estilos de ropa v0.18 y carpeta 7.</span></div>
@@ -628,7 +629,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.69</span></p>
+<p class="pie"><span id="version">V7.70</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -657,7 +658,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.69', ROOT='../';
+  var BUILD='V7.70', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

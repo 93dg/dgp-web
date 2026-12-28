@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (16)</span><span class="v">Vídeo del 28/12 (12:53) y registro: la bolsa de alijo que lleva el personaje es el objeto del juego «prop_am_con_bag_player_duffle_01a» (el mismo modelo que la bolsa de deporte), pegado a la mano; con dos bolsas, dos objetos (uno en cada mano, 1 / 2 en Artículos); al soltarla queda en el suelo con su botón para cogerla. El juego tiene un sistema de objetos «cargables» para esto. Prueba nueva: en el maletero, en Ropa, eliges la bolsa con LT y RT y al cerrar la rueda se deja en el suelo a tus pies con su modelo del juego, marcada como cargable y con su objeto (mochila, bolsa de deporte, de tela o maletín), para cogerla con el botón propio del juego. Ya no se pega la bolsa al cuerpo a nuestra manera. Lo que cabe (litros) se calcula con las bolsas del juego que llevas pegadas; si las guardas junto al maletero, lo de dentro se queda en el maletero; si te matan, se pierde lo de dentro</span></div>
 <div class="fila"><span class="n">28/12 (15)</span><span class="v">Vídeo del 28/12 (12:42) con la bolsa de alijo: el juego ya tiene su propio hueco «Bolsas» en Artículos (abajo del todo). Ahí sale la bolsa que llevas, con su dibujo, el panel de capacidad (narcóticos, joyas, billetes marcados), «Soltar» con B, y arriba a la derecha el dinero que llevas en ella. La bolsa se lleva en la mano, con animaciones propias para subir y bajar del coche y para guardarla. Conclusión: la mochila tiene que entrar en ese sistema del juego, y el hueco «Bolsas» de Ropa sobraría cuando funcione. La sonda anterior no sirvió porque el registro corta las líneas largas; rehecha con una línea corta por cosa: bolsas en el inventario del jugador, de cada personaje y del coche (incluidas las ocultas), y los objetos que tienes encima o pegados</span></div>
 <div class="fila"><span class="n">28/12 (14)</span><span class="v">Resultado de la prueba de Daniel con la bolsa de alijo (cogerla del maletero, subir y bajar del coche, guardarla): el juego no la mete en el inventario (el jugador y el coche siguen con 0 bolsas): la lleva como un objeto del mundo, con sus animaciones propias. La sonda ahora apunta también los objetos que tienes encima o pegados (modelo y si van pegados), para saber qué objeto es. Siguiente paso: probar si el modelo de mochila del juego dejado en el suelo sale con el botón de coger propio del juego</span></div>
 <div class="fila"><span class="n">28/12 (13)</span><span class="v">Mochila: funciona, pero Daniel quiere el sistema propio del juego para las bolsas (cómo se lleva puesta, el gesto de quitársela al entrar en el coche, soltarla y poder recogerla del suelo con su botón), no un objeto pegado al cuerpo a nuestra manera. El juego no da una bolsa directamente; hay que averiguar cómo la pasa del maletero al jugador. Añadida una sonda que solo mira: junto al maletero abierto, cada 2 s, cuántas bolsas de cada tipo hay en el inventario del coche y en el del jugador, apuntando solo los cambios (para ver qué hace el juego al coger una bolsa de alijo con su propio menú del maletero)</span></div>
@@ -615,7 +616,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.49</span></p>
+<p class="pie"><span id="version">V7.50</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -644,7 +645,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.49', ROOT='../';
+  var BUILD='V7.50', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

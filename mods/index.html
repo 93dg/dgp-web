@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (20)</span><span>Estilos de ropa v0.12. Fuera la bolsa pegada a la espalda (flotaba, sin animaciones y sin poder soltarla). Las bolsas pasan a ser las del propio juego: en el maletero, el hueco de Bolsas elige con LT/RT el aspecto de la bolsa de alijo que da el juego (la de siempre, la mochila de la misión Dealer's Choice si el juego la acepta y las 19 bolsas de alijo del juego), y se coge con el botón propio del maletero; llevarla en la mano, subir y bajar del coche, soltarla con B y recogerla lo hace el juego. Investigado en la comunidad: Too Much Baggage (sjackp) y VITrainer (MERCYisHERE) cambian el aspecto con PED::_SET_PRESET_OUTFIT_FOR_PED (el juego comprueba el aspecto y dice si lo acepta); VITrainer documenta TASK_CARRIABLE (bolsa, config F381087C, personaje, punto 831E3BE5, 0) y _CREATE_KIT_OBJECT_ASYNC; Daypack (Maxello1) documenta la mochila del juego (modelo prop_am_con_bag_player_rucksack_01a, aspecto 657CEB41, config F2ED335C, animaciones med_rucksack).</span></div>
 <div class="fila"><span class="n">28/12 (19)</span><span>Estilos de ropa v0.11. Bolsas: en el maletero vuelven el «+» y las 4 bolsas (mochila 35 L, deporte 110 L, tela 18 L, maletín 10 L); con LT/RT se coge la que se ve, sin más botones; de momento se lleva a la espalda o al costado y se pierde al morir. Pañuelo: en Ropa salen también los pañuelos, gafas, gorras, máscaras, bragas de cuello y joyas que el juego dice que llevas encima, aunque nunca te los hayas puesto, con Poner y Quitar (si el juego contara todo el armario, más de 12, no se usa y queda apuntado). Nuevo mod de prueba «Rastreo de bolsas» (plugins): solo mira y apunta qué hace el propio juego con la bolsa de alijo (coger del maletero, subir y bajar del coche, soltar con B, recoger), para hacer las bolsas con su sistema; no da órdenes al juego y se apaga solo a los 45 minutos. No pasa a la carpeta del otro PC.</span></div>
 <div class="fila"><span class="n">28/12 (18)</span><span>Nueva carpeta en pCloud «7 Mods Instalados»: todos los mods tal como están instalados ahora (VISE, plugins, scripts, iconos, mods y perfiles), sin registros, copias ni datos de este PC. Se copia entera en la carpeta del juego del otro PC (Vodka Continued: su carpeta; LarpMoreBetter: bin). El actualizador (v3) la pone al día solo cada 2 horas, sin borrar nada.</span></div>
 <div class="fila"><span class="n">28/12 (17)</span><span class="v">Error mío: la prueba de dejar la bolsa en el suelo como objeto cargable colgó el juego (el registro muestra el fallo al llamar a la función del juego que asigna el objeto a la bolsa con un dato que no era el que espera). Quitada entera: ya no se saca ninguna bolsa al suelo ni se toca nada de los objetos cargables, y el hueco de bolsas del maletero en Ropa se quita por ahora. Lo que queda de bolsas: solo mira qué bolsas del juego llevas encima para los litros. Además, la foto del fondo para tapar el texto del centro fallaba desde la segunda partida (el juego no deja sobrescribir la foto anterior): ahora cada foto lleva un nombre nuevo</span></div>
@@ -619,7 +620,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.54</span></p>
+<p class="pie"><span id="version">V7.55</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -648,7 +649,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.54', ROOT='../';
+  var BUILD='V7.55', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

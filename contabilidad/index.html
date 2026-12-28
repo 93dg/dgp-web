@@ -418,7 +418,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.55</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.56</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -797,13 +797,13 @@ function deudaBloque(){
    ${R.np?`<p class="m" style="font-size:.78rem;margin:8px 0 0">${R.np} movimientos de BBDV pendientes de revisar.</p>`:''}</div>`:''}</div>`;
 }
 function granjaBloque(){
-  const L=mvR.filter(m=>(m.k==='b'||m.k==='e')&&stShareGR(m)).map(m=>{const p=mvProp(m),pc=Number(p.pct??100);return {m,ef:Math.round(m.i*(1-pc/100)*100)/100}}).filter(x=>x.ef).sort((a,b)=>a.m.f<b.m.f?1:-1);
+  const L=mvR.filter(m=>(m.k==='b'||m.k==='e')&&stShareGR(m)).map(m=>{const p=mvProp(m),pc=Number(p.pct??100),ef=m.i>0?m.i/2:pc>=100?m.i:m.i*(1-pc/100);return {m,ef:Math.round(ef*100)/100}}).filter(x=>x.ef).sort((a,b)=>a.m.f<b.m.f?1:-1);
   const tot=Math.round(L.reduce((a,x)=>a+x.ef,0)*100)/100,ab=!!UI.granja_ab,cob=L.filter(x=>x.ef>0).reduce((a,x)=>a+x.ef,0),pag=L.filter(x=>x.ef<0).reduce((a,x)=>a-x.ef,0);
   const fila=(t,v)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--bd)"><span>${t}</span><b class="num">${f2(v)}</b></div>`;
   return `<div class="bg"><button data-granja aria-expanded="${ab}" style="display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:0;color:inherit;text-align:left">
    <span><b>Cuentas con AG</b><span class="m" style="display:block;font-size:.78rem">${tot>0?'DG debe a AG':tot<0?'AG debe a DG':'En paz'}</span></span>
    <span style="display:flex;align-items:center;gap:8px"><b class="num ${tot>0?'neg':'pos'}" style="font-size:1.15rem">${f2(Math.abs(tot))}</b><span style="display:inline-flex;transform:rotate(${ab?180:0}deg)">${ic('M6 9l6 6 6-6')}</span></span></button>
-   ${ab?`<div style="margin-top:10px">${fila('Parte de AG en lo cobrado',cob)}${fila('Pasado a AG',-pag)}${L.length?`<h4 style="margin:14px 0 4px">Movimientos</h4>`+L.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.m.c)}${x.m.nota?' · '+esc(x.m.nota):''}</span><span class="m" style="font-size:.75rem">${fesp(x.m.f)} · ${x.ef>0?'Parte de AG cobrada por DG':'Pasado a AG'}${x.m.est!=='confirmado'?' · sin confirmar':''}</span></span><b class="num ${x.ef>0?'neg':'pos'}">${x.ef>0?'+':'−'}${f2(Math.abs(x.ef))}</b></div>`).join(''):'<p class="m">Aún no hay movimientos de Granja.</p>'}</div>`:''}</div>`;
+   ${ab?`<div style="margin-top:10px">${fila('Mitad de AG de lo cobrado',cob)}${fila('Pasado a AG y gastos de la casa',-pag)}${L.length?`<h4 style="margin:14px 0 4px">Movimientos</h4>`+L.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.m.c)}${x.m.nota?' · '+esc(x.m.nota):''}</span><span class="m" style="font-size:.75rem">${fesp(x.m.f)} · ${x.m.i>0?'Mitad de AG del cobro':Number(mvProp(x.m).pct??100)>=100?'Pasado a AG':'Gasto de la casa, mitad de AG'}${x.m.est!=='confirmado'?' · sin confirmar':''}</span></span><b class="num ${x.ef>0?'neg':'pos'}">${x.ef>0?'+':'−'}${f2(Math.abs(x.ef))}</b></div>`).join(''):'<p class="m">Aún no hay movimientos de Granja.</p>'}</div>`:''}</div>`;
 }
 function pintarStats(){
   const el=$('v-mov');
@@ -851,7 +851,7 @@ function pintarStats(){
   if(ings.length)h+=`<div class="bg"><b>Ingresos por categoría</b>${ings.map(([c,v])=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)">${avc(c,c)}<span style="flex:1">${esc(c)}</span><b class="num pos">${f2(v)}</b></div>`).join('')}</div>`;
   const top=Object.entries(A.com).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+=`<div class="bg"><b>Comercios con más gasto</b>${top.map(([c,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num">${f2(v)}</b></div>`).join('')}</div>`;
-  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='gr'?'Cuenta Granja: alquiler de la casa de Granja, a medias con AG. Lo que pasas a AG va con AG 100 %.':stQuien==='ps'?'Cuenta Piso: Sabadell y lo etiquetado como Inversión Piso, importes enteros (DG y DC).':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
+  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='gr'?'Cuenta Granja: casa de Granja a medias con AG. Lo que entra o sale de tu cuenta va DG 100 %; la app cuenta la mitad de cada cobro como de AG y resta lo que le pasas.':stQuien==='ps'?'Cuenta Piso: Sabadell y lo etiquetado como Inversión Piso, importes enteros (DG y DC).':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
   el.innerHTML=h;
 }
 /* ---- lista ---- */
@@ -2324,7 +2324,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.55', ROOT='../';
+  var BUILD='V7.56', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

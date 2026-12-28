@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (7)</span><span class="v">Estilos de ropa v0.10, tras el vídeo del 28/12 con Vodka Continued (VISE y todos los mods cargan bien allí; el maletero funcionó: guardar con X y ponerse con A). Cambios: 1) Aspecto como la rueda del juego: huecos oscuros y casi transparentes como los suyos, sin bordes claros, sin el panel gris del centro (el nombre va directamente sobre el fondo, en dos líneas si no cabe), sin la franja de abajo (solo los botones), el elegido con el brillo blanco que se apaga hacia la mitad y marco blanco de 4 px, y los huecos vacíos sin franja; el tono ahora oscurece bien al atardecer. 2) Huecos fijos: cada tipo de prenda va siempre al mismo hueco (arriba cabeza; luego cara, chaquetas y sudaderas, camisas y camisetas, pantalones y faldas, calzado reservado para cuando haya zapatillas, joyas, y mochila y accesorios); varias del mismo hueco (p. ej. chaqueta y sudadera, una puesta y otra en el maletero) se cambian con LT y RT, como en la rueda del juego; nada cambia de sitio al guardar o ponerse algo; se quitan las páginas. 3) Mochila realista: en el maletero siempre hay una mochila (hueco de mochila y accesorios, A para cogerla); si la dejas junto al maletero abierto, lo que llevaba se queda en el maletero; si la sueltas lejos del coche, se pierde lo que llevaba; lo que cabe va por litros (mochila 35 L, bolsa de alijo 75, de deporte 110, bolsa 25, de tela 18, maletín 10, de explosivos 45). 4) Para afinar el tono sin pedir nada: con la rueda del juego en Armas, como mucho cada 3 minutos, se guarda una foto pequeña de la rueda (scripts\vise_exports\luz) y la hora y la luz del juego en el registro. Pendiente: sonidos de la pestaña. Instalado en LarpMoreBetter y Vodka 2, copia de la v0.9p en copias_ropa y la v0.10 en pCloud (1 Mis mods\Estilos de ropa v0.10)</span></div>
 <div class="fila"><span class="n">28/12 (6)</span><span class="v">Actualizador automático v2: ahora mantiene al día VISE y NativeQuit en los dos lanzadores, LarpMoreBetter y Vodka Continued (C:\Games\VODKA 2). Cada uno solo se actualiza con su juego cerrado. En Vodka los archivos de VISE se copian (su instalador no conoce Vodka), sin tocar vise.ini y dejando apagados los plugins que estén en .disabled. Antes de cambiar nada guarda copia en actualizador\copias. La versión anterior del actualizador queda en actualizador\copias\Actualizar-Mods v1.ps1 y la nueva también en pCloud (1 Mis mods\Actualizador VISE y NativeQuit v2)</span></div>
 <div class="fila"><span class="n">28/12 (5)</span><span class="v">Prueba con otro lanzador: Vodka Continued 1.1.3 (en C:\Games\VODKA 2). Copiados ahí VISE 1.2.0 (el mismo que LarpMoreBetter tras la actualización de esta mañana) y todos los mods tal cual están en LarpMoreBetter: Dirección suave, Cuerpo a tierra (prone-firing y tumbado_extra), Prueba de animaciones, NativeQuit, la radio de Spotify, Estilos de ropa v0.9p con sus iconos, Tráfico ES beta 39 e Inventario realista v0.4, con sus ajustes y lo que guardan. No se ha tocado nada de LarpMoreBetter ni de las partidas. Ojo: en Vodka Continued no activar «Salir del juego en el menú de pausa», que descargaría un VISE y un NativeQuit más viejos encima</span></div>
 <div class="fila"><span class="n">28/12 (4)</span><span class="v">Subfusiles, decidido por tamaño real según las descripciones del juego: los que el juego deja guardar (micro, machine y táctico) son pistolas ametralladoras pequeñas, de 25 a 35 cm, como una MAC-10 o una Beretta 93R; caben en la cintura como una pistola grande y ocupan uno de los dos huecos de pistola. Los de verdad grandes (tipo P90, MP5, Vatra, DW-9) el juego ya los lleva colgados como armas largas y cuentan para las dos que deja llevar</span></div>
@@ -606,7 +607,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.38</span></p>
+<p class="pie"><span id="version">V7.39</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -635,7 +636,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.38', ROOT='../';
+  var BUILD='V7.39', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

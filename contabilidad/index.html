@@ -418,7 +418,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V7.20</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V7.21</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -887,7 +887,7 @@ function mvSplit(m){
 const subCat=K=>K.startsWith('d|')?K.slice(2):K;
 function mvSubFila(c,pre){
   pre=pre||'';const E=mvE;if(!E)return '';if(pre?E.dev!==c:!E.sel.includes(c))return '';const K=pre+c,L=subsDe(c);if(!L.length&&!E.subOpen[K]&&E.subNew!==K)return '';
-  const cur=E.subs[K]||'',mas=E.subMas[K]||L.length<=2||(cur&&L.indexOf(cur)>=2),vis=mas?L:L.slice(0,2);
+  const cur=E.subs[K]||'',mas=true,vis=L;
   return `<div class="subin">${vis.map(x=>`<button class="chip chc chs ${cur===x?'on':''}" style="--h:${hueC(c)}" data-mvsub="${esc(K)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}${!mas?`<button class="chip chs" data-mvsubmas="${esc(K)}">Más ${L.length-2}</button>`:''}${E.subNew===K?`<input class="chip-in chs" data-mvsubin="${esc(K)}" placeholder="Nueva" enterkeyhint="done" aria-label="Nueva subcategoría de ${esc(c)}" style="width:12ch">`:`<button class="chip chs" data-mvsubnew="${esc(K)}" aria-label="Nueva subcategoría de ${esc(c)}" style="display:inline-grid;place-items:center;min-width:34px;padding-left:8px;padding-right:8px">${ic('M12 5v14M5 12h14')}</button>`}</div>`;
 }
 async function mvSubCrear(K,n){
@@ -2277,7 +2277,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.20', ROOT='../';
+  var BUILD='V7.21', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

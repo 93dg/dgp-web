@@ -52,6 +52,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">28/12 (11)</span><span class="v">Estilos de ropa v0.10, tras el vídeo de fallos de las 12:03: 1) Bolsas en el maletero: en el hueco de mochila y accesorios salen mochila (35 L), bolsa de deporte (110 L), bolsa (25 L), bolsa de tela (18 L) y maletín (10 L), con su nombre del juego, los litros en el cuadro y en el centro, su dibujo propio y A para cogerla; LT y RT para pasar de una a otra. Siguientes pasos acordados: otros modelos y colores, y luego cómo llevarla. 2) Texto del centro: dejar en blanco las etiquetas no sirve (la rueda del juego ya ha escrito el texto al abrirse), así que ahora, al entrar en Ropa, se hace una foto de la pantalla y el texto del juego del centro y los avisos de abajo se tapan con el propio fondo de encima y de debajo, estirado y fundido, sin cajas ni manchas. 3) Barra de pestañas: la del juego asomaba por debajo de la nuestra (se notaba un corte en Armas); ahora la nuestra es opaca. 4) Maletero: al abrir la rueda y al entrar en Ropa se mira de nuevo si estás junto al maletero abierto (antes podía quedarse con lo último visto) y la distancia baja de 2 a 1,5 m. 5) Los nombres de las prendas salen en español, con el nombre del propio juego</span></div>
 <div class="fila"><span class="n">28/12 (10)</span><span class="v">Vídeo del 28/12 (10:49, Vodka 2): la mochila sí estaba, en Ropa del Arsenal (hueco de arriba a la izquierda), pero con el dibujo de bolso no se reconocía; y Daniel la buscó en la lista propia del maletero (Almacenamiento, donde salen «Coger la bolsa de alijo»). Cambios: dibujo nuevo de mochila, con el estilo de los demás. Los huecos salían aún claros al atardecer: medido en la foto automática de las 18:46 (los del juego rondan 33-42 de 255), el tono baja antes y más deprisa al caer el sol. La foto automática ahora es de la ventana entera (recortada salía desplazada). Pendiente de Daniel: si la mochila debe salir también en la lista del maletero del juego</span></div>
 <div class="fila"><span class="n">28/12 (9)</span><span class="v">Estilos de ropa v0.10 (más correcciones): 1) Centro sin fondo: debajo de Ropa la rueda del juego sigue en Artículos y escribe su propio nombre en el centro; ahora, mientras Ropa está abierta, se dejan en blanco esos textos del juego (las etiquetas de lo que puede haber en Artículos: accesorios, tabaco, prismáticos, linterna, chaleco, bolsas) y se devuelven al salir, así el nombre va directamente sobre el fondo como en el juego. Solo si el juego no deja hacerlo se vuelve a la mancha oscura. 2) LT y RT con la forma de los del juego: blancos con filo oscuro y la esquina de abajo hacia el hueco muy redondeada (abajo a la derecha en LT, abajo a la izquierda en RT). 3) Los nombres de los estilos se leen ahora de las tablas de texto del propio juego, para nombrarlos solos. Sobre las joyas: un hueco puede tener varias cosas puestas a la vez (pendientes, cadena, reloj, pulsera…), se pasa de una a otra con LT y RT y cada una se pone o quita por separado, así que reloj en una mano y pulsera en la otra caben sin otro hueco. Los 71 tipos de prenda del juego tienen ya su hueco</span></div>
 <div class="fila"><span class="n">28/12 (8)</span><span class="v">Estilos de ropa v0.10 (corrección, por la captura de la rueda del juego con los prismáticos): cuando un hueco tiene varias prendas, LT y RT salen en pastillas blancas a la izquierda y a la derecha del hueco elegido, y debajo del hueco cuál es (1 / 3), como en la rueda del juego; quitado el aviso «Otra prenda» de abajo. Instalado en LarpMoreBetter y Vodka 2 y en pCloud</span></div>
@@ -610,7 +611,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.42</span></p>
+<p class="pie"><span id="version">V7.43</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -639,7 +640,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.42', ROOT='../';
+  var BUILD='V7.43', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

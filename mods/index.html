@@ -95,6 +95,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">29/12 (17)</span><span>Primera prueba real de Estilos de ropa v0.40 (12:10). Carga bien y el fondo de la rueda funciona. Fallos vistos en el registro: 1) no deja cambiar unas gafas por otras, ni relojes, ni pañuelos: el juego quita los de antes y el mod lo tomaba por un error; arreglado en la v0.41 en pruebas (los de antes van al bolsillo). 2) Coberturas: ningún cambio llega a completarse. Errores del mod corregidos en la v0.41 en pruebas: se cortaba por «stick al revés» sin serlo y descartaba coberturas válidas. La causa principal parece otra: el personaje no sigue el stick que manda el mod mientras el dedo empuja el de verdad (en un intento empezó a 3,7 m del sitio y acabó a 4,6). El simulador daba por hecho lo contrario y por eso aprobaba; ya puede simular los dos casos. Falta confirmarlo con el vídeo, que pesa más del máximo que se puede leer (400 MB): botón «Preparar video para Claude» en la carpeta GTA 6 de pCloud, que lo copia en trozos. La v0.41 NO está instalada ni en la carpeta 7</span></div>
 <div class="fila"><span class="n">29/12 (16)</span><span>Actualizador: no vio VISE 1.2.1 (del 29/12) porque no se ejecuta desde el 28/12 por la mañana. Causa casi segura: la tarea de Windows se creó apuntando a la carpeta «Vodka PC», que ahora se llama «Vodka antiguo». Versión 5: copia las partidas en el siguiente BACKUP antes de instalar nada (norma de Daniel; si no puede, no instala), deja «ULTIMA COMPROBACION.txt» cada vez que mira, y la tarea funciona también con batería y recupera las veces perdidas. Probado en simulación. Falta que Daniel abra «Instalar actualizador.cmd» (LarpMoreBetter-0.8.1, carpeta actualizador), después de probar la v0.40. VISE 1.2.1 anuncia que quita parones periódicos de 0,4 a 1 segundo</span></div>
 <div class="fila"><span class="n">29/12 (15)</span><span>FALLO MÍO: la v0.39 no llegó a cargarse (Daniel: «no va nada, en la rueda no hay ropa»). El archivo pesaba 267.943 bytes y VISE admite 262.144; la v0.38 también se pasaba. Estilos de ropa v0.40: el archivo se instala sin comentarios (191.202 bytes, mismas instrucciones, comprobado) y la fuente con comentarios va en su carpeta de «1 Mis mods», en «fuente con comentarios (no instalar)»: es la que hay que editar. Además, el fondo gasta una sola imagen al entrar en Ropa y no una por segundo (VISE guarda 1.024 por partida entre todos los mods). El juez comprueba desde ahora el tamaño y suspende si no cabe. En el PC de mesa: si se copió la v0.38 o la v0.39 desde la carpeta 7, volver a copiar. Instalada en LARP, VODKA 2 y carpeta 7. Partidas sin cambios desde BACKUP 5</span></div>
 <div class="fila"><span class="n">29/12 (14)</span><span>Instaladas en LARP Estilos de ropa v0.39, Bolsas del juego v0.5 y Tráfico ES beta 41. Antes, a las 11:18, el juego se cerró solo tras 1 h 16 min, en misión. El informe da el mismo punto exacto que el cierre del 27/12 a las 21:41: el juego se para a sí mismo, y en la cadena de llamadas no aparece ningún mod. No prueba que los mods no influyan; causa sin saber. Informe y registro guardados. Copia de partidas LENOVO, BACKUP 5 (autoguardado de las 11:18)</span></div>
@@ -689,7 +690,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.99</span></p>
+<p class="pie"><span id="version">V8.00</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -718,7 +719,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.99', ROOT='../';
+  var BUILD='V8.00', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

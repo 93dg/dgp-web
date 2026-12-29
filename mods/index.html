@@ -95,6 +95,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">29/12 (14)</span><span>Instaladas en LARP Estilos de ropa v0.39, Bolsas del juego v0.5 y Tráfico ES beta 41. Antes, a las 11:18, el juego se cerró solo tras 1 h 16 min, en misión. El informe da el mismo punto exacto que el cierre del 27/12 a las 21:41: el juego se para a sí mismo, y en la cadena de llamadas no aparece ningún mod. No prueba que los mods no influyan; causa sin saber. Informe y registro guardados. Copia de partidas LENOVO, BACKUP 5 (autoguardado de las 11:18)</span></div>
 <div class="fila"><span class="n">29/12 (13)</span><span>Repaso minucioso mientras Daniel jugaba, con el registro de su partida. Estilos de ropa v0.39 y Bolsas del juego v0.5: la pestaña ROPA dejaba de verse el resto de la partida si una escena frenaba el tiempo (ya no se mira eso); al llevar más de 12 gafas, gorras o joyas desaparecían de Ropa las no puestas (el tope pasa a 40); el fondo se tapa de una pieza con bordes difuminados, no con 24 trozos; y quedan medidos al píxel contra el juego los huecos, el aro, LT y RT, la numeración, los botones y la letra de los avisos, que es más gruesa. Pinta un cuarto menos que la v0.37. Tráfico ES beta 41: quita el parón de 0,14 a 0,2 segundos al subir a cada coche (miraba de golpe la lista entera de coches; ahora, a trozos). Juez 11 de 11. Copia de partidas LENOVO, BACKUP 4. Puestas en VODKA 2 y carpeta 7; en LARP, cuando se cierre el juego. Falta verlo en el juego</span></div>
 <div class="fila"><span class="n">29/12 (12)</span><span>Estilos de ropa v0.38 y Bolsas del juego v0.4: barra de pestañas rehecha, tras mirar el vídeo de las 10:10 cambio a cambio (Daniel: «es un caos lo de las pestañas»). La causa: se pintaba una barra entera de otra forma encima de la del juego y se veía una u otra según la imagen. Ahora ARMAS, ARTÍCULOS y RB son siempre los del juego, sin tocar, y solo se añade ROPA al lado con su mismo corte, tamaño, letra y color, medidos en el vídeo. Además: Ropa ya no parpadea a Artículos (la foto del fondo paraba el juego 60 a 100 ms; ahora va en un hilo aparte y se pide antes de entrar), los huecos aparecen con un fundido corto como en el juego, se tapan LT, RT y la numeración elija lo que elija el juego debajo, y los dibujos se cargan antes. Juez: 11 de 11, aspecto 2,0. Copia de partidas LENOVO, BACKUP 3. Puesta en VODKA 2 y carpeta 7; en LARP, pendiente de que se cierre el juego. Falta verlo en el juego</span></div>
 <div class="fila"><span class="n">29/12 (11)</span><span>Estilos de ropa v0.37 y Bolsas del juego v0.3, tras ver entero su vídeo de las 10:10. Corregido: letras fuera de sitio y «QUITAR» encima de su botón; el marco, LT, RT y manchas de Artículos que asomaban por debajo (ahora el fondo se limpia de verdad y los huecos llevan el tamaño, el filo y los dibujos medidos en el juego); camiseta y pantalón que desaparecían sin bolsa; gorra y gafas con «NO» llevándolas puestas; tildes y eñes en mayúscula; la mochila que iba a la espalda, volvía a la mano y saltaba otra vez; la media vuelta de golpe al recoger la bolsa del suelo; y el cambio de cobertura con RB, que no hacía nada porque la función del juego en la que se apoyaba está vacía en esta versión. Juez: aspecto de 6,46 a 2,1, 11 de 11 pruebas. Falta verlo en el juego. Copia de partidas LENOVO, BACKUP 2, hecha antes</span></div>
@@ -686,7 +687,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.96</span></p>
+<p class="pie"><span id="version">V7.97</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -715,7 +716,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.96', ROOT='../';
+  var BUILD='V7.97', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

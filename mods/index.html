@@ -71,6 +71,17 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <div class="fila"><span class="n">Aparte</span><span class="v">Solo lo que no tiene nada que ver, como Tráfico ES y Dirección suave.</span></div>
 <div class="fila"><span class="n">Menú</span><span class="v">Tecla coma. Punto, Dirección suave; guion, Tráfico ES.</span></div>
 </div></details>
+<details><summary>Coberturas fluidas (propuesta)</summary><div class="cuerpo">
+<p class="obj">Encargo de Daniel del 29/12/2026: pasar de una cobertura a otra sin soltarse a mano. The Division 2 para elegir y encadenar, Gears of War 5 para la respuesta, The Last of Us Part II y Uncharted 4 para la naturalidad, Splinter Cell Blacklist para lo táctico. Pendiente de su visto bueno.</p>
+<div class="fila"><span class="n">Lo que pide</span><span class="v">RB entra y sale como siempre; mantener RB y stick hacia otra cobertura lleva hasta ella; soltar RB cancela al instante; hacia delante, los lados, en diagonal y hacia atrás; encadenar; cámara libre. Hasta 12 m, según la distancia: paso, agachado, carrera baja, carrera con frenada.</span></div>
+<div class="fila"><span class="n">Lo que no</span><span class="v">Ni acelerar animaciones ni al personaje, ni nada en pantalla, ni deslizamientos, ni tocar otro movimiento. Si la intención no está clara, no se mueve.</span></div>
+<div class="fila"><span class="n">Animaciones</span><span class="v">El juego ya las trae para Jason y Lucia: salir de cobertura corriendo agachado o de pie (run_start), girar al salir, parar (run_stop) y entrar en cobertura corriendo (run_entry). Están en gameplay@locomotion@male_generic / female_generic@cover.</span></div>
+<div class="fila"><span class="n">Red del juego</span><span class="v">El juego calcula enlaces entre coberturas (CCoverProcessorTuning: fCoverToCoverMaxLinkDistance, 5 a 6 m). No se conoce forma de leerlos desde un mod ni la ruta del archivo.</span></div>
+<div class="fila"><span class="n">Cómo</span><span class="v">El mod no anima: elige la cobertura (rayos y mapa de caminos del juego), saca al personaje, le lleva el stick en esa dirección y pulsa RB al llegar. Todo lo mueve el juego, así que velocidad, peso y animaciones son los suyos y soltar RB devuelve el control en el acto.</span></div>
+<div class="fila"><span class="n">Por comprobar</span><span class="v">Cuánta pausa pone el propio juego al salir y al entrar; si el jugador puede correr agachado con esas animaciones; cómo saber si está en cobertura (no hay función con ese nombre). TASK_ENTER_COVER y TASK_PUT_PED_DIRECTLY_INTO_COVER existen, pero no se sabe usarlas con seguridad: no se prueban en su partida.</span></div>
+<div class="fila"><span class="n">Botones</span><span class="v">Mantener RB apuntando ya es el lanzamiento rápido, y con LB la rueda: el mod solo actúa en cobertura y sin apuntar. A dobla la esquina en el juego: se deja.</span></div>
+<div class="fila"><span class="n">Fases</span><span class="v">1. Medir en el registro mientras Daniel juega normal. 2. Elegir bien la cobertura, solo en el registro, sin mover al personaje. 3. Paso a coberturas a 1,5-6 m. 4. Hasta 12 m, hacia atrás, encadenar y esquinas. Va en el mismo mod, con su interruptor.</span></div>
+</div></details>
 <details open><summary>Forma de trabajar: un cambio, un juez</summary><div class="cuerpo">
 <p class="obj">Aprobado por Daniel el 29/12/2026, sacado de la idea de autoresearch de Karpathy. Se empieza con Estilos de ropa; no se pasa a otro mod hasta cerrarlo.</p>
 <div class="fila"><span class="n">1. Un cambio</span><span class="v">Uno solo cada vez, siempre fuera de su partida.</span></div>
@@ -83,6 +94,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">29/12 (6)</span><span>Coberturas fluidas: Daniel pasa el encargo completo. Investigado y propuesto un plan por fases (ficha «Coberturas fluidas (propuesta)»). Nada programado ni instalado</span></div>
 <div class="fila"><span class="n">29/12 (5)</span><span>Estilos de ropa v0.33: entra el inventario realista en el mismo mod, con menú propio (tecla coma) y un interruptor por función: pestaña Ropa, bolsas, chaleco, munición y arrojadizas. Máximos sin mochila: pistola 50, revólver 24, subfusil 90, escopeta 25, fusil 90, precisión 20, ametralladora 100, lanzagranadas 3, lanzacohetes 1 y una arrojadiza de cada tipo (una en total queda para después). Los números los cambia bolsas_juego.asi v0.2 en memoria. No quita nada de lo que ya llevas; se quita solo en pausa, carga, muerte y cambio de personaje, porque el juego recorta al cargar. En misión, arrojadizas y lanzadores como el juego. El registro apunta los máximos originales. Probado fuera del juego; juez 11/11 y mismo aspecto. SIN INSTALAR todavía: se instala con «Instalar v0.33.cmd» (pCloud, GTA 6), que copia antes las partidas y aparta los mods sin acabar. El PC de mesa, que espere a que se vea bien en el portátil. Pendiente: chaleco por encima de la chaqueta y por debajo</span></div>
 <div class="fila"><span class="n">29/12 (4)</span><span>Idea de Daniel para Estilos de ropa: el chaleco antibalas con dos estilos, por encima y por debajo de la ropa (chaqueta, camisa o camiseta; con top o camiseta de tirantes, solo por encima). Mirado: el juego solo tiene un chaleco, sin versión para debajo, y la protección existe solo mientras la pieza está puesta. Por encima de la chaqueta ya lo consigue kAly-59/armor-over-jacket (código abierto, leído, no instalado; probado por su autor con otro lanzador, en LARP no). Por debajo hay que lograr que la pieza siga puesta sin verse: sin comprobar. Nada instalado</span></div>
 <div class="fila"><span class="n">29/12 (3)</span><span>Inventario realista: encontrado dónde guarda el juego el máximo de cada munición y arrojadiza. Está en la ficha de cada objeto del propio juego (el mismo número que mira la tienda, al recoger y al rellenar), y se puede subir o bajar mientras corre el juego sin tocar sus archivos. Lo hacen ya dos mods de código abierto para la 1.0.2.1: Nereziel/vi-ammo-capacity y exodios22/Leonida-ammo-reserves (leídos, no instalados). El límite de armas (2 largas, 2 cortas) es otro número aparte y no se toca. Ojo: si el límite está puesto antes de cargar la partida, el juego recorta lo que pase del máximo; por eso se pondría después de cargar. Propuestos los números sin mochila, pendientes del sí de Daniel. Nada instalado</span></div>
@@ -666,7 +678,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.88</span></p>
+<p class="pie"><span id="version">V7.89</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -695,7 +707,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.88', ROOT='../';
+  var BUILD='V7.89', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

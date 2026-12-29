@@ -95,6 +95,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">29/12 (12)</span><span>Estilos de ropa v0.38 y Bolsas del juego v0.4: barra de pestañas rehecha, tras mirar el vídeo de las 10:10 cambio a cambio (Daniel: «es un caos lo de las pestañas»). La causa: se pintaba una barra entera de otra forma encima de la del juego y se veía una u otra según la imagen. Ahora ARMAS, ARTÍCULOS y RB son siempre los del juego, sin tocar, y solo se añade ROPA al lado con su mismo corte, tamaño, letra y color, medidos en el vídeo. Además: Ropa ya no parpadea a Artículos (la foto del fondo paraba el juego 60 a 100 ms; ahora va en un hilo aparte y se pide antes de entrar), los huecos aparecen con un fundido corto como en el juego, se tapan LT, RT y la numeración elija lo que elija el juego debajo, y los dibujos se cargan antes. Juez: 11 de 11, aspecto 2,0. Copia de partidas LENOVO, BACKUP 3. Puesta en VODKA 2 y carpeta 7; en LARP, pendiente de que se cierre el juego. Falta verlo en el juego</span></div>
 <div class="fila"><span class="n">29/12 (11)</span><span>Estilos de ropa v0.37 y Bolsas del juego v0.3, tras ver entero su vídeo de las 10:10. Corregido: letras fuera de sitio y «QUITAR» encima de su botón; el marco, LT, RT y manchas de Artículos que asomaban por debajo (ahora el fondo se limpia de verdad y los huecos llevan el tamaño, el filo y los dibujos medidos en el juego); camiseta y pantalón que desaparecían sin bolsa; gorra y gafas con «NO» llevándolas puestas; tildes y eñes en mayúscula; la mochila que iba a la espalda, volvía a la mano y saltaba otra vez; la media vuelta de golpe al recoger la bolsa del suelo; y el cambio de cobertura con RB, que no hacía nada porque la función del juego en la que se apoyaba está vacía en esta versión. Juez: aspecto de 6,46 a 2,1, 11 de 11 pruebas. Falta verlo en el juego. Copia de partidas LENOVO, BACKUP 2, hecha antes</span></div>
 <div class="fila"><span class="n">29/12 (10)</span><span>Norma de Daniel: en cada instalación, antes, copia de las partidas en pCloud, GTA 6, «Partidas guardadas backups», en LENOVO o PCMDG según el PC, con BACKUP 1, BACKUP 2 y así, sin pisar ninguno. Hecho LENOVO, BACKUP 1: las cuatro partidas de LARP del 28/12 a las 21:47, comprobadas archivo por archivo. No van el perfil ni los ajustes, que el puente no deja leer; «Instalar lo ultimo.cmd» sí los copia y ahora usa esta misma carpeta</span></div>
 <div class="fila"><span class="n">29/12 (9)</span><span>Estilos de ropa v0.36 INSTALADA en LARP, VODKA 2 y carpeta 7 (la v0.32 y bolsas_juego v0.1, en copias_ropa). Es la v0.35 con los límites de munición y de arrojadizas apagados de fábrica: se encienden en el menú (coma) cuando haya copia de las partidas, que la hace «Instalar lo ultimo.cmd» con el juego cerrado. Aquí Daniel espera que instale el chat, no él. Sin probar en el juego desde la v0.30: aspecto de la pestaña Ropa, mochila y bolsa del suelo, mochila del maletero, cambio de bolsa, chaleco con chaqueta y cambio de cobertura</span></div>
@@ -684,7 +685,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.94</span></p>
+<p class="pie"><span id="version">V7.95</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -713,7 +714,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.94', ROOT='../';
+  var BUILD='V7.95', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

@@ -72,9 +72,9 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <div class="fila"><span class="n">Menú</span><span class="v">Tecla coma. Punto, Dirección suave; guion, Tráfico ES.</span></div>
 </div></details>
 <details><summary>Coberturas fluidas (propuesta)</summary><div class="cuerpo">
-<p class="obj">Encargo de Daniel del 29/12/2026: pasar de una cobertura a otra sin soltarse a mano. The Division 2 para elegir y encadenar, Gears of War 5 para la respuesta, The Last of Us Part II y Uncharted 4 para la naturalidad, Splinter Cell Blacklist para lo táctico. Pendiente de su visto bueno.</p>
+<p class="obj">Encargo de Daniel del 29/12/2026: pasar de una cobertura a otra sin soltarse a mano. The Division 2 para elegir y encadenar, Gears of War 5 para la respuesta, The Last of Us Part II y Uncharted 4 para la naturalidad, Splinter Cell Blacklist para lo táctico. Fase 1 en marcha.</p>
 <div class="fila"><span class="n">Lo que pide</span><span class="v">RB entra y sale como siempre; mantener RB y stick hacia otra cobertura lleva hasta ella; soltar RB cancela al instante; hacia delante, los lados, en diagonal y hacia atrás; encadenar; cámara libre. Hasta 12 m, según la distancia: paso, agachado, carrera baja, carrera con frenada.</span></div>
-<div class="fila"><span class="n">Lo que no</span><span class="v">Ni acelerar animaciones ni al personaje, ni nada en pantalla, ni deslizamientos, ni tocar otro movimiento. Si la intención no está clara, no se mueve.</span></div>
+<div class="fila"><span class="n">Lo que no</span><span class="v">Ni acelerar animaciones ni al personaje, ni nada en pantalla, ni deslizamientos, ni tocar otro movimiento. Si la intención no está clara, no se mueve. No se busca quitar todas las pausas: las animaciones se quedan como son y solo se quita lo torpe (soltarse, andar y volver a pulsar).</span></div>
 <div class="fila"><span class="n">Animaciones</span><span class="v">El juego ya las trae para Jason y Lucia: salir de cobertura corriendo agachado o de pie (run_start), girar al salir, parar (run_stop) y entrar en cobertura corriendo (run_entry). Están en gameplay@locomotion@male_generic / female_generic@cover.</span></div>
 <div class="fila"><span class="n">Red del juego</span><span class="v">El juego calcula enlaces entre coberturas (CCoverProcessorTuning: fCoverToCoverMaxLinkDistance, 5 a 6 m). No se conoce forma de leerlos desde un mod ni la ruta del archivo.</span></div>
 <div class="fila"><span class="n">Cómo</span><span class="v">El mod no anima: elige la cobertura (rayos y mapa de caminos del juego), saca al personaje, le lleva el stick en esa dirección y pulsa RB al llegar. Todo lo mueve el juego, así que velocidad, peso y animaciones son los suyos y soltar RB devuelve el control en el acto.</span></div>
@@ -94,6 +94,7 @@ ol{margin:6px 0 4px;padding-left:22px}li{margin:6px 0}
 <details open><summary>Registro de trabajo</summary><div class="cuerpo">
 <p class="nota">Aqu&iacute; se apunta en qu&eacute; mod vamos y qu&eacute; se ha decidido. Lo mas reciente, arriba.</p>
 <div class="fila"><span class="n">Ahora</span><span class="v ac">Probar la pestaña «Ropa» (estilos_ropa v0.2) con la sudadera gris o la camisa de cuadros, y la moto con la dirección suave v0.28</span></div>
+<div class="fila"><span class="n">29/12 (7)</span><span>Estilos de ropa v0.34: coberturas, fase 1 (aprobada por Daniel). Solo mide y lo escribe en el registro: cuánto tarda en entrar, en salir y en pasar de una a otra, cuánto está parado y si va agachado. No mueve al personaje ni sale nada en pantalla. Aclaración de Daniel: no se trata de quitar todas las pausas ni de cambiar animaciones; se quiere vanilla realista sin que el sistema sea torpe. Probado fuera del juego; juez 11/11. Lleva todo lo de la v0.33. SIN INSTALAR: se instala con «Instalar lo ultimo.cmd» (el «Instalar v0.33.cmd» ahora abre ese mismo)</span></div>
 <div class="fila"><span class="n">29/12 (6)</span><span>Coberturas fluidas: Daniel pasa el encargo completo. Investigado y propuesto un plan por fases (ficha «Coberturas fluidas (propuesta)»). Nada programado ni instalado</span></div>
 <div class="fila"><span class="n">29/12 (5)</span><span>Estilos de ropa v0.33: entra el inventario realista en el mismo mod, con menú propio (tecla coma) y un interruptor por función: pestaña Ropa, bolsas, chaleco, munición y arrojadizas. Máximos sin mochila: pistola 50, revólver 24, subfusil 90, escopeta 25, fusil 90, precisión 20, ametralladora 100, lanzagranadas 3, lanzacohetes 1 y una arrojadiza de cada tipo (una en total queda para después). Los números los cambia bolsas_juego.asi v0.2 en memoria. No quita nada de lo que ya llevas; se quita solo en pausa, carga, muerte y cambio de personaje, porque el juego recorta al cargar. En misión, arrojadizas y lanzadores como el juego. El registro apunta los máximos originales. Probado fuera del juego; juez 11/11 y mismo aspecto. SIN INSTALAR todavía: se instala con «Instalar v0.33.cmd» (pCloud, GTA 6), que copia antes las partidas y aparta los mods sin acabar. El PC de mesa, que espere a que se vea bien en el portátil. Pendiente: chaleco por encima de la chaqueta y por debajo</span></div>
 <div class="fila"><span class="n">29/12 (4)</span><span>Idea de Daniel para Estilos de ropa: el chaleco antibalas con dos estilos, por encima y por debajo de la ropa (chaqueta, camisa o camiseta; con top o camiseta de tirantes, solo por encima). Mirado: el juego solo tiene un chaleco, sin versión para debajo, y la protección existe solo mientras la pieza está puesta. Por encima de la chaqueta ya lo consigue kAly-59/armor-over-jacket (código abierto, leído, no instalado; probado por su autor con otro lanzador, en LARP no). Por debajo hay que lograr que la pieza siga puesta sin verse: sin comprobar. Nada instalado</span></div>
@@ -678,7 +679,7 @@ LO QUE FALTA
 </div></details>
 
 </div></details>
-<p class="pie"><span id="version">V7.89</span></p>
+<p class="pie"><span id="version">V7.90</span></p>
 </main>
 <script>
 /* Botones de copiar para ChatGPT */
@@ -707,7 +708,7 @@ document.querySelectorAll('.copiar').forEach(function(b){
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V7.89', ROOT='../';
+  var BUILD='V7.90', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

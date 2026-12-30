@@ -439,7 +439,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.21</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.22</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -646,8 +646,10 @@ const TRAMOS=[[6000,.19],[44000,.21],[150000,.23],[100000,.27],[Infinity,.30]];
 const irpfAhorro=g=>{let q=0;for(const [t,x] of TRAMOS){if(g<=0)break;q+=Math.min(g,t)*x;g-=t}return q};
 function fiscalBal(it){
   const f=it.datos&&it.datos.fiscal;if(!f||it.importe==null)return null;
-  const venta=Number(it.importe),coste=f.coste.reduce((a,x)=>a+Number(x[1]),0),gan=venta-coste,mia=gan*Number(it.parte);
-  return {venta,coste,lin:f.coste,gan,mia,imp:irpfAhorro(mia)};
+  const venta=Number(it.importe),lin=[...f.coste];let itp=null;
+  if(f.itp){const x=f.itp,dif=x.base*(x.general-x.pagado)/100,dias=Math.max(0,Math.floor((Date.now()-Date.parse(x.desde))/864e5)),dem=dif*x.demora/100*dias/365;itp={...x,dif,dias,dem,tot:(dif+dem)*Number(it.parte)};lin.push(['ITP por devolver',dif])}
+  const coste=lin.reduce((a,x)=>a+Number(x[1]),0),gan=venta-coste,mia=gan*Number(it.parte);
+  return {venta,coste,lin,itp,gan,mia,imp:irpfAhorro(mia)};
 }
 function valBal(it){
   const p=Number(it.parte);
@@ -657,8 +659,8 @@ function valBal(it){
   return it.importe==null?null:Number(it.importe)*p;
 }
 const pct=p=>Math.round(Number(p)*100)+' %';
-const GRIC={'Criptomonedas':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9.5h4.5a1.75 1.75 0 0 1 0 3.5H9M9 13h5a1.75 1.75 0 0 1 0 3.5H9M9 8v9','Cuentas':'M3 7h18v12H3zM3 11h18M7 15h3','Inmuebles':'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z','Deudas':'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18','Impuestos al vender':'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'};
-const GR_ORDEN=['Criptomonedas','Cuentas','Inmuebles','Deudas','Impuestos al vender'];
+const GRIC={'Criptomonedas':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9.5h4.5a1.75 1.75 0 0 1 0 3.5H9M9 13h5a1.75 1.75 0 0 1 0 3.5H9M9 8v9','Cuentas':'M3 7h18v12H3zM3 11h18M7 15h3','Inmuebles':'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z','Deudas':'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18','Impuestos':'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'};
+const GR_ORDEN=['Criptomonedas','Cuentas','Inmuebles','Deudas','Impuestos'];
 async function montarBalance(){
   const el=$('v-balance');el.innerHTML='<div class="m">Cargando</div>';
   if(!sec)sec=secs[0];
@@ -672,13 +674,18 @@ async function montarBalance(){
 function filasBalance(){
   const F=bal.map(it=>({it,v:valBal(it),pas:it.tipo==='pasivo'}));
   {const R=deudaAhora();if(R)F.push({it:{id:'diana',nombre:'Deuda DG-DV',grupo:'Deudas',tipo:'pasivo',parte:1,nota:'Se calcula sola con los movimientos.'},v:R.total,pas:true,fijo:true})}
-  bal.forEach(it=>{const x=fiscalBal(it);if(x&&x.imp>0)F.push({it:{id:'imp-'+it.id,nombre:'IRPF por vender: '+it.nombre,grupo:'Impuestos al vender',tipo:'pasivo',parte:1},v:x.imp,pas:true,imp:x,de:it})});
+  bal.forEach(it=>{const x=fiscalBal(it);if(x&&x.imp>0)F.push({it:{id:'imp-'+it.id,nombre:'IRPF por vender: '+it.nombre,grupo:'Impuestos',tipo:'pasivo',parte:1},v:x.imp,pas:true,imp:x,de:it});
+    if(x&&x.itp)F.push({it:{id:'itp-'+it.id,nombre:'ITP por devolver: '+it.nombre,grupo:'Impuestos',tipo:'pasivo',parte:1},v:x.itp.tot,pas:true,imp:x,de:it,esItp:true})});
   return F;
 }
 function detImp(x,it){
   const l=(a,b,c)=>`<div class="dl"><span>${a}</span><b class="num ${c||''}">${b}</b></div>`;let r=x.mia,h='';
   TRAMOS.forEach(([t,k])=>{if(r<=0)return;const b=Math.min(r,t);h+=l(`${Math.round(k*100)} % de ${f0(b)}`,f0(b*k),'neg');r-=t});
   return `<div class="dls">${l('Precio de venta',f0(x.venta))}${x.lin.map(z=>l('− '+esc(z[0]),f0(Number(z[1])))).join('')}${l('Ganancia',f0(x.gan))}${l('Tu parte, '+pct(it.parte),f0(x.mia))}${h}<p class="m">No incluye la plusvalía municipal, los gastos de la venta ni la amortización de los años alquilado, que aumenta la ganancia.</p></div>`;
+}
+function detItp(x,it){
+  const l=(a,b,c)=>`<div class="dl"><span>${a}</span><b class="num ${c||''}">${b}</b></div>`,p=v=>String(v).replace('.',',')+' %';
+  return `<div class="dls">${l('Tipo general, '+p(x.general),f0(x.base*x.general/100))}${l('− Pagado al comprar, '+p(x.pagado),f0(x.base*x.pagado/100))}${l('Diferencia',f0(x.dif))}${l('Intereses de demora, '+p(x.demora)+' desde '+fesp(x.desde),f0(x.dem))}${l('Tu parte, '+pct(it.parte),f0(x.tot),'neg')}<p class="m">El tipo reducido exige vivir en el piso 3 años seguidos. No incluye posibles recargos.</p></div>`;
 }
 function pintarBalance(){
   const F=filasBalance();
@@ -693,8 +700,8 @@ function pintarBalance(){
   for(const g of grupos){
     const L=F.filter(x=>x.it.grupo===g);if(!L.length)continue;
     const tot=L.reduce((a,x)=>a+(x.v||0),0);
-    h+=`<div class="bg"><div class="gt2"><span>${esc(g)}</span><span class="num ${g==='Deudas'||g==='Impuestos al vender'?'neg':''}">${f0(tot)}</span></div>`+
-      L.map(({it,v,fijo,imp,de})=>{
+    h+=`<div class="bg"><div class="gt2"><span>${esc(g)}</span><span class="num ${g==='Deudas'||g==='Impuestos'?'neg':''}">${f0(tot)}</span></div>`+
+      L.map(({it,v,fijo,imp,de,esItp})=>{
         const op=it.datos&&it.datos.tipo==='opcion_compra',mm=op?mesesDesde(it.datos.desde):0;
         let sub='';
         if(it.simbolo)sub=`${Number(it.cantidad).toLocaleString('es-ES',{maximumFractionDigits:4})} ${esc(it.simbolo)}${precios[it.simbolo]?' · '+f2(precios[it.simbolo])+' cada uno':' · sin precio ahora'}${hora&&g==='Criptomonedas'&&precios[it.simbolo]?' · '+hora:''}`;
@@ -703,7 +710,7 @@ function pintarBalance(){
         else if(Number(it.parte)<1&&it.importe!=null)sub=`Tu parte ${pct(it.parte)} de ${f0(esPrest(it)?prestAt(it).cap:it.importe)}`;
         else if(it.nota)sub=esc(it.nota);
         const ab=abiertas.has('b:'+it.id);
-        return `<div data-bk="${it.id}"><div class="bi" ${fijo?'data-go2="deuda"':'data-btog="'+it.id+'"'} role="button" tabindex="0"><span class="av" style="--h:${hue(g)}" aria-hidden="true">${ic(GRIC[g]||CATDEF)}</span><div class="bt"><div class="bn">${esc(it.nombre)}</div><div class="bs">${sub}</div></div><div class="bv num ${v==null?'warn':''}">${v==null?'Sin valor':f0(v)}</div></div>${ab&&!fijo?(imp?detImp(imp,de):formBal(it)):''}</div>`;
+        return `<div data-bk="${it.id}"><div class="bi" ${fijo?'data-go2="deuda"':'data-btog="'+it.id+'"'} role="button" tabindex="0"><span class="av" style="--h:${hue(g)}" aria-hidden="true">${ic(GRIC[g]||CATDEF)}</span><div class="bt"><div class="bn">${esc(it.nombre)}</div><div class="bs">${sub}</div></div><div class="bv num ${v==null?'warn':''}">${v==null?'Sin valor':f0(v)}</div></div>${ab&&!fijo?(esItp?detItp(imp.itp,de):imp?detImp(imp,de):formBal(it)):''}</div>`;
       }).join('')+`</div>`;
   }
   h+=`<div id="bnuevo">${abiertas.has('b:nuevo')?formBal(null):'<button data-bnuevo style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);font-weight:600">Añadir algo al balance</button>'}</div>`;
@@ -2515,7 +2522,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.21', ROOT='../';
+  var BUILD='V8.22', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

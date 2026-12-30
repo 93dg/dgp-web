@@ -217,6 +217,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .efe-sh input.efi{width:100%;box-sizing:border-box}
 @keyframes efeS{from{transform:translateY(100%)}to{transform:none}}
 @keyframes efeF{from{opacity:0}to{opacity:1}}
+.ctb-x{background:var(--s2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--bd)}
 .ctb-s{background:#fff;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .pto{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .pto-b{background:#2f6fed}.pto-d{background:#c77ddb}.pto-s{background:#fff;box-shadow:0 0 0 1px rgba(127,127,127,.6)}
@@ -443,7 +444,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.25</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.26</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -782,7 +783,7 @@ function pintarBalance(){
 const PTABS=[['resumen','Resumen'],['hipoteca','Hipoteca'],['seguros','Seguros'],['propietarios','Propietarios'],['inmueble','Inmueble'],['compra','Compra'],['aprec','Valor y apreciación'],['explotacion','Explotación'],['cuentas','Cuentas'],['docs','Documentos'],['pendientes','Pendientes']];
 let pisoF=[],pisoD=[],pisoM=[],pisoAb=new Set(['resumen']),pisoDoc=null,pisoAnio=new Date().getFullYear(),pisoMes=null;
 /* Movimientos: las tres cuentas juntas */
-const MVK={b:'BBDG',d:'BBDV',s:'SAB',e:'EFE'};
+const MVK={b:'BBDG',d:'BBDV',s:'SAB',e:'EFE',x:'HOJA'};
 const mvTab=k=>k==='b'?'cuenta_daniel':k==='e'?'efectivo':'sabadell_movs';
 let mvNuevo=null,mvDRaw=[];
 const mvDias=(a,b)=>Math.abs((Date.parse(a)-Date.parse(b))/864e5);
@@ -834,6 +835,7 @@ async function montarMov(){
     mvAll('divisiones',q=>q.order('orden')),
     mvAll('etiquetas',q=>q.order('orden')).then(E=>{if(E.length)mvEtqL=E.map(e=>e.nombre)}),
     mvAll('subcategorias',q=>q.order('orden').order('creado')).then(X=>{mvSubL=X||[]}),
+    mvAll('piso_movs',q=>q.order('f')).then(X=>{stHoja=(X||[]).map(x=>({k:'x',id:x.id,f:String(x.f),con:x.concepto,c:x.concepto+(x.nota?' · '+x.nota:''),gasto:x.tipo==='gasto',i:Number(x.importe)*(x.tipo==='gasto'?-1:1),est:'confirmado'}))}),
     mvAll('saldos_banco',q=>q).then(X=>{stSal=Object.fromEntries((X||[]).map(x=>[x.cuenta==='dani'?'b':'d',Number(x.saldo)]))}),
     mvAll('balance',q=>q.order('orden')).then(X=>{if(X&&X.length)bal=X})]);
   mvDRaw=D;
@@ -900,6 +902,7 @@ function stShareCJ(m){
 function stShareGR(m){const p=mvProp(m);return mvEtqOf(m,p)==='Granja'?1:0}
 function stSharePS(m){const p=mvProp(m);return m.k==='s'||mvEtqOf(m,p)==='Inversión Piso'?1:0}
 function stPartes(m){
+  if(m.k==='x')return [{cat:m.i>0&&m.gasto?'Reembolso':m.con,sub:'',dev:m.i>0&&m.gasto?m.con:'',i:m.i}];
   {const dv0=mvDivs[m.k+':'+m.id]||[];if(dv0.length&&dv0.some(v=>v.rp!=null)&&(stQuien==='dg'||stQuien==='dv'||stQuien==='cj')){const p=mvProp(m),x=m.k==='b'||m.k==='e'?mvEtqOf(m,p):'';
     if(m.k==='d'&&p.t==='ign')return [];if(ETQX(x))return stQuien==='dg'?dv0.map(v=>({cat:v.cat,sub:v.sub||'',dev:v.dev||'',i:Number(v.importe)*(Number(v.rp??100)/100)})).filter(z=>z.i):[];
     return dv0.map(v=>{const r=Number(v.rp??100)/100,sh=stQuien==='dg'?r:stQuien==='dv'?1-r:(r>0&&r<1?1:0);return {cat:v.cat,sub:v.sub||'',dev:v.dev||'',i:Number(v.importe)*sh}}).filter(z=>z.i)}}
@@ -949,7 +952,12 @@ function granjaBloque(){
 }
 let stSal={},stRaw={b:[],d:[],s:[]},stDet=new Set();
 const ST_CTAS={dg:['b'],dv:['d'],cj:['b','d'],ps:['s'],gr:[]};
-const stMeses=()=>{const M=mvR.map(m=>m.f.slice(0,7)).filter(Boolean).sort();if(!M.length)return [];const L=[],h=ymHoy(),z=M[M.length-1]>h?M[M.length-1]:h;for(let k=M[0];k<=z;k=ymSum(k,1))L.push(k);return L};
+/* Cuentas del piso apuntadas en la hoja (Piso, Cuentas). En la cuenta Piso mandan en los meses que cubren; el resto sale de los movimientos */
+let stHoja=[];
+const hojaMes=ym=>stHoja.some(x=>x.f.slice(0,7)===ym);
+const hojaOk=ym=>stHoja.some(x=>x.f.slice(0,7)===ym&&x.con==='Hipoteca')||(ym==='2024-01'&&hojaMes(ym));
+const stMovs=ym=>stQuien==='ps'&&hojaMes(ym)?stHoja.filter(x=>x.f.slice(0,7)===ym):mvR.filter(m=>m.f.slice(0,7)===ym);
+const stMeses=()=>{const M=[...mvR,...(stQuien==='ps'?stHoja:[])].map(m=>m.f.slice(0,7)).filter(Boolean).sort();if(!M.length)return [];const L=[],h=ymHoy(),z=M[M.length-1]>h?M[M.length-1]:h;for(let k=M[0];k<=z;k=ymSum(k,1))L.push(k);return L};
 /* Primer mes con todos los movimientos de una cuenta */
 function stDesde(k){const F=stRaw[k].map(x=>x.f).filter(Boolean).sort();if(!F.length)return null;return Number(F[0].slice(8,10))<=5?F[0].slice(0,7):ymSum(F[0].slice(0,7),1)}
 /* Saldo de una cuenta a fin de mes. null si no hay datos para saberlo */
@@ -958,7 +966,7 @@ function stSaldo(k,ym){
   const d=stDesde(k);if(stSal[k]==null||!d||ym<ymSum(d,-1))return null;
   return Math.round((stSal[k]-stRaw[k].filter(x=>x.f.slice(0,7)>ym).reduce((a,x)=>a+x.i,0))*100)/100;
 }
-function stFiable(ym){const c=stQuien==='gr'?['b']:ST_CTAS[stQuien];return c.every(k=>{const d=stDesde(k);return d&&ym>=d})}
+function stFiable(ym){if(stQuien==='ps'&&hojaMes(ym))return hojaOk(ym);const c=stQuien==='gr'?['b']:ST_CTAS[stQuien];return c.every(k=>{const d=stDesde(k);return d&&ym>=d})}
 function stDeudas(ym){
   const L=[],gr=q=>bal.filter(it=>it.tipo==='pasivo').forEach(it=>{if(q==='ps'&&!(it.datos&&it.datos.cta==='ps'))return;const p=q==='ps'?1:Number(it.parte);
     if(esPrest(it)){const x=prestAt(it,ym);L.push({n:it.nombre,cap:x.cap*p,int:x.int*p,sub:x.q+' cuotas de '+f2(it.datos.cuota)+' por pagar'+(p<1?' · tu parte '+pct(p):'')})}
@@ -1047,9 +1055,9 @@ function pintarStats(){
   if(!stMes||!meses.includes(stMes))stMes=meses[meses.length-1];
   const ix=meses.indexOf(stMes);
   const agg=mes=>{const g={},ing={};let G=0,I=0,np=0;const com={},lG=[],lI=[];
-    mvR.forEach(m=>{if(m.f.slice(0,7)!==mes)return;const pp=stPartes(m);if(pp.length&&m.est!=='confirmado')np++;
-      pp.forEach(x=>{const z={f:m.f,c:m.c,k:m.k,i:x.i,por:x.cat+(x.cat==='Reembolso'&&x.dev?' de '+x.dev:'')};if(x.i<0||(x.i>0&&x.cat==='Reembolso'&&x.dev))lG.push(z);else if(x.i>0)lI.push(z);
-        if(x.i<0){g[x.cat]=(g[x.cat]||0)-x.i;G-=x.i;const c=m.c||'';com[c]=(com[c]||0)-x.i}
+    stMovs(mes).forEach(m=>{const pp=stPartes(m);if(pp.length&&m.est!=='confirmado')np++;
+      pp.forEach(x=>{const z={f:m.f,c:m.c,k:m.k,i:x.i,por:x.cat==='Reembolso'&&x.dev?'Reembolso de '+x.dev:m.k==='x'?'':x.cat};if(x.i<0||(x.i>0&&x.cat==='Reembolso'&&x.dev))lG.push(z);else if(x.i>0)lI.push(z);
+        if(x.i<0){g[x.cat]=(g[x.cat]||0)-x.i;G-=x.i;const c=m.c||'';if(m.k!=='x')com[c]=(com[c]||0)-x.i}
         else if(x.i>0&&x.cat==='Reembolso'&&x.dev){g[x.dev]=(g[x.dev]||0)-x.i;G-=x.i}
         else if(x.i>0){ing[x.cat]=(ing[x.cat]||0)+x.i;I+=x.i}})});
     return {g,G,I,np,com,ing,lG,lI}};
@@ -1063,7 +1071,7 @@ function pintarStats(){
   stDatos=ms.map(k=>stDato(k,k===stMes?A:agg(k)));const dM=stDatos.find(x=>x.ym===stMes),G=stGrafica(stDatos),parc=stDatos.some(x=>!x.ok);
   const cta0=stQuien==='gr'?'b':ST_CTAS[stQuien].slice().sort((a,b)=>(stDesde(b)||'9')<(stDesde(a)||'9')?-1:1)[0],f0c=(stRaw[cta0]||[]).map(x=>x.f).sort()[0];
   h+=`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><b>Por mes</b><button class="ibt" data-stfull aria-label="Ampliar la gráfica">${ic('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7')}</button></div>${stLeyenda()}${G.svg}
-   <p class="m" style="font-size:.75rem;margin:6px 0 0">Debajo, la posición neta: liquidez menos deuda.${G.corta?' La barra de deuda está cortada porque no cabe a la misma escala.':''}${parc&&f0c?` En claro, los meses incompletos: ${MVK[cta0]} empieza el ${fesp(f0c)}.`:''}</p></div>
+   <p class="m" style="font-size:.75rem;margin:6px 0 0">Debajo, la posición neta: liquidez menos deuda.${G.corta?' La barra de deuda está cortada porque no cabe a la misma escala.':''}${parc&&f0c?` En claro, los meses incompletos: ${stQuien==='ps'&&stHoja.length?`la hoja del piso llega hasta ${MESN[Number(stHoja[stHoja.length-1].f.slice(5,7))-1].toLowerCase()} y ${MVK[cta0]}`:MVK[cta0]} empieza el ${fesp(f0c)}.`:''}</p></div>
   <div class="bg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>${stDetalle(dM,P?{ym:meses[ix-1],A:P,ok:stFiable(meses[ix-1])}:null)}${A.np?`<p class="m" style="font-size:.8rem;margin:10px 0 0">${A.np} movimientos sin confirmar en este mes</p>`:''}</div>`;
   const cats=Object.entries(A.g).filter(x=>x[1]>0.004).sort((a,b)=>b[1]-a[1]);const cmx=cats.length?cats[0][1]:1;
   h+=`<div class="bg"><b>Gasto por categoría</b>`;
@@ -1071,10 +1079,10 @@ function pintarStats(){
     h+=`<button data-stc="${esc(c)}" style="all:unset;cursor:pointer;display:block;width:100%;padding:10px 0;border-top:1px solid var(--bd)"><div style="display:flex;gap:10px;align-items:center">${avc(c,c)}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(c)}</span><b class="num">${f2(v)}</b></div>
     <div style="height:6px;border-radius:3px;background:var(--bd);margin:6px 0 4px"><div style="height:6px;border-radius:3px;width:${v/cmx*100}%;background:hsl(${hueC(c)} 60% 55%)"></div></div>
     <div class="m" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${Math.round(v/(A.G||1)*100)} % del gasto</span>${d!=null?`<span style="color:var(--${d>15?'neg':d<-15?'pos':'mut'})">${d>0?'+':''}${d} % vs media</span>`:''}</div></div></div></button>`;
-    if(op){const SB={};mvR.forEach(m=>{if(m.f.slice(0,7)!==stMes)return;stPartes(m).forEach(x=>{const k=x.sub||'';SB[k]=SB[k]||{p:0,r:0};if(x.cat===c&&x.i<0)SB[k].p-=x.i;else if(x.cat==='Reembolso'&&x.dev===c&&x.i>0)SB[k].r+=x.i})});
+    if(op){const SB={};stMovs(stMes).forEach(m=>{stPartes(m).forEach(x=>{const k=x.sub||'';SB[k]=SB[k]||{p:0,r:0};if(x.cat===c&&x.i<0)SB[k].p-=x.i;else if(x.cat==='Reembolso'&&x.dev===c&&x.i>0)SB[k].r+=x.i})});
       const sbs=Object.entries(SB).filter(([,o])=>o.p||o.r).sort((a,b)=>(b[1].p-b[1].r)-(a[1].p-a[1].r));const hayR=sbs.some(([,o])=>o.r>0);
       if(sbs.length>1||(sbs[0]&&sbs[0][0])||hayR)h+=`<div style="padding:4px 0 8px 48px">${sbs.map(([n,o])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:.86rem;border-bottom:1px solid var(--bd)"><span style="min-width:0">${esc(n||'Sin subcategoría')}${o.r?`<span class="m" style="display:block;font-size:.74rem">${f2(o.p)} pagado · ${f2(o.r)} reembolsado</span>`:''}</span><b class="num">${f2(o.p-o.r)}</b></div>`).join('')}</div>`;
-      const L=mvR.filter(m=>m.f.slice(0,7)===stMes&&stPartes(m).some(x=>(x.cat===c&&x.i<0)||(x.cat==='Reembolso'&&x.dev===c)));
+      const L=stMovs(stMes).filter(m=>stPartes(m).some(x=>(x.cat===c&&x.i<0)||(x.cat==='Reembolso'&&x.dev===c)));
       h+=L.map(m=>{const v2=-stPartes(m).filter(x=>(x.cat===c&&x.i<0)||(x.cat==='Reembolso'&&x.dev===c)).reduce((a,x)=>a+x.i,0);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0 7px 48px;font-size:.88rem"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.c||'')} <span class="m">· ${m.f.slice(8,10)}/${mm}</span> ${ctaB(m.k)}</span><span class="num">${f2(v2)}</span></div>`}).join('')}
   });
   if(!cats.length)h+='<p class="m">Sin gastos</p>';
@@ -1083,7 +1091,7 @@ function pintarStats(){
   if(ings.length)h+=`<div class="bg"><b>Ingresos por categoría</b>${ings.map(([c,v])=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)">${avc(c,c)}<span style="flex:1">${esc(c)}</span><b class="num pos">${f2(v)}</b></div>`).join('')}</div>`;
   const top=Object.entries(A.com).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+=`<div class="bg"><b>Comercios con más gasto</b>${top.map(([c,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num">${f2(v)}</b></div>`).join('')}</div>`;
-  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='gr'?'Cuenta Granja: casa de Granja a medias con AG. Lo que entra o sale de tu cuenta va DG 100 %; la app cuenta la mitad de cada cobro como de AG y resta lo que le pasas.':stQuien==='ps'?'Cuenta Piso: Sabadell y lo etiquetado como Inversión Piso, importes enteros (DG y DC).':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
+  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='gr'?'Cuenta Granja: casa de Granja a medias con AG. Lo que entra o sale de tu cuenta va DG 100 %; la app cuenta la mitad de cada cobro como de AG y resta lo que le pasas.':stQuien==='ps'?'Cuenta Piso: la hoja de cuentas del piso y, en los meses que no cubre, Sabadell y lo marcado como Inversión Piso. Importes enteros (DG y DC).':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
   el.innerHTML=h;
 }
 /* ---- lista ---- */
@@ -2583,7 +2591,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.25', ROOT='../';
+  var BUILD='V8.26', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

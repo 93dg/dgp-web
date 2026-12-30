@@ -176,11 +176,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .flt .sgc .pto{margin:0}
 #efe-fab{display:none!important}
 @media(min-width:900px){#efe-fab{display:grid!important}}
-.tabbar .tbadd{flex:0 0 78px;position:relative;border-top-color:transparent!important;overflow:visible}
-.tabbar .tbadd::before{content:"";position:absolute;left:50%;top:-29px;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:var(--s1);border:1px solid var(--bd);clip-path:inset(0 0 53px 0)}
-.tabbar .tbadd i{position:absolute;left:50%;top:-20px;margin-left:-29px;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#ffe09a 0,#ffc23d 38%,#f59a0c 100%);color:#231700;box-shadow:0 8px 20px rgba(245,154,12,.38),0 2px 5px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(150,80,0,.35);transition:transform .12s ease,box-shadow .12s ease}
-.tabbar .tbadd:active i{transform:scale(.93);box-shadow:0 3px 9px rgba(245,154,12,.35),inset 0 2px 5px rgba(150,80,0,.4)}
-.tabbar .tbadd i svg{width:28px;height:28px;stroke-width:2.4;stroke-linecap:round}
+.tabbar .tbadd{flex:0 0 68px;justify-content:center;border-top-color:transparent!important}
+.tabbar .tbadd i{display:grid;place-items:center;width:48px;height:42px;border-radius:14px;background:var(--s2);border:1px solid var(--ac);color:var(--ac)}
+.tabbar .tbadd:active i{background:var(--bd)}
+.tabbar .tbadd i svg{width:22px;height:22px;stroke-width:2;color:var(--ac)}
 :root{--g-ban:#12908a;--g-efe:#6fe3da;--g-ing:#35c46b;--g-gas:#f0545a;--g-deu:#93204a;--g-int:#f3a1c4}
 @media(prefers-color-scheme:light){:root{--g-ban:#0b7c76;--g-efe:#58cfc6;--g-ing:#1f9d52;--g-gas:#d93a40;--g-deu:#7d1539;--g-int:#e88bb2}}
 .stg{display:block;font-family:inherit}.stg text{font-size:11px;fill:var(--mut)}.stg text.gl{fill:var(--tx);font-weight:600;font-size:10.5px}.stg text.on{fill:var(--tx);font-weight:700}
@@ -444,7 +443,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.24</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.25</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -2584,7 +2583,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.24', ROOT='../';
+  var BUILD='V8.25', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

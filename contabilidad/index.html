@@ -444,7 +444,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.23</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.24</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -712,7 +712,7 @@ function detItp(x,it){
 }
 function detPv(x,it){
   const l=(a,b,c)=>`<div class="dl"><span>${a}</span><b class="num ${c||''}">${b}</b></div>`,v=x.pv,n=k=>String(k).replace('.',',');
-  return `<div class="dls">${l('Valor catastral del suelo',f0(v.suelo))}${v.esReal?l('Se usa la ganancia real, que es menor',f0(v.base)):l(`Coeficiente por ${v.an} años`,'× '+n(v.co.toFixed(2)))+l('Base',f0(v.base))}${l('Tipo de Fuengirola, '+v.tipo+' %',f0(v.cuota))}${l('Tu parte, '+pct(it.parte),f0(v.cuota*x.p),'neg')}<p class="m">El valor del suelo sale de la plusvalía calculada al comprar.</p></div>`;
+  return `<div class="dls">${l('Valor catastral del suelo',f0(v.suelo))}${v.esReal?l('Se usa la ganancia real, que es menor',f0(v.base)):l(`Coeficiente por ${v.an} años`,'× '+n(v.co.toFixed(2)))+l('Base',f0(v.base))}${l('Tipo de Fuengirola, '+v.tipo+' %',f0(v.cuota))}${l('Tu parte, '+pct(it.parte),f0(v.cuota*x.p),'neg')}<p class="m">El valor del suelo sale de la plusvalía pagada al comprar, 3.942,16 €.</p></div>`;
 }
 function detGas(x){
   const l=(a,b)=>`<div class="dl"><span>${a}</span><b class="num">${b}</b></div>`,a=AGEN.find(z=>z[0]===x.agk);
@@ -2584,7 +2584,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.23', ROOT='../';
+  var BUILD='V8.24', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

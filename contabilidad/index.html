@@ -445,7 +445,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.28</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.29</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -837,16 +837,17 @@ async function montarMov(){
     mvAll('etiquetas',q=>q.order('orden')).then(E=>{if(E.length)mvEtqL=E.map(e=>e.nombre)}),
     mvAll('subcategorias',q=>q.order('orden').order('creado')).then(X=>{mvSubL=X||[]}),
     mvAll('piso_movs',q=>q.order('f')).then(X=>{stHoja=(X||[]).map(hojaFila)}),
-    mvAll('saldos_banco',q=>q).then(X=>{stSal=Object.fromEntries((X||[]).map(x=>[x.cuenta==='dani'?'b':'d',Number(x.saldo)]))}),
+    mvAll('saldos_banco',q=>q).then(X=>{stSal=Object.fromEntries((X||[]).map(x=>[({dani:'b',diana:'d',piso:'s'})[x.cuenta],Number(x.saldo)]))}),
+    mvAll('movimientos_banco',q=>q.eq('cuenta','piso').order('fecha').order('fintable_id')).then(X=>{stPB=X||[]}),
     mvAll('balance',q=>q.order('orden')).then(X=>{if(X&&X.length)bal=X})]);
   mvDRaw=D;
-  stRaw={b:B.map(r=>({k:'b',f:String(r.f),i:Number(r.i),c:r.c})),d:D.filter(r=>r.datos&&!['previo','pago','anulado'].includes(r.datos.t)).map(r=>({k:'d',f:String(r.datos.f||''),i:Number(r.datos.i),c:r.datos.c})),s:S.map(r=>({k:'s',f:String(r.f),i:Number(r.i),c:r.c,saldo:r.saldo==null?null:Number(r.saldo)}))};
+  stRaw={b:B.map(r=>({k:'b',f:String(r.f),i:Number(r.i),c:r.c})),d:D.filter(r=>r.datos&&!['previo','pago','anulado'].includes(r.datos.t)).map(r=>({k:'d',f:String(r.datos.f||''),i:Number(r.datos.i),c:r.datos.c})),s:stSal.s!=null&&stPB.length?stPB.map(r=>({k:'s',f:String(r.fecha),i:Number(r.importe),c:String(r.concepto||'').split(' -- ')[0]})):S.map(r=>({k:'s',f:String(r.f),i:Number(r.i),c:r.c,saldo:r.saldo==null?null:Number(r.saldo)}))};
   mvCatL=C;{const dz=C.find(c=>c.activa!==false&&/^deuda/i.test(c.nombre||''));if(dz)DEUDA=dz.nombre}CATU={};C.forEach(c=>{if(c.icono)CATU[c.nombre]=c.icono});
   mvDivs={};V.forEach(v=>(mvDivs[v.ref]=mvDivs[v.ref]||[]).push(v));
   const R=[];
   B.forEach(r=>r.estado!=='borrado'&&R.push({k:'b',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d,g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',sub:r.sub||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
   F.forEach(r=>r.estado!=='borrado'&&R.push({k:'e',pag:r.pagador||'DG',serie:r.serie||'',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d||'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?100:Number(r.pct),etq:r.etq||'',nota:r.nota||'',sub:r.sub||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
-  S.forEach(r=>r.estado!=='borrado'&&R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',nota:r.nota||'',sub:r.sub||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
+  S.forEach(r=>r.estado!=='borrado'&&R.push({k:'s',id:r.id,f:String(r.f),i:Number(r.i),c:r.c,d:r.d||'',g:r.g||mvG(r.c),cat:r.cat,dev:r.dev||'',pct:r.pct==null?50:Number(r.pct),etq:r.etq||'Inversión Piso',nota:r.nota||'',sub:r.sub||'',est:r.estado||'pendiente',ca:r.confirmado_at||'',ra:r.rev_at||'',raw:r}));
   D.forEach(r=>{const x=r.datos||{};if(x.t==='previo'||x.t==='pago'||x.t==='anulado'||x.t==='borrado')return;
     R.push({k:'d',id:r.id,f:String(x.f||''),i:Number(x.i),c:x.c,d:x.d,g:x.g||mvG(x.c),cat:x.cat,dev:x.dev||'',t:x.t,sug:x.sug,pm:x.pm==null?null:Number(x.pm),etq:x.etq||'',nota:x.nota||'',sub:x.sub||'',est:x.rev?'revisar':(x.t==='pend'?'pendiente':'confirmado'),ca:x.conf_at||'',ra:x.rev_at||'',raw:r})});
   R.sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0);
@@ -951,24 +952,26 @@ function granjaBloque(){
    <span style="display:flex;align-items:center;gap:8px"><b class="num ${tot>0?'neg':'pos'}" style="font-size:1.15rem">${f2(Math.abs(tot))}</b><span style="display:inline-flex;transform:rotate(${ab?180:0}deg)">${ic('M6 9l6 6 6-6')}</span></span></button>
    ${ab?`<div style="margin-top:10px">${fila('Mitad de AG de lo cobrado',cob)}${fila('Pasado a AG y gastos de la casa',-pag)}${L.length?`<h4 style="margin:14px 0 4px">Movimientos</h4>`+L.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.m.c)}${x.m.nota?' · '+esc(x.m.nota):''}</span><span class="m" style="font-size:.75rem">${fesp(x.m.f)} · ${x.m.i>0?'Mitad de AG del cobro':Number(mvProp(x.m).pct??100)>=100?'Pasado a AG':'Gasto de la casa, mitad de AG'}${x.m.est!=='confirmado'?' · sin confirmar':''}</span></span><b class="num ${x.ef>0?'neg':'pos'}">${x.ef>0?'+':'−'}${f2(Math.abs(x.ef))}</b></div>`).join(''):'<p class="m">Aún no hay movimientos de Granja.</p>'}</div>`:''}</div>`;
 }
-let stSal={},stRaw={b:[],d:[],s:[]},stDet=new Set();
+let stPB=[],stSal={},stRaw={b:[],d:[],s:[]},stDet=new Set();
 const ST_CTAS={dg:['b'],dv:['d'],cj:['b','d'],ps:['s'],gr:[]};
 /* Cuentas del piso apuntadas en la hoja (Piso, Cuentas). En la cuenta Piso mandan en los meses que cubren; el resto sale de los movimientos */
 let stHoja=[],hxE=null;
 const hojaFila=x=>({k:'x',id:x.id,f:String(x.f),con:x.concepto,nota:x.nota||'',c:x.concepto+(x.nota?' · '+x.nota:''),gasto:x.tipo==='gasto',i:Number(x.importe)*(x.tipo==='gasto'?-1:1),est:'confirmado'});
 const hojaMes=ym=>stHoja.some(x=>x.f.slice(0,7)===ym);
 const hojaOk=ym=>stHoja.some(x=>x.f.slice(0,7)===ym&&x.con==='Hipoteca')||(ym==='2024-01'&&hojaMes(ym));
-const stMovs=ym=>stQuien==='ps'&&hojaMes(ym)?stHoja.filter(x=>x.f.slice(0,7)===ym):mvR.filter(m=>m.f.slice(0,7)===ym);
+/* La hoja manda en los meses completos; a medias, solo si el banco no llega */
+const hojaVa=ym=>hojaOk(ym)||(hojaMes(ym)&&!(stDesde('s')&&ym>=stDesde('s')));
+const stMovs=ym=>stQuien==='ps'&&hojaVa(ym)?stHoja.filter(x=>x.f.slice(0,7)===ym):mvR.filter(m=>m.f.slice(0,7)===ym);
 const stMeses=()=>{const M=[...mvR,...(stQuien==='ps'?stHoja:[])].map(m=>m.f.slice(0,7)).filter(Boolean).sort();if(!M.length)return [];const L=[],h=ymHoy(),z=M[M.length-1]>h?M[M.length-1]:h;for(let k=M[0];k<=z;k=ymSum(k,1))L.push(k);return L};
 /* Primer mes con todos los movimientos de una cuenta */
 function stDesde(k){const F=stRaw[k].map(x=>x.f).filter(Boolean).sort();if(!F.length)return null;return Number(F[0].slice(8,10))<=5?F[0].slice(0,7):ymSum(F[0].slice(0,7),1)}
 /* Saldo de una cuenta a fin de mes. null si no hay datos para saberlo */
 function stSaldo(k,ym){
-  if(k==='s'){const L=stRaw.s.filter(x=>x.saldo!=null&&x.f.slice(0,7)<=ym);if(!L.length)return null;const u=L.map(x=>x.f).sort().pop(),D=L.filter(x=>x.f===u),pr=D.map(x=>Math.round((x.saldo-x.i)*100));return (D.find(x=>!pr.includes(Math.round(x.saldo*100)))||D[0]).saldo}
+  if(k==='s'&&stSal.s==null){const L=stRaw.s.filter(x=>x.saldo!=null&&x.f.slice(0,7)<=ym);if(!L.length)return null;const u=L.map(x=>x.f).sort().pop(),D=L.filter(x=>x.f===u),pr=D.map(x=>Math.round((x.saldo-x.i)*100));return (D.find(x=>!pr.includes(Math.round(x.saldo*100)))||D[0]).saldo}
   const d=stDesde(k);if(stSal[k]==null||!d||ym<ymSum(d,-1))return null;
   return Math.round((stSal[k]-stRaw[k].filter(x=>x.f.slice(0,7)>ym).reduce((a,x)=>a+x.i,0))*100)/100;
 }
-function stFiable(ym){if(stQuien==='ps'&&hojaMes(ym))return hojaOk(ym);const c=stQuien==='gr'?['b']:ST_CTAS[stQuien];return c.every(k=>{const d=stDesde(k);return d&&ym>=d})}
+function stFiable(ym){if(stQuien==='ps'&&hojaVa(ym))return hojaOk(ym);const c=stQuien==='gr'?['b']:ST_CTAS[stQuien];return c.every(k=>{const d=stDesde(k);return d&&ym>=d})}
 function stDeudas(ym){
   const L=[],gr=q=>bal.filter(it=>it.tipo==='pasivo').forEach(it=>{if(q==='ps'&&!(it.datos&&it.datos.cta==='ps'))return;const p=q==='ps'?1:Number(it.parte);
     if(esPrest(it)){const x=prestAt(it,ym);L.push({n:it.nombre,cap:x.cap*p,int:x.int*p,sub:x.q+' cuotas de '+f2(it.datos.cuota)+' por pagar'+(p<1?' · tu parte '+pct(p):'')})}
@@ -2626,7 +2629,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.28', ROOT='../';
+  var BUILD='V8.29', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

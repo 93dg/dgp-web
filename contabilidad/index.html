@@ -444,7 +444,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.26</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.27</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -984,9 +984,9 @@ function stDato(ym,A){
 const kEur=v=>{const a=Math.abs(v),t=a>=999.5?(a/1000).toLocaleString('es-ES',{maximumFractionDigits:a>=99950?0:1})+'k':String(Math.round(a));return (v<-0.5?'−':'')+t};
 const kSig=v=>(v>0.5?'+':'')+kEur(v);
 const stTecho=v=>{if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));return [1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=v)};
-/* Barras por mes y posición neta debajo, alineadas. g: pantalla completa */
+/* Barras por mes y, debajo y alineadas, las líneas de cash flow y posición neta. g: pantalla completa */
 function stGrafica(D,g){
-  const W=g?g.w:350,H=g?g.h:300,ml=g?44:0,n=D.length,cw=(W-ml)/n,hn=g?Math.round(H*.24):78,pt=g?30:12,hb=H-hn-pt-(g?26:22),y0=pt+hb;
+  const W=g?g.w:350,H=g?g.h:380,ml=g?44:0,n=D.length,cw=(W-ml)/n,hn=g?Math.round(H*.21):84,pt=g?30:12,hb=H-2*hn-pt-(g?26:22),y0=pt+hb;
   const otros=Math.max(1,...D.flatMap(d=>[d.A.I,d.A.G,Math.max(0,d.liq||0)])),md=Math.max(0,...D.map(d=>d.cap+d.int)),corta=md>otros*4,mx=stTecho(corta?otros*1.15:Math.max(otros,md)*1.02);
   const y=v=>Math.min(hb,Math.max(0,v)/mx*hb),gp=n>6?1:2,bw=Math.min(g?26:13,(cw-(n>6?5:9)-gp*3)/4),lg=bw*4+gp*3;
   const rc=(x,yy,h,f,r)=>h<=0?'':`<path d="M${x} ${yy+h}V${yy+Math.min(r,h)}q0 ${-Math.min(r,h)} ${Math.min(r,h)} ${-Math.min(r,h)}h${bw-2*Math.min(r,h)}q${Math.min(r,h)} 0 ${Math.min(r,h)} ${Math.min(r,h)}V${yy+h}z" fill="${f}"/>`;
@@ -1004,13 +1004,19 @@ function stGrafica(D,g){
       o+=rc(x,y0-h,hi||h,hi?'var(--g-int)':'var(--g-deu)',r);if(hi)o+=`<rect x="${x}" y="${y0-h+hi+1}" width="${bw}" height="${Math.max(0,h-hi-1)}" fill="var(--g-deu)"/>`;
       if(corta&&t>mx)o+=`<path d="M${x-2} ${y0-18}l${bw+4} -7v5l${-(bw+4)} 7z" fill="var(--s1)"/>`;o+=lab(3,h,t)}
     o+='</g>'});
-  /* posición neta */
-  const N=D.map((d,i)=>({v:d.neta,x:ml+(i+.5)*cw,ok:d.ok})).filter(p=>p.v!=null),a=Math.min(...N.map(p=>p.v)),b=Math.max(...N.map(p=>p.v)),nt=y0+(g?52:46),nh=H-nt-(g?12:10),ny=v=>b-a<0.01?nt+nh/2:nt+nh-(v-a)/(b-a)*nh;
-  D.forEach((d,i)=>{o+=`<text x="${ml+(i+.5)*cw}" y="${y0+(g?17:14)}" text-anchor="middle" class="gt${d.ym===stMes?' on':''}">${MESN[Number(d.ym.slice(5,7))-1].slice(0,n>6&&!g?1:3)}</text>`;if(d.neta==null)o+=`<text x="${ml+(i+.5)*cw}" y="${nt+nh/2+3}" text-anchor="middle" class="gt" opacity=".6">–</text>`});
-  if(N.length>1)o+=`<path d="M${N.map(p=>p.x+' '+ny(p.v)).join('L')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-linejoin="round" opacity=".6"/>`;
-  N.forEach((p,i)=>{const yy=ny(p.v);if(n<=6||g||i%2===(N.length-1)%2)o+=`<text x="${p.x}" y="${yy-8}" text-anchor="middle" class="gl">${kSig(p.v)}</text>`;o+=`<circle cx="${p.x}" cy="${yy}" r="${g?5:4.5}" fill="var(--${p.v>=0?'g-ing':'g-gas'})" stroke="var(--s1)" stroke-width="2"/>`});
+  D.forEach((d,i)=>{o+=`<text x="${ml+(i+.5)*cw}" y="${y0+(g?17:14)}" text-anchor="middle" class="gt${d.ym===stMes?' on':''}">${MESN[Number(d.ym.slice(5,7))-1].slice(0,n>6&&!g?1:3)}</text>`});
+  /* líneas: cash flow y posición neta. cero: la escala incluye el 0 y lo marca */
+  const linea=(t,val,top,cero)=>{
+    const N=D.map((d,i)=>({v:val(d),i,x:ml+(i+.5)*cw,ok:d.ok})).filter(p=>p.v!=null),V=N.map(p=>p.v).concat(cero?[0]:[]),a=Math.min(...V),b=Math.max(...V),nt=top+30,nh=hn-38,ny=v=>b-a<0.01?nt+nh/2:nt+nh-(v-a)/(b-a)*nh;
+    o+=`<text x="${g?0:2}" y="${top+10}" class="gt">${t}</text>`;
+    if(cero&&N.length)o+=`<line x1="${ml}" x2="${W}" y1="${ny(0)}" y2="${ny(0)}" stroke="var(--bd)" stroke-dasharray="3 3"/>`;
+    D.forEach((d,i)=>{if(val(d)==null)o+=`<text x="${ml+(i+.5)*cw}" y="${nt+nh/2+3}" text-anchor="middle" class="gt" opacity=".6">–</text>`});
+    if(N.length>1)o+=`<path d="${N.map((p,k)=>(k&&N[k-1].i===p.i-1?'L':'M')+p.x+' '+ny(p.v)).join('')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-linejoin="round" opacity=".6"/>`;
+    N.forEach((p,i)=>{const yy=ny(p.v);if(n<=6||g||i%2===(N.length-1)%2)o+=`<text x="${p.x}" y="${yy-8}" text-anchor="middle" class="gl">${kSig(p.v)}</text>`;o+=`<circle cx="${p.x}" cy="${yy}" r="${g?5:4.5}" fill="var(--${p.v>=0?'g-ing':'g-gas'})" stroke="var(--s1)" stroke-width="2"/>`})};
+  const t0=y0+(g?26:22);
+  linea('Cash flow',d=>d.A.I||d.A.G?d.A.I-d.A.G:null,t0,true);linea('Posición neta',d=>d.neta,t0+hn,false);
   if(!g)D.forEach((d,i)=>{o+=`<rect data-stgo="${d.ym}" role="button" aria-label="${MESN[Number(d.ym.slice(5,7))-1]} ${d.ym.slice(0,4)}" x="${ml+i*cw}" y="0" width="${cw}" height="${H}" fill="transparent" style="cursor:pointer"/>`});
-  return {svg:`<svg class="stg" viewBox="0 0 ${W} ${H}" ${g?`width="${W}" height="${H}"`:'width="100%"'} role="img" aria-label="Liquidez, ingresos, gastos y deuda por mes, con la posición neta debajo">${o}</svg>`,corta};
+  return {svg:`<svg class="stg" viewBox="0 0 ${W} ${H}" ${g?`width="${W}" height="${H}"`:'width="100%"'} role="img" aria-label="Liquidez, ingresos, gastos y deuda por mes, con el cash flow y la posición neta debajo">${o}</svg>`,corta};
 }
 const stLeyenda=()=>`<div class="stl">${[['ban','Banco'],['efe','Efectivo'],['ing','Ingresos'],['gas','Gastos'],['deu','Deuda'],['int','Intereses']].map(([k,t])=>`<span><i style="background:var(--g-${k})"></i>${t}</span>`).join('')}</div>`;
 let stDatos=[];
@@ -1032,7 +1038,7 @@ function stDetalle(d,P){
   const pcG=P&&P.A.G&&P.ok&&d.ok?Math.round((d.A.G-P.A.G)/P.A.G*100):null;
   add('ing','Ingresos',f2(d.A.I),'pos',d.A.lI.length?ord(d.A.lI).map(mv).join(''):vac('Sin ingresos este mes.'));
   add('gas','Gastos',f2(d.A.G),'neg',d.A.lG.length?ord(d.A.lG).map(mv).join(''):vac('Sin gastos este mes.'),pcG!=null?`${pcG>0?'+':''}${pcG} % respecto a ${mesN(P.ym)}`:'');
-  add('sal','Saldo del mes',f2(d.A.I-d.A.G),d.A.I-d.A.G>=0?'pos':'neg',l('Ingresos',f2(d.A.I),'','pos')+l('Gastos',f2(-d.A.G),'','neg'));
+  add('sal','Cash flow',f2(d.A.I-d.A.G),d.A.I-d.A.G>=0?'pos':'neg',l('Ingresos',f2(d.A.I),'','pos')+l('Gastos',f2(-d.A.G),'','neg'));
   const deuB=d.deu.length?d.deu.map(x=>{let e=l(esc(x.n),f2(x.cap),x.sub||'','neg');
       if(x.dg){const M=deudaMovs().filter(z=>z.f.slice(0,7)===d.ym),sg=stQuien==='dg'?1:-1,ini=x.cap-M.reduce((a,z)=>a+z.ef*sg,0);e+=`<div class="dls2">${l('A fin de '+mesN(ant),f2(ini))}${M.map(z=>l(esc(z.c),(z.ef*sg>0?'+':'−')+f2(Math.abs(z.ef)),fesp(z.f)+' · '+z.por,z.ef*sg>0?'neg':'pos')).join('')||vac('Sin cambios este mes.')}</div>`}
       if(x.ag)e+=`<div class="dls2">${granjaMovs().filter(z=>z.m.f.slice(0,7)<=d.ym).map(z=>l(esc(z.m.c),(z.ef>0?'+':'−')+f2(Math.abs(z.ef)),fesp(z.m.f),z.ef>0?'neg':'pos')).join('')}</div>`;
@@ -1071,7 +1077,7 @@ function pintarStats(){
   stDatos=ms.map(k=>stDato(k,k===stMes?A:agg(k)));const dM=stDatos.find(x=>x.ym===stMes),G=stGrafica(stDatos),parc=stDatos.some(x=>!x.ok);
   const cta0=stQuien==='gr'?'b':ST_CTAS[stQuien].slice().sort((a,b)=>(stDesde(b)||'9')<(stDesde(a)||'9')?-1:1)[0],f0c=(stRaw[cta0]||[]).map(x=>x.f).sort()[0];
   h+=`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><b>Por mes</b><button class="ibt" data-stfull aria-label="Ampliar la gráfica">${ic('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7')}</button></div>${stLeyenda()}${G.svg}
-   <p class="m" style="font-size:.75rem;margin:6px 0 0">Debajo, la posición neta: liquidez menos deuda.${G.corta?' La barra de deuda está cortada porque no cabe a la misma escala.':''}${parc&&f0c?` En claro, los meses incompletos: ${stQuien==='ps'&&stHoja.length?`la hoja del piso llega hasta ${MESN[Number(stHoja[stHoja.length-1].f.slice(5,7))-1].toLowerCase()} y ${MVK[cta0]}`:MVK[cta0]} empieza el ${fesp(f0c)}.`:''}</p></div>
+   <p class="m" style="font-size:.75rem;margin:6px 0 0">Cash flow: ingresos menos gastos. Posición neta: liquidez menos deuda.${G.corta?' La barra de deuda está cortada porque no cabe a la misma escala.':''}${parc&&f0c?` En claro, los meses incompletos: ${stQuien==='ps'&&stHoja.length?`la hoja del piso llega hasta ${MESN[Number(stHoja[stHoja.length-1].f.slice(5,7))-1].toLowerCase()} y ${MVK[cta0]}`:MVK[cta0]} empieza el ${fesp(f0c)}.`:''}</p></div>
   <div class="bg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Mes anterior">${ic('M15 18l-6-6 6-6')}</button><b>${MESN[Number(mm)-1]} ${y}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>${stDetalle(dM,P?{ym:meses[ix-1],A:P,ok:stFiable(meses[ix-1])}:null)}${A.np?`<p class="m" style="font-size:.8rem;margin:10px 0 0">${A.np} movimientos sin confirmar en este mes</p>`:''}</div>`;
   const cats=Object.entries(A.g).filter(x=>x[1]>0.004).sort((a,b)=>b[1]-a[1]);const cmx=cats.length?cats[0][1]:1;
   h+=`<div class="bg"><b>Gasto por categoría</b>`;
@@ -2591,7 +2597,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.26', ROOT='../';
+  var BUILD='V8.27', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }

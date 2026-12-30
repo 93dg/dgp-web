@@ -445,7 +445,7 @@ html,body{overscroll-behavior:none}
   <aside class="side">
     <div class="brand">DGP <span class="appv"></span></div>
     <nav id="nav" aria-label="Secciones"></nav>
-    <div class="foot"><span class="m"><span id="version">V8.40</span></span><button id="out">Salir</button></div>
+    <div class="foot"><span class="m"><span id="version">V8.41</span></span><button id="out">Salir</button></div>
   </aside>
   <div class="scr">
   <div class="main">
@@ -836,8 +836,8 @@ async function montarMov(){
     mvAll('divisiones',q=>q.order('orden')),
     mvAll('etiquetas',q=>q.order('orden')).then(E=>{if(E.length)mvEtqL=E.map(e=>e.nombre)}),
     mvAll('subcategorias',q=>q.order('orden').order('creado')).then(X=>{mvSubL=X||[]}),
-    mvAll('piso_movs',q=>q.order('f')).then(X=>{stHoja=(X||[]).map(hojaFila)}),
-    mvAll('saldos_banco',q=>q).then(X=>{stSal=Object.fromEntries((X||[]).map(x=>[({dani:'b',diana:'d',piso:'s'})[x.cuenta],Number(x.saldo)]))}),
+    mvAll('piso_movs',q=>q.order('f')).then(X=>{const F=(X||[]).map(hojaFila);stHoja=F.filter(x=>x.fi!=='granja');stHojaG=F.filter(x=>x.fi==='granja')}),
+    mvAll('saldos_banco',q=>q).then(X=>{stSalF=(X||[]).map(x=>String(x.actualizado||'')).sort().pop()||'';stSal=Object.fromEntries((X||[]).map(x=>[({dani:'b',diana:'d',piso:'s'})[x.cuenta],Number(x.saldo)]))}),
     mvAll('movimientos_banco',q=>q.eq('cuenta','piso').order('fecha').order('fintable_id')).then(X=>{stPB=X||[]}),
     mvAll('balance',q=>q.order('orden')).then(X=>{if(X&&X.length)bal=X})]);
   mvDRaw=D;
@@ -907,7 +907,7 @@ function stSharePS(m){const p=mvProp(m);return m.k==='s'||mvEtqOf(m,p)==='Invers
 const HOJA_CAT={'Hipoteca':['Banco','Hipoteca'],'Préstamo cocina':['Banco','Préstamo'],'Préstamo Leroy':['Banco','Préstamo'],'Luz':['Hogar','Luz/gas'],'Fibra':['Hogar','Internet'],'Comunidad':['Hogar','Comunidad'],'Mantenimiento':['Hogar','Mantenimiento'],'Agua':['Hogar',''],'Vida DG':['Seguro','Vida'],'Vida DC':['Seguro','Vida'],'Salud DG':['Seguro',''],'Salud DC':['Seguro',''],'IBI':['Impuesto',''],'Basura':['Impuesto',''],'Reservas':['Alquiler','']};
 const hojaCat=con=>{const c=HOJA_CAT[con];return c&&catOk(c[0])?c:[con,'']};
 function stPartes(m){
-  if(m.k==='x'){const [c,sb]=hojaCat(m.con),rb=m.i>0&&m.gasto;return [{cat:rb?'Reembolso':c,sub:sb,dev:rb?c:'',i:m.i}]}
+  if(m.k==='x'){const [c,sb]=m.fi==='granja'?['Casa Granja',m.con]:hojaCat(m.con),rb=m.i>0&&m.gasto;return [{cat:rb?'Reembolso':c,sub:sb,dev:rb?c:'',i:m.i}]}
   {const dv0=mvDivs[m.k+':'+m.id]||[];if(dv0.length&&dv0.some(v=>v.rp!=null)&&(stQuien==='dg'||stQuien==='dv'||stQuien==='cj')){const p=mvProp(m),x=m.k==='b'||m.k==='e'?mvEtqOf(m,p):'';
     if(m.k==='d'&&p.t==='ign')return [];if(ETQX(x))return stQuien==='dg'?dv0.map(v=>({cat:v.cat,sub:v.sub||'',dev:v.dev||'',i:Number(v.importe)*(Number(v.rp??100)/100)})).filter(z=>z.i):[];
     return dv0.map(v=>{const r=Number(v.rp??100)/100,sh=stQuien==='dg'?r:stQuien==='dv'?1-r:(r>0&&r<1?1:0);return {cat:v.cat,sub:v.sub||'',dev:v.dev||'',i:Number(v.importe)*sh}}).filter(z=>z.i)}}
@@ -955,11 +955,11 @@ function granjaBloque(){
    <span style="display:flex;align-items:center;gap:8px"><b class="num ${tot>0?'neg':'pos'}" style="font-size:1.15rem">${f2(Math.abs(tot))}</b><span style="display:inline-flex;transform:rotate(${ab?180:0}deg)">${ic('M6 9l6 6 6-6')}</span></span></button>
    ${ab?`<div style="margin-top:10px">${fila('Mitad de AG de lo cobrado',cob)}${fila('Pasado a AG y gastos de la casa',-pag)}${L.length?`<h4 style="margin:14px 0 4px">Movimientos</h4>`+L.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.m.c)}${x.m.nota?' · '+esc(x.m.nota):''}</span><span class="m" style="font-size:.75rem">${fesp(x.m.f)} · ${x.m.i>0?'Mitad de AG del cobro':Number(mvProp(x.m).pct??100)>=100?'Pasado a AG':'Gasto de la casa, mitad de AG'}${x.m.est!=='confirmado'?' · sin confirmar':''}</span></span><b class="num ${x.ef>0?'neg':'pos'}">${x.ef>0?'+':'−'}${f2(Math.abs(x.ef))}</b></div>`).join(''):'<p class="m">Aún no hay movimientos de Granja.</p>'}</div>`:''}</div>`;
 }
-let stPB=[],stSal={},stRaw={b:[],d:[],s:[]},stDet=new Set();
+let stPB=[],stSalF='',stSal={},stRaw={b:[],d:[],s:[]},stDet=new Set();
 const ST_CTAS={dg:['b'],dv:['d'],cj:['b','d'],ps:['s'],gr:[]};
 /* Cuentas del piso apuntadas en la hoja (Piso, Cuentas). En la cuenta Piso mandan en los meses que cubren; el resto sale de los movimientos */
-let stHoja=[],hxE=null;
-const hojaFila=x=>({k:'x',id:x.id,f:String(x.f),con:x.concepto,nota:x.nota||'',c:x.concepto+(x.nota?' · '+x.nota:''),gasto:x.tipo==='gasto',i:Number(x.importe)*(x.tipo==='gasto'?-1:1),est:'confirmado'});
+let stHoja=[],stHojaG=[],hxE=null;
+const hojaFila=x=>({k:'x',fi:x.ficha,id:x.id,f:String(x.f),con:x.concepto,nota:x.nota||'',c:x.concepto+(x.nota?' · '+x.nota:''),gasto:x.tipo==='gasto',i:Number(x.importe)*(x.tipo==='gasto'?-1:1),est:'confirmado'});
 const hojaMes=ym=>stHoja.some(x=>x.f.slice(0,7)===ym);
 const hojaOk=ym=>stHoja.some(x=>x.f.slice(0,7)===ym&&x.con==='Hipoteca')||(ym==='2024-01'&&hojaMes(ym));
 /* La hoja manda en los meses completos; a medias, solo si el banco no llega */
@@ -968,10 +968,19 @@ const hojaVa=ym=>hojaOk(ym)||(hojaMes(ym)&&!(stDesde('s')&&ym>=stDesde('s')));
 const stAnual=()=>!!UI.st_anual,esAno=k=>k.length===4;
 const ymFin=k=>!esAno(k)?k:k===ymHoy().slice(0,4)?ymHoy():k+'-12';
 const mesesDe=k=>{if(!esAno(k))return [k];const L=[];for(let x=k+'-01';x<=ymFin(k);x=ymSum(x,1))L.push(x);return L};
-const stPers=()=>stAnual()?[...new Set(stMeses().map(x=>x.slice(0,4)))]:stMeses();
-const stMovs=k=>esAno(k)?mesesDe(k).flatMap(stMovsM):stMovsM(k);
-const stMovsM=ym=>stQuien==='ps'&&hojaVa(ym)?stHoja.filter(x=>x.f.slice(0,7)===ym):mvR.filter(m=>m.f.slice(0,7)===ym);
-const stMeses=()=>{const M=[...mvR,...(stQuien==='ps'?stHoja:[])].map(m=>m.f.slice(0,7)).filter(Boolean).sort();if(!M.length)return [];const L=[],h=ymHoy(),z=M[M.length-1]>h?M[M.length-1]:h;for(let k=M[0];k<=z;k=ymSum(k,1))L.push(k);return L};
+/* En un año solo suman los meses completos: con gastos de un lado y sin los ingresos del otro, el resultado sería falso */
+const mesesOk=k=>{const L=mesesDe(k).filter(stFiable);return L.length?L:mesesDe(k)};
+const stPers=()=>{if(!stAnual())return stMeses();const A=[...new Set(stMeses().map(x=>x.slice(0,4)))],B=A.filter(a=>mesesDe(a).some(stFiable));return B.length?B:A};
+const stMovs=k=>esAno(k)?mesesOk(k).flatMap(stMovsM):stMovsM(k);
+/* Piso: como en la hoja, la reserva cuenta en el mes de la estancia; la luz y el préstamo de la cocina, en el mes al que corresponden */
+function ymPs(m){
+  const y=m.f.slice(0,7);if(m.k!=='s')return y;const t=(m.d||'')+' '+(m.c||'');
+  const r=m.i>0&&sinAc(t).match(/reservas? (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
+  if(r){const n=MESN.findIndex(x=>sinAc(x)===r[1])+1,z=y.slice(0,4)+'-'+String(n).padStart(2,'0');return z>y?ymSum(z,-12):z}
+  if(/energia xxi/i.test(t)||(/ceballos/i.test(t)&&Math.abs(m.i+166.45)<.01&&Number(m.f.slice(8,10))<=5))return ymSum(y,-1);
+  return y}
+const stMovsM=ym=>stQuien==='ps'&&hojaVa(ym)?stHoja.filter(x=>x.f.slice(0,7)===ym):stQuien==='ps'?mvR.filter(m=>ymPs(m)===ym):stQuien==='gr'?[...stHojaG,...mvR].filter(m=>m.f.slice(0,7)===ym):mvR.filter(m=>m.f.slice(0,7)===ym);
+const stMeses=()=>{const M=[...mvR,...(stQuien==='ps'?stHoja:stQuien==='gr'?stHojaG:[])].map(m=>m.f.slice(0,7)).filter(Boolean).sort();if(!M.length)return [];const L=[],h=ymHoy(),z=M[M.length-1]>h?M[M.length-1]:h;for(let k=M[0];k<=z;k=ymSum(k,1))L.push(k);return L};
 /* Primer mes con todos los movimientos de una cuenta */
 function stDesde(k){const F=stRaw[k].map(x=>x.f).filter(Boolean).sort();if(!F.length)return null;return Number(F[0].slice(8,10))<=5?F[0].slice(0,7):ymSum(F[0].slice(0,7),1)}
 /* Saldo de una cuenta a fin de mes. null si no hay datos para saberlo */
@@ -980,7 +989,7 @@ function stSaldo(k,ym){
   const d=stDesde(k);if(stSal[k]==null||!d||ym<ymSum(d,-1))return null;
   return Math.round((stSal[k]-stRaw[k].filter(x=>x.f.slice(0,7)>ym).reduce((a,x)=>a+x.i,0))*100)/100;
 }
-function stFiable(ym){if(esAno(ym))return mesesDe(ym).every(stFiable);if(stQuien==='ps'&&hojaVa(ym))return hojaOk(ym);const c=stQuien==='gr'?['b']:ST_CTAS[stQuien];return c.every(k=>{const d=stDesde(k);return d&&ym>=d})}
+function stFiable(ym){if(esAno(ym))return mesesDe(ym).every(stFiable);if(stQuien==='ps'&&hojaVa(ym))return hojaOk(ym);if(stQuien==='gr'&&stHojaG.some(x=>x.f.slice(0,7)===ym))return true;const c=stQuien==='gr'?['b']:ST_CTAS[stQuien];return c.every(k=>{const d=stDesde(k);return d&&ym>=d})}
 function stDeudas(ym){
   const L=[],gr=q=>bal.filter(it=>it.tipo==='pasivo').forEach(it=>{if(q==='ps'&&!(it.datos&&it.datos.cta==='ps'))return;const p=q==='ps'?1:Number(it.parte);
     if(esPrest(it)){const x=prestAt(it,ym);L.push({n:it.nombre,cap:x.cap*p,int:x.int*p,sub:x.q+' cuotas de '+f2(it.datos.cuota)+' por pagar'+(p<1?' · tu parte '+pct(p):'')})}
@@ -1028,12 +1037,12 @@ function stGrafica(D,g){
     if(N.length>1)o+=`<path d="${N.map((p,k)=>(k&&N[k-1].i===p.i-1?'L':'M')+p.x+' '+ny(p.v)).join('')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-linejoin="round" opacity=".6"/>`;
     N.forEach((p,i)=>{const yy=ny(p.v);const pa=N[i-1],pz=N[i+1],baja=(pa||pz)&&(!pa||p.v<pa.v)&&(!pz||p.v<pz.v),ch=n>6&&!g;o+=`<text x="${p.x}" y="${yy+(baja?(ch?15:17):-8)}" text-anchor="middle" class="gl gh${ch?' gc':''}">${ch&&Math.abs(p.v)>=9950?(p.v<0?'−':'+')+Math.round(Math.abs(p.v)/1000)+'k':kSig(p.v)}</text>`;o+=`<circle cx="${p.x}" cy="${yy}" r="${g?5:4.5}" fill="var(--${p.v>=0?'g-ing':'g-gas'})" stroke="var(--s1)" stroke-width="2"/>`})};
   const t0=y0+(g?26:22);
-  linea('Cash flow',d=>d.A.I||d.A.G?d.A.I-d.A.G:null,t0,true,stMed&&stMed.cf);linea('Posición neta',d=>d.neta,t0+hn,false,stMed&&stMed.neta);
+  linea('Cash flow',d=>(d.ok||esAno(d.ym))&&(d.A.I||d.A.G)?d.A.I-d.A.G:null,t0,true,stMed&&stMed.cf);linea('Posición neta',d=>d.neta,t0+hn,false,stMed&&stMed.neta);
   if(!g)D.forEach((d,i)=>{o+=`<rect data-stgo="${d.ym}" role="button" aria-label="${esAno(d.ym)?d.ym:MESN[Number(d.ym.slice(5,7))-1]+' '+d.ym.slice(0,4)}" x="${ml+i*cw}" y="0" width="${cw}" height="${H}" fill="transparent" style="cursor:pointer"/>`});
   return {svg:`<svg class="stg" viewBox="0 0 ${W} ${H}" ${g?`width="${W}" height="${H}"`:'width="100%"'} role="img" aria-label="Liquidez, ingresos, gastos y deuda por mes, con el cash flow y la posición neta debajo">${o}</svg>`,corta};
 }
 const stLeyenda=()=>`<div class="stl">${[['ban','Banco'],['efe','Efectivo'],['ing','Ingresos'],['gas','Gastos'],['deu','Deuda'],['int','Intereses']].map(([k,t])=>`<span><i style="background:var(--g-${k})"></i>${t}</span>`).join('')}</div>`;
-let stDatos=[],stMed=null;
+let stDatos=[],stMed=null,stIni=false;
 function stAmpliar(){
   let m=document.getElementById('stfull');if(!m){m=document.createElement('div');m.id='stfull';document.body.appendChild(m);
     m.addEventListener('click',e=>{if(e.target.closest('[data-stcerrar]')){m.hidden=true;m.innerHTML=''}});
@@ -1083,7 +1092,7 @@ function stCatBloque(tit,cats,es,pie){
 function hojaRow(m){
   const op=hxE&&hxE.id===m.id,E=hxE;
   let h=`<div class="mvr">${avc(m.con,m.con)}<div class="mvb" data-hx="${m.id}"><div class="t">${esc(m.con)}</div><div class="s">${ctaB('x')} ${op?`<span class="fch">${fesp(E.f)} ${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}<input type="date" data-hxf="f" value="${esc(E.f)}" aria-label="Cambiar fecha"></span>`:fesp(m.f)}</div>${m.nota?`<div class="s mvnt">${ic('M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z')}${esc(m.nota)}</div>`:''}</div><div class="mva"><b class="num ${m.i>=0?'pos':'neg'}">${f2(m.i)}</b></div></div>`;
-  if(op){const C=[...new Set([...stHoja.filter(x=>x.gasto===(E.sg<0)).map(x=>x.con),E.con])].sort((a,b)=>a.localeCompare(b,'es'));
+  if(op){const C=[...new Set([...(m.fi==='granja'?stHojaG:stHoja).filter(x=>x.gasto===(E.sg<0)).map(x=>x.con),E.con])].sort((a,b)=>a.localeCompare(b,'es'));
     h+=`<div class="mve"><div class="pls" style="margin-bottom:8px">${plsTipo(E.sg,'data-hxsg')}</div><div class="efr"><input class="efi" data-hxf="imp" inputmode="decimal" value="${esc(E.imp)}" placeholder="0,00 €" aria-label="Importe" style="flex:1;text-align:right"></div><textarea class="mvnota" data-hxf="nota" rows="1" placeholder="Añade una nota" aria-label="Nota">${esc(E.nota)}</textarea><div class="mvh"><span>Categoría</span></div><div class="chips">${C.map(c=>`<button class="chip chc ${E.con===c?'on':''}" style="--h:${hueC(c)}" data-hxcon="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="mvbtns"><button class="mvsave" data-hxsave>${ic('M5 12l5 5L20 7')}Guardar</button></div></div>`}
   return h;
 }
@@ -1091,9 +1100,14 @@ async function hojaGuardar(){
   const E=hxE,v=numES(E.imp||'');if(!(v>0)||!E.f||!E.con){toast('Falta el importe o la fecha');return}
   const {data,error}=await sb.from('piso_movs').update({concepto:E.con,tipo:E.sg<0?'gasto':'ingreso',importe:v,f:E.f,nota:(E.nota||'').trim()||null}).eq('id',E.id).select();
   if(error||!data||!data.length){toast('Error al guardar. Inténtalo de nuevo');return}
-  const r=data[0];stHoja=stHoja.map(x=>x.id===r.id?hojaFila(r):x).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);pisoM=pisoM.map(x=>x.id===r.id?r:x);hxE=null;pintarMov();toast('Apunte guardado');
+  const r=data[0],nv=L=>L.map(x=>x.id===r.id?hojaFila(r):x).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);stHoja=nv(stHoja);stHojaG=nv(stHojaG);pisoM=pisoM.map(x=>x.id===r.id?r:x);hxE=null;pintarMov();toast('Apunte guardado');
+}
+function stCuenta(d){
+  if(!d||!d.ctas.length)return '';const fin=ymFin(d.ym),hoy=fin>=ymHoy(),[y,m]=fin.split('-').map(Number),dia=hoy?(stSalF?fesp(stSalF.slice(0,10)):'hoy'):fesp(fin+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0'));
+  return `<div class="bg" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>En cuenta</b><span class="m" style="display:block;font-size:.78rem">${d.ctas.map(c=>MVK[c.k]+(d.ctas.length>1&&c.v!=null?' '+f2(c.v):'')).join(' · ')} · a ${dia}</span></span><b class="num ${d.banco==null?'m':d.banco>=0?'pos':'neg'}" style="font-size:1.15rem">${d.banco==null?'Sin datos':f2(d.banco)}</b></div>`;
 }
 function pintarStats(){
+  if(!stIni){stIni=true;if(['dg','dv','cj','ps','gr'].includes(UI.st_quien))stQuien=UI.st_quien}
   const el=$('v-mov');
   const meses=stPers();
   const QS=`<div class="sgc sgc4"><button data-stq="dg" class="${stQuien==='dg'?'on':''}">DG</button><button data-stq="dv" class="${stQuien==='dv'?'on':''}">DV</button><button data-stq="cj" class="${stQuien==='cj'?'on':''}">Conjunta</button><button data-stq="ps" class="${stQuien==='ps'?'on':''}">Piso</button><button data-stq="gr" class="${stQuien==='gr'?'on':''}">Granja</button></div>`;
@@ -1109,9 +1123,9 @@ function pintarStats(){
     return {g,G,I,np,com,ing,lG,lI}};
   const A=agg(stMes),P=ix>0?agg(meses[ix-1]):null;
   const pc=(a,b)=>b?Math.round((a-b)/b*100):null;
-  let h=VISTA()+QS+(stQuien==='ps'?'':stQuien==='gr'?granjaBloque():deudaBloque());
-  const an=stAnual(),nM=an?6:meses.filter(stFiable).length>=12?12:6,fin=Math.max(ix,Math.min(meses.length-1,nM-1)),fin2=meses.length-1-ix<nM?meses.length-1:fin,ms=meses.slice(Math.max(0,fin2-nM+1),fin2+1);
-  stDatos=ms.map(k=>stDato(k,k===stMes?A:agg(k)));const dM=stDatos.find(x=>x.ym===stMes);
+  let h=VISTA()+QS+'<!--cta-->'+(stQuien==='ps'?'':stQuien==='gr'?granjaBloque():deudaBloque());
+  const an=stAnual(),nM=an?6:12,fin=Math.max(ix,Math.min(meses.length-1,nM-1)),fin2=meses.length-1-ix<nM?meses.length-1:fin,ms=meses.slice(Math.max(0,fin2-nM+1),fin2+1);
+  stDatos=ms.map(k=>stDato(k,k===stMes?A:agg(k)));const dM=stDatos.find(x=>x.ym===stMes);h=h.replace('<!--cta-->',()=>stCuenta(dM));
   /* medias mensuales: meses completos de la gráfica (o del año elegido), sin contar el mes en curso */
   let base=(an?mesesDe(stMes):ms).filter(stFiable);if(base.length>1)base=base.filter(k=>k<ymHoy());
   const LM=an?base.map(k=>stDato(k,agg(k))):stDatos.filter(d=>base.includes(d.ym)),prom=(L,f)=>{const V=L.map(f).filter(v=>v!=null);return V.length?V.reduce((a,v)=>a+v,0)/V.length:null};
@@ -1120,8 +1134,8 @@ function pintarStats(){
   const G=stGrafica(stDatos),parc=stDatos.some(x=>!x.ok);
   const cta0=stQuien==='gr'?'b':ST_CTAS[stQuien].slice().sort((a,b)=>(stDesde(b)||'9')<(stDesde(a)||'9')?-1:1)[0],f0c=(stRaw[cta0]||[]).map(x=>x.f).sort()[0];
   h+=`<div class="bg"><div style="display:flex;justify-content:space-between;align-items:center"><div class="sgc" style="margin:0"><button data-stper="" class="${an?'':'on'}">Mensual</button><button data-stper="1" class="${an?'on':''}">Anual</button></div><button class="ibt" data-stfull aria-label="Ampliar la gráfica">${ic('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7')}</button></div>${stLeyenda()}${G.svg}
-   <p class="m" style="font-size:.75rem;margin:6px 0 0">Cash flow: ingresos menos gastos. Posición neta: liquidez menos deuda.${G.corta?' La barra de deuda está cortada porque no cabe a la misma escala.':''}${parc&&f0c?` En claro, los ${an?'años':'meses'} incompletos: ${stQuien==='ps'&&stHoja.length?`la hoja del piso llega hasta ${MESN[Number(stHoja[stHoja.length-1].f.slice(5,7))-1].toLowerCase()} y ${MVK[cta0]}`:MVK[cta0]} empieza el ${fesp(f0c)}.`:''}</p></div>
-  <div class="bg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Anterior">${ic('M15 18l-6-6 6-6')}</button><b>${an?stMes:MESN[Number(stMes.slice(5,7))-1]+' '+stMes.slice(0,4)}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>${stDetalle(dM,P?{ym:meses[ix-1],A:P,ok:stFiable(meses[ix-1])}:null)}${A.np?`<p class="m" style="font-size:.8rem;margin:10px 0 0">${A.np} movimientos sin confirmar en este ${an?'año':'mes'}</p>`:''}</div>`;
+   <p class="m" style="font-size:.75rem;margin:6px 0 0">Cash flow: ingresos menos gastos. Posición neta: liquidez menos deuda.${G.corta?' La barra de deuda está cortada porque no cabe a la misma escala.':''}${parc&&f0c?` En claro, los ${an?'años':'meses'} incompletos: ${stQuien==='ps'&&stHoja.length?`la hoja del piso llega hasta ${MESN[Number(stHoja[stHoja.length-1].f.slice(5,7))-1].toLowerCase()} y ${MVK[cta0]}`:MVK[cta0]} empieza el ${fesp(f0c)}.${an?' En cada año suman solo los meses completos.':''}`:''}</p></div>
+  <div class="bg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="ibt" data-stm="-1" ${ix<=0?'disabled':''} aria-label="Anterior">${ic('M15 18l-6-6 6-6')}</button><b style="text-align:center">${an?stMes+(mesesOk(stMes).length<12?`<span class="m" style="display:block;font-size:.75rem;font-weight:400">${(L=>MESN[Number(L[0].slice(5,7))-1]+(L.length>1?' a '+MESN[Number(L[L.length-1].slice(5,7))-1].toLowerCase():''))(mesesOk(stMes))}</span>`:''):MESN[Number(stMes.slice(5,7))-1]+' '+stMes.slice(0,4)}</b><button class="ibt" data-stm="1" ${ix>=meses.length-1?'disabled':''} aria-label="Mes siguiente">${ic('M9 18l6-6-6-6')}</button></div>${stDetalle(dM,P?{ym:meses[ix-1],A:P,ok:stFiable(meses[ix-1])}:null)}${A.np?`<p class="m" style="font-size:.8rem;margin:10px 0 0">${A.np} movimientos sin confirmar en este ${an?'año':'mes'}</p>`:''}</div>`;
   const cats=Object.entries(A.g).filter(x=>Math.abs(x[1])>0.004).sort((a,b)=>b[1]-a[1]);const cmx=cats.length&&cats[0][1]>0?cats[0][1]:1;
   h+=stCatBloque('Gasto por categoría',cats,'g',(c,v)=>{if(v<0)return '<div class="m" style="font-size:.75rem;margin-top:4px">Reembolsado de más</div>';return `<div style="height:6px;border-radius:3px;background:var(--bd);margin:6px 0 4px"><div style="height:6px;border-radius:3px;width:${v/cmx*100}%;background:hsl(${hueC(c)} 60% 55%)"></div></div>
     <div class="m" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${Math.round(v/(A.G||1)*100)} % del gasto</span>${mTx(c,v)}</div>`});
@@ -1129,7 +1143,7 @@ function pintarStats(){
   if(ings.length)h+=stCatBloque('Ingresos por categoría',ings,'i',(c,v)=>`<div class="m" style="font-size:.75rem;display:flex;justify-content:flex-end">${mTx(c,v,'ing')}</div>`);
   const top=Object.entries(A.com).sort((a,b)=>b[1]-a[1]).slice(0,5);
   if(top.length)h+=`<div class="bg"><b>Comercios con más gasto</b>${top.map(([c,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num">${f2(v)}</b></div>`).join('')}</div>`;
-  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='gr'?'Cuenta Granja: casa de Granja a medias con AG. Lo que entra o sale de tu cuenta va DG 100 %; la app cuenta la mitad de cada cobro como de AG y resta lo que le pasas.':stQuien==='ps'?'Cuenta Piso: la hoja de cuentas del piso y, en los meses que no cubre, Sabadell y lo marcado como Inversión Piso. Importes enteros (DG y DC).':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
+  h+=`<p class="m" style="font-size:.75rem">${stQuien==='dv'?'Cuenta DV: parte de Diana en cada movimiento.':stQuien==='cj'?'Cuenta conjunta: gastos compartidos entre DG y DV, sumados enteros.':stQuien==='gr'?'Cuenta Granja: casa de Granja a medias con AG. Lo que entra o sale de tu cuenta va DG 100 %; la app cuenta la mitad de cada cobro como de AG y resta lo que le pasas. Lo anterior a octubre de 2026 sale de la hoja «Casa Granja».':stQuien==='ps'?'Cuenta Piso: la hoja de cuentas del piso y, en los meses que no cubre, Sabadell y lo marcado como Inversión Piso. Importes enteros (DG y DC). Como en la hoja, cada reserva cuenta en el mes de la estancia y la luz en el mes anterior al cobro.':'Cuenta DG: tu parte en cada movimiento.'} Las devoluciones restan del gasto de su categoría.</p>`;
   el.innerHTML=h;
   /* al cerrar un editor, la pantalla se queda en ese movimiento (o en su subcategoría si ha cambiado de sitio) */
   const ab=mvAb&&mvAbEn?{sk:mvAbEn,a:'mvo',k:mvAb}:hxE?{sk:hxE.sk,a:'hx',k:hxE.id}:null,pv=stPrev;stPrev=ab;
@@ -1699,13 +1713,13 @@ mvOn('click',e=>{
   if(b=q('[data-stfull]')){stAmpliar();return}
   if(b=q('[data-stdet]')){const k=b.dataset.stdet;stDet.has(k)?stDet.delete(k):stDet.add(k);return pintarMov()}
   if(b=q('[data-dgdv]')){setUI('deuda_ab',!UI.deuda_ab);return pintarMov()}
-  if(b=q('[data-stq]')){stQuien=b.dataset.stq;stCierra();return pintarMov()}
+  if(b=q('[data-stq]')){stIni=true;stQuien=b.dataset.stq;setUI('st_quien',stQuien);stCierra();return pintarMov()}
   if(b=q('[data-stgo]')){stMes=b.dataset.stgo;stCierra();return pintarMov()}
   if(b=q('[data-stsub]')){const k=b.dataset.stsub;if(stSub.has(k)){stSub.delete(k);if(mvAbEn===k){mvAb=null;mvE=null;mvAbEn=null}}else stSub.add(k);return pintarMov()}
   if(hxE&&(b=q('[data-hxsg]'))){hxE.sg=Number(b.dataset.hxsg);return pintarMov()}
   if(hxE&&(b=q('[data-hxcon]'))){hxE.con=b.dataset.hxcon;return pintarMov()}
   if(hxE&&q('[data-hxsave]')){hojaGuardar();return}
-  if((b=q('[data-hx]'))&&!q('.fch')){const x=stHoja.find(z=>z.id===b.dataset.hx);hxE=hxE&&hxE.id===x.id?null:{id:x.id,con:x.con,imp:String(Math.abs(x.i)).replace('.',','),f:x.f,sg:x.i<0?-1:1,nota:x.nota,sk:(b.closest('[data-stsk]')||{dataset:{}}).dataset.stsk||''};return pintarMov()}
+  if((b=q('[data-hx]'))&&!q('.fch')){const x=[...stHoja,...stHojaG].find(z=>z.id===b.dataset.hx);hxE=hxE&&hxE.id===x.id?null:{id:x.id,con:x.con,imp:String(Math.abs(x.i)).replace('.',','),f:x.f,sg:x.i<0?-1:1,nota:x.nota,sk:(b.closest('[data-stsk]')||{dataset:{}}).dataset.stsk||''};return pintarMov()}
   if(b=q('[data-mve]')){mvEst=b.dataset.mve;mvAb=null;mvE=null;mvMax=120;return pintarMov()}
   if(b=q('[data-mvc]')){mvCta=b.dataset.mvc;mvAb=null;mvE=null;mvMax=120;return pintarMov()}
   if(b=q('[data-mvmas]')){mvMax+=120;return pintarMov()}
@@ -2643,7 +2657,7 @@ iniciar();
 <script>
 /* Actualización automática: compara con version.json y recarga si hay versión nueva */
 (function(){
-  var BUILD='V8.40', ROOT='../';
+  var BUILD='V8.41', ROOT='../';
   if(/[?&]embed=1/.test(location.search)) return;
   var VJ=new URL(ROOT+'version.json',location.href).href, t0=Date.now(), busy=false;
   function intentos(n){ try{ if(n===undefined) return +(sessionStorage.getItem('dgp_upd')||0); sessionStorage.setItem('dgp_upd',n); }catch(e){ return 0; } }
